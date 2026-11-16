@@ -166,7 +166,7 @@ check(
       "halls",
       "placements",
       "profile",
-      "soon",
+      "hygiene",
       "tickets",
       "units",
       "visits",
@@ -194,14 +194,9 @@ check(
 );
 
 check(
-  "۱۳.۱۷ · لایهٔ محتوا فقط برای بخش «به‌زودی» خالی است (بستهٔ صادق)",
-  // ✅ ۱۳.۱۹: «پایان دوره» و «گزارش نهایی» کلید محتوا گرفتند ⇒ فقط ۱ soon
-  PORTAL_ROUTE_LIST.every((route) => {
-    const entry = PORTAL_ROUTES[route];
-    if (entry.contentKey) return true;
-    return entry.panel === "soon";
-  }) &&
-    PORTAL_ROUTE_LIST.filter((route) => !PORTAL_ROUTES[route].contentKey).length === 1,
+  "۱۴.۱ · همهٔ مسیرها کلید محتوا دارند و هیچ پنل soon نمانده است",
+  PORTAL_ROUTE_LIST.every((route) => Boolean(PORTAL_ROUTES[route].contentKey)) &&
+    PORTAL_ROUTE_LIST.every((route) => PORTAL_ROUTES[route].panel !== "soon"),
 );
 
 check(
@@ -334,15 +329,14 @@ const htmlLinks = [...SRC.html.matchAll(/<a\b[^>]*data-portal-route="([^"]+)"[^>
     href: (match[0].match(/href="([^"]+)"/) || [])[1] || "",
   }),
 );
-const htmlLinkRoutes = htmlLinks.map((link) => link.route).sort();
+const htmlLinkRoutes = [...new Set(htmlLinks.map((link) => link.route))].sort();
 const modelRoutes = [...PORTAL_ROUTE_LIST].sort();
 
 check(
-  "۱۳.۲۱ · HTML دقیقاً همان ۲۱ مسیر مدل را لینک کرده است",
-  htmlLinks.length === 21 &&
-    htmlLinkRoutes.length === modelRoutes.length &&
+  "۱۳.۲۱ · HTML همهٔ ۲۱ مسیر مدل را لینک کرده است (با میان‌برهای تازه)",
+  htmlLinkRoutes.length === modelRoutes.length &&
     htmlLinkRoutes.every((route, index) => route === modelRoutes[index]),
-  `html=${htmlLinks.length}`,
+  `unique=${htmlLinkRoutes.length} links=${htmlLinks.length}`,
 );
 
 check(
@@ -409,7 +403,7 @@ check(
 );
 
 check(
-  "۱۳.۲۱ · هر پنل تازه بدنهٔ رندر دارد (units/halls/placements/tickets/completion/finalReport/soon)",
+  "۱۴.۱ · هر پنل تازه بدنهٔ رندر دارد (units/halls/placements/tickets/completion/finalReport/hygiene)",
   [
     'id="portalUnitsBody"',
     'id="portalHallsBody"',
@@ -417,7 +411,7 @@ check(
     'id="portalTicketsBody"',
     'id="portalCompletionBody"',
     'id="portalFinalBody"',
-    'id="portalSoonBody"',
+    'id="portalHygieneBody"',
   ].every((token) => SRC.html.includes(token)),
 );
 
@@ -503,14 +497,16 @@ try {
 }
 
 check(
-  "۱۳.۲۱ · پنل‌های تازه در رجیستری VIEW_TABS ثبت شده‌اند (هفت پنل)",
+  "۱۴.۱ · پنل‌های تازه در رجیستری VIEW_TABS ثبت شده‌اند (هفت پنل)",
   Boolean(views) &&
     Object.keys(views.VIEW_TABS).sort().join(",") ===
-      "completion,finalReport,halls,placements,soon,tickets,units" &&
+      "completion,finalReport,halls,hygiene,placements,tickets,units" &&
     Object.values(views.VIEW_TABS).every(
       (conf) => conf.permission?.startsWith("customer.portal.menu.") && conf.bodyId,
     ) &&
-    !("hallDetail" in views.VIEW_TABS),
+    views.VIEW_TABS.hygiene.requires === "customer.portal.farm" &&
+    !("hallDetail" in views.VIEW_TABS) &&
+    !("soon" in views.VIEW_TABS),
 );
 
 check(
@@ -525,10 +521,11 @@ check(
 );
 
 check(
-  "۱۳.۱۹ · یک بخش «به‌زودی» با متن صادقانه مانده است (بدون دادهٔ ساختگی)",
+  "۱۴.۱ · «ضدعفونی دوره» پنل داده‌دار شد و SOON_VIEWS حذف شده است",
   Boolean(views) &&
-    Object.keys(views.SOON_VIEWS).sort().join(",") === "#/hatchery/hygiene" &&
-    Object.values(views.SOON_VIEWS).every((view) => view.title && view.lead && view.text),
+    !("SOON_VIEWS" in views) &&
+    views.VIEW_TABS.hygiene.bodyId === "portalHygieneBody" &&
+    views.VIEW_TABS.hygiene.requires === "customer.portal.farm",
 );
 
 check(
@@ -627,7 +624,8 @@ check(
         html.includes('data-view-completion="9"') &&
         html.includes('data-view-completion-report="9"') &&
         html.includes("ضریب تبدیل نهایی") &&
-        html.includes("1.9")
+        // ✅ موج ۱۳.۲۵ — عدد با ارقام فارسی و اعشار «٫» (قبلاً «1.9» لاتین بود)
+        html.includes("۱٫۹")
       );
     })(),
 );
@@ -706,16 +704,16 @@ check(
 );
 
 check(
-  "۱۳.۱۷ · پنل «به‌زودی» هیچ درخواستی نمی‌فرستد",
+  "۱۴.۱ · «ضدعفونی دوره» از کش farmOptions می‌خواند (بدون fetch خام)",
   Boolean(views) &&
     (() => {
       const code = stripComments(SRC.views);
-      const start = code.indexOf("export const renderSoonView");
+      const start = code.indexOf("async loadHygieneView()");
       if (start < 0) return false;
       const rest = code.slice(start + 1);
-      const nextExport = rest.indexOf("\nexport ");
-      const body = nextExport > 0 ? rest.slice(0, nextExport) : rest;
-      return body.includes("data-view-soon") && !/portalApi\./.test(body) && !/fetch\s*\(/.test(body);
+      const next = rest.indexOf("\n  renderHygiene()");
+      const body = next > 0 ? rest.slice(0, next) : rest;
+      return body.includes("farmOptionsCached") && !/portalApi\.|fetch\s*\(/.test(body);
     })(),
 );
 
@@ -936,7 +934,7 @@ check(
       "completion",
       "finalReport",
       "tickets",
-      "soon",
+      "hygiene",
     ].every((key) => service.portalService.canSee(key) === true),
 );
 
@@ -985,12 +983,13 @@ check(
 );
 
 check(
-  "۱۳.۲۱ · کاتالوگ: شمارش کلیدها با permissions-test هم‌خوان است (۲۲۵ / ۱۸)",
+  "۱۴.۰ · کاتالوگ: شمارش کلیدها با permissions-test هم‌خوان است (۲۲۸ / ۱۹)",
   // ⚠️ ۱۳.۲۱: چهار کلید منوی حذف‌شده (requests/requests.new/requests.list/
   //  weekly.create) − دو کلید تازه (menu.tickets + tickets) = ۲۲۵
-  catalog.TOTAL_PERMISSIONS === 225 &&
-    catalog.PERMISSION_GROUPS.length === 18 &&
-    /TOTAL_PERMISSIONS === 225 && catalog\.PERMISSION_GROUPS\.length === 18/.test(
+  // ✅ ۱۴.۰: سه کلید «محتوای سایت» + یک گروه = ۲۲۸ / ۱۹
+  catalog.TOTAL_PERMISSIONS === 228 &&
+    catalog.PERMISSION_GROUPS.length === 19 &&
+    /TOTAL_PERMISSIONS === 228 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
       SRC.permissionsTest,
     ),
 );

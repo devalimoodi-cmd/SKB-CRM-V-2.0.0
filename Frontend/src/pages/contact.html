@@ -23,13 +23,36 @@
     <header id="main-header"></header>
 
     <main class="info-page">
+        <!-- ✅ موج ۱۳.۲۵ — راه بازگشت به پورتال (توضیح در pages/about.html) -->
+        <a class="info-back" href="/portal" data-permission="customer.portal.view">
+            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            <span>بازگشت به پورتال</span>
+        </a>
+
+        <!-- ✅ موج ۱۳.۲۶ — نوار جابه‌جایی سه صفحهٔ اطلاعاتی (توضیح در about.html) -->
+        <nav class="info-tabs" aria-label="صفحه‌های اطلاعاتی">
+            <a class="info-tab" href="/about">
+                <i class="fas fa-building-columns" aria-hidden="true"></i>
+                <span>درباره ما</span>
+            </a>
+            <a class="info-tab" href="/help">
+                <i class="fas fa-circle-question" aria-hidden="true"></i>
+                <span>راهنما</span>
+            </a>
+            <a class="info-tab is-active" href="/contact" aria-current="page">
+                <i class="fas fa-headset" aria-hidden="true"></i>
+                <span>تماس با ما</span>
+            </a>
+        </nav>
+
         <section class="info-hero">
             <img src="/assets/images/skb-logo.png" alt="لوگوی ستاره کیان بیرجند">
             <div>
-                <h1>تماس با ما</h1>
+                <h1 id="contactTitle">تماس با ما</h1>
                 <p>
-                    <span id="contactCompanyName"></span> — برای ارتباط با کارخانه یا ارسال
-                    نظر، پیشنهاد و گزارش اشکال، از راه‌های زیر استفاده کنید.
+                    <span id="contactCompanyName"></span> —
+                    <span id="contactSubtitle">برای ارتباط با کارخانه یا ارسال نظر، پیشنهاد و
+                        گزارش اشکال، از راه‌های زیر استفاده کنید.</span>
                 </p>
             </div>
         </section>
@@ -37,6 +60,11 @@
         <section class="info-grid">
             <article class="info-card">
                 <h3><i class="fas fa-address-book"></i> راه‌های ارتباطی</h3>
+
+                <!-- ✅ موج ۱۴.۰ (فاز ۴) — «یادداشت» مدیریت‌شده (`page.contact.note`)
+                     ⚠️ پیش‌فرض `hidden` ⇒ در حالت پیش‌فرض جای خالی/فاصلهٔ اضافه
+                     در کارت ایجاد نمی‌شود؛ فقط وقتی مدیر متنی ثبت کند دیده می‌شود. -->
+                <p id="contactNote" hidden></p>
 
                 <div id="contactPhones"></div>
 
@@ -56,6 +84,16 @@
                     </div>
                 </div>
 
+                <!-- ✅ موج ۱۴.۰ (فاز ۴) — ساعات کاری (`page.contact.workingHours`)
+                     پیش‌فرض `hidden` ⇒ با DB خالی هیچ ردیفی اضافه نمی‌شود. -->
+                <div class="contact-item" id="contactHoursItem" hidden>
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <strong>ساعات کاری</strong>
+                        <span id="contactHours"></span>
+                    </div>
+                </div>
+
                 <div class="contact-item">
                     <i class="fas fa-envelope"></i>
                     <div>
@@ -64,11 +102,34 @@
                     </div>
                 </div>
 
+                <!-- ✅ موج ۱۴.۰ (فاز ۴) — ایمیل‌های شرکت (`page.contact.emails`)
+                     ردیف جدا از «ایمیل پشتیبانی نرم‌افزار» است تا معنای آن دو
+                     قاطی نشود؛ پیش‌فرض `hidden` (فهرست پیش‌فرض خالی است). -->
+                <div class="contact-item" id="contactEmailsItem" hidden>
+                    <i class="fas fa-envelope-open-text"></i>
+                    <div>
+                        <strong>ایمیل شرکت</strong>
+                        <span id="contactEmails"></span>
+                    </div>
+                </div>
+
                 <div class="contact-item">
                     <i class="fab fa-github"></i>
                     <div>
                         <strong>گیت‌هاب</strong>
                         <a id="contactGithub" href="#" target="_blank" rel="noopener"></a>
+                    </div>
+                </div>
+
+                <!-- ✅ موج ۱۴.۰ (فاز ۴) — نقشه (`page.contact.mapEmbedUrl`)
+                     🔒 همان آدرس با `safeHref` بازبینی می‌شود و به‌صورت **لینک**
+                     باز می‌شود (نه iframe) تا هیچ کد/آدرس ناامنی اجرا نشود.
+                     پیش‌فرض `hidden` ⇒ با DB خالی ردیفی دیده نمی‌شود. -->
+                <div class="contact-item" id="contactMapItem" hidden>
+                    <i class="fas fa-map-location-dot"></i>
+                    <div>
+                        <strong>نقشه</strong>
+                        <a id="contactMap" href="#" target="_blank" rel="noopener">مشاهده روی نقشه</a>
                     </div>
                 </div>
 
@@ -122,6 +183,18 @@
                     <i class="fas fa-right-to-bracket"></i> ورود به سامانه
                 </a>
             </article>
+        </section>
+
+        <!-- ✅ موج ۱۳.۲۶ — پیوندهای درون‌برنامه‌ای (همان سه صفحهٔ PWA) -->
+        <section class="info-cta" aria-label="صفحه‌های مرتبط">
+            <a class="info-cta__link" href="/help">
+                <i class="fas fa-circle-question" aria-hidden="true"></i>
+                <span>راهنمای گام‌به‌گام سامانه</span>
+            </a>
+            <a class="info-cta__link" href="/about">
+                <i class="fas fa-building-columns" aria-hidden="true"></i>
+                <span>دربارهٔ شرکت و نرم‌افزار</span>
+            </a>
         </section>
     </main>
 

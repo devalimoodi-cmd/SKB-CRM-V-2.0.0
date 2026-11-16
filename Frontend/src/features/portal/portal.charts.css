@@ -64,6 +64,278 @@
 }
 
 /* احترام به کاهش حرکت (JS هم animation را خاموش می‌کند) */
+/* ============================================================
+   ✅ موج ۱۳.۲۵ — «جدول دادهٔ نمودار» (fallback متنی)
+   ------------------------------------------------------------
+   • canvas برای صفحه‌خوان فقط «تصویر» است؛ این <details> همان اعداد
+     را جدول‌وار می‌دهد (کار با کیبورد/لمس، بدون نیاز به tooltip).
+   • اگر Chart.js بارگذاری نشود، داده گم نمی‌شود.
+   • هیچ position جدیدی اضافه نمی‌شود (قاعدهٔ همین فایل).
+   ============================================================ */
+.portal-chart__data {
+  margin: 6px 12px 2px;
+  font-size: 0.78rem;
+  color: var(--text-dark, #1e293b);
+}
+
+.portal-chart__data > summary {
+  display: list-item;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary, #2c7a6e);
+  background: var(--primary-soft, rgba(44, 122, 110, 0.1));
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 10px;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.portal-chart__data[open] > summary {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* نگه‌دارندهٔ اسکرول جدول (بدون سرریز افقی روی بدنهٔ صفحه) */
+.portal-chart__data-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+.portal-chart__data table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.portal-chart__data caption {
+  caption-side: top;
+  padding: 6px 10px;
+  font-size: 0.72rem;
+  text-align: right;
+  color: var(--text-muted, #64748b);
+}
+
+.portal-chart__data th,
+.portal-chart__data td {
+  padding: 6px 10px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border-light, #eef2f6);
+}
+
+.portal-chart__data th {
+  font-weight: 600;
+  color: var(--text-light, #64748b);
+  background: var(--bg-surface-2, #f8fafc);
+}
+
+.portal-chart__data tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ============================================================
+   ✅ موج ۱۴.۱ — فیلترهای انتخاب گله/شاخص/بازه
+   ------------------------------------------------------------
+   • بدون position-fixed / z-index؛ فقط جریان عادی صفحه.
+   • چک‌باکس‌ها با label کامل کلیک‌پذیرند (لمس/کیبورد).
+   ============================================================ */
+.portal-chart__filters {
+  display: grid;
+  gap: 8px;
+  margin: 8px 12px 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  background: var(--bg-surface-2, #f8fafc);
+}
+
+.portal-chart__filter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.portal-chart__filter-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main, #0f172a);
+}
+
+.portal-chart__filter-note {
+  font-size: 0.7rem;
+  color: var(--text-light, #64748b);
+}
+
+.portal-chart__flock-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.portal-chart__filter-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 0.78rem;
+  color: var(--text-dark, #1e293b);
+  cursor: pointer;
+}
+
+.portal-chart__filter-item input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary, #2c7a6e);
+  cursor: pointer;
+}
+
+.portal-chart__filter-item--wide {
+  justify-self: start;
+}
+
+/* ✅ انتخاب گله/سالن جمع‌شونده — تعداد چک‌لیست‌ها صفحه را شلوغ نکند */
+.portal-chart__filters--collapsible {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+
+.portal-chart__filters--collapsible > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.portal-chart__filters--collapsible > summary::-webkit-details-marker {
+  display: none;
+}
+
+.portal-chart__filters--collapsible > summary::after {
+  content: "‹";
+  color: var(--primary, #2c7a6e);
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+.portal-chart__filters--collapsible[open] > summary::after {
+  transform: rotate(-90deg);
+}
+
+.portal-chart__filters--collapsible .portal-chart__flock-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px 10px;
+  max-height: 180px;
+  padding: 8px 10px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.portal-chart__flock-group {
+  min-width: 0;
+}
+
+.portal-chart__flock-group-title {
+  margin-bottom: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-main, #0f172a);
+}
+
+.portal-chart__flock-halls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.portal-chart__filters--collapsible .portal-chart__filter-item {
+  min-height: 28px;
+  padding: 3px 7px;
+  font-size: 0.69rem;
+  background: var(--bg-surface, #fff);
+  border: 1px solid var(--border-light, #eef2f6);
+  border-radius: 999px;
+}
+
+.portal-chart__filters--collapsible .portal-chart__filter-item input {
+  width: 14px;
+  height: 14px;
+}
+
+.portal-chart__filters--collapsible > .portal-chart__filter-item--wide {
+  margin: 0 10px 9px;
+  padding: 3px 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 640px) {
+  .portal-chart__filters--collapsible .portal-chart__flock-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 160px;
+  }
+}
+
+.portal-chart__filter-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-light, #64748b);
+}
+
+.portal-chart__filter-field select {
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 8px;
+  background: var(--bg-surface, #fff);
+  color: var(--text-main, #0f172a);
+  font-family: inherit;
+  font-size: 0.78rem;
+}
+
+.portal-chart__filter-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+/* نمودار روند: canvas داخل ظرف ارتفاع‌دار؛ همان قاعدهٔ ضد نمودار نامرئی */
+#portalTrendChart {
+  min-height: 240px;
+}
+
+#portalTrendChart .portal-chart--live {
+  padding-inline: 0;
+}
+
+@media (max-width: 480px) {
+  .portal-chart__filter-field {
+    flex: 1 1 120px;
+    justify-content: space-between;
+  }
+
+  .portal-chart__filter-field select {
+    flex: 1;
+    min-width: 80px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .portal-chart__box > canvas {
     transition: none;

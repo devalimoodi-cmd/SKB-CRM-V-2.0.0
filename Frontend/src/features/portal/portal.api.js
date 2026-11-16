@@ -215,7 +215,15 @@ export const portalApi = {
   },
 
   // فهرست هفته‌های مدیریتی خودم (صفحه‌بندی‌شده)
+  //  ✅ ۱۴.۱ — `all: 1` برای نمودار روند چندگله (سقف ۵۰۰ در سرور)
   async getWeeks(params = {}) {
+    if (String(params.all ?? "") === "1") {
+      const limit = Math.min(Math.max(1, parseInt(params.limit, 10) || 500), 500);
+      return apiService.get(API_CONSTANTS.ENDPOINTS.PORTAL.WEEKS, {
+        all: 1,
+        limit,
+      });
+    }
     return apiService.get(
       API_CONSTANTS.ENDPOINTS.PORTAL.WEEKS,
       pageParams(params),
@@ -421,9 +429,12 @@ export const portalApi = {
   },
 
   async createFarmRequest(type, input = {}) {
+    const key = farmTypeKey(type);
     return apiService.post(API_CONSTANTS.ENDPOINTS.PORTAL.FARM_REQUESTS, {
-      request_type: farmTypeKey(type),
-      payload: farmPayload(type, input),
+      request_type: key,
+      // فرم اختصاصی پایان دوره ساختار تودرتو دارد؛ farmPayload عمومی
+      // برای آن استفاده نمی‌شود. بقیهٔ نوع‌ها همان مسیر قبلی را دارند.
+      payload: key === "completion_submit" ? input : farmPayload(type, input),
     });
   },
 
@@ -478,6 +489,14 @@ export const portalApi = {
   async getCompletionReport(id) {
     return apiService.get(
       API_CONSTANTS.ENDPOINTS.PORTAL.COMPLETION_DETAIL(rowId(id)),
+    );
+  },
+
+  // پیش‌نمایش سیستمی یک گلهٔ خودم برای فرم پایان دوره
+  async getCompletionPreview(flockId) {
+    return apiService.get(
+      API_CONSTANTS.ENDPOINTS.PORTAL.COMPLETION_PREVIEW,
+      { flock_id: rowId(flockId) },
     );
   },
 };

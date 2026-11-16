@@ -18,6 +18,7 @@
 //     (هم‌راستا با DESTRUCTIVE_TYPES سرور).
 // ============================================================
 import { faNumber, jalaliDate } from "./portal.renderer.js";
+import { portalDateDisplay } from "./portal.datepicker.js";
 import {
   FARM_FORM_GROUPS,
   FARM_FORM_SPEC,
@@ -371,6 +372,69 @@ export const fieldInput = (field, ctx = {}) => {
     );
   }
 
+  if (field.type === "hall_multi") {
+    const primary = String(valueOf(values, "hall_id") || "");
+    const primaryHall = hallsOf(options).find(
+      (hall) => String(hall.id) === primary,
+    );
+    const unitId = primaryHall ? String(primaryHall.unit_id || "") : "";
+    const busy = new Set(
+      (Array.isArray(options.placements) ? options.placements : [])
+        .filter((row) => row && row.is_active)
+        .map((row) => String(row.hall_id)),
+    );
+    const selected = new Map(
+      (Array.isArray(values.extra_halls) ? values.extra_halls : []).map((row) => [
+        String(row.hall_id),
+        row.total_chicks_count,
+      ]),
+    );
+    const halls = hallsOf(options).filter(
+      (hall) =>
+        String(hall.id) !== primary &&
+        (!unitId || String(hall.unit_id || "") === unitId) &&
+        hall.is_active !== false &&
+        !busy.has(String(hall.id)),
+    );
+    if (!primary) {
+      return fieldBox(
+        field,
+        `<p class="portal-farm__help">اول سالن اصلی را انتخاب کنید؛ سپس سالن‌های دیگر همان واحد نمایش داده می‌شوند.</p>`,
+        { wide: true, asLabel: false },
+      );
+    }
+    if (!halls.length) {
+      return fieldBox(
+        field,
+        `<p class="portal-farm__help">سالن آزاد دیگری در این واحد وجود ندارد.</p>`,
+        { wide: true, asLabel: false },
+      );
+    }
+    return fieldBox(
+      field,
+      `<div class="portal-farm__hall-multi" data-farm-hall-multi>
+        ${halls
+          .map((hall) => {
+            const hallId = String(hall.id);
+            const checked = selected.has(hallId);
+            const count = checked ? selected.get(hallId) : "";
+            return `<label class="portal-farm__hall-item">
+              <input type="checkbox" data-farm-extra-hall="${esc(hallId)}"${
+                checked ? " checked" : ""
+              } />
+              <span class="portal-farm__hall-name">${esc(hall.hall_name || hallId)}</span>
+              <input type="number" min="1" step="1" class="portal-farm__hall-count"
+                data-farm-extra-count="${esc(hallId)}" value="${esc(count)}"
+                placeholder="تعداد جوجه"${checked ? "" : " disabled"} />
+            </label>`;
+          })
+          .join("")}
+        <p class="portal-farm__help">هر سالن تیک‌خورده با همین تاریخ، زیر همان گله ثبت می‌شود.</p>
+      </div>`,
+      { wide: true, asLabel: false },
+    );
+  }
+
   if (field.type === "placement") {
     return fieldBox(
       field,
@@ -394,7 +458,9 @@ export const fieldInput = (field, ctx = {}) => {
   }
 
   if (field.type === "flock") {
-    const flocks = (options && options.flocks) || [];
+    const flocks = ((options && options.flocks) || []).filter(
+      (row) => !row.status || String(row.status) === "active",
+    );
     if (!flocks.length) {
       return fieldBox(
         field,
@@ -467,20 +533,31 @@ export const fieldInput = (field, ctx = {}) => {
     );
   }
 
+  if (field.type === "date") {
+    const raw = String(valueOf(values, field.key) || "").trim();
+    const iso = /^\d{4}-\d{2}-\d{2}/.test(raw) ? raw.slice(0, 10) : "";
+    return fieldBox(
+      field,
+      `<input type="text" id="${id}" data-portal-date data-date-iso="${esc(iso)}"
+        value="${esc(portalDateDisplay(raw))}" placeholder="۱۴۰۴/۰۱/۰۱"
+        inputmode="numeric" autocomplete="off"${field.readOnly ? " readonly" : ""}${required} />`,
+    );
+  }
+
   const inputType =
     field.type === "number"
       ? "number"
       : field.type === "tel"
         ? "tel"
-        : field.type === "date"
-          ? "date"
-          : "text";
+        : "text";
   const extra = field.type === "number" ? numberAttrs(field) : "";
   const maxLength = field.maxLength ? ` maxlength="${field.maxLength}"` : "";
 
   return fieldBox(
     field,
-    `<input type="${inputType}" id="${id}"${extra}${maxLength}${required}
+    `<input type="${inputType}" id="${id}"${extra}${maxLength}${required}${
+      field.readOnly ? ' readonly class="is-readonly"' : ""
+    }
       value="${esc(valueOf(values, field.key))}" />`,
     { wide },
   );

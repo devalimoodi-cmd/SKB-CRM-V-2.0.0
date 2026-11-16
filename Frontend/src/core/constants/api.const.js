@@ -261,6 +261,7 @@ export const API_CONSTANTS = {
     //     portal.api با rowId اعتبارسنجی می‌شود؛ سرور هم مالکیت را
     //     با customer_id در همان کوئری می‌سنجد (۴۰۴ برای ردیف غیرخودی).
     COMPLETIONS: "/portal/completions",
+    COMPLETION_PREVIEW: "/portal/completions/preview",
     COMPLETION_DETAIL: (id) => `/portal/completions/${id}`,
     },
     // ===== ✅ موج ۱۳.۱۱ — صف «درخواست‌های پورتال» (فقط کارکنان) =====
@@ -289,6 +290,17 @@ export const API_CONSTANTS = {
       SETTINGS: "/registrations/settings",
       APPROVE: (id) => `/registrations/${id}/approve`,
       REJECT: (id) => `/registrations/${id}/reject`,
+    },
+    // ===== ✅ فاز ۱۴.۰ — «محتوای پورتال» (هدر/فوتر/برندینگ و صفحه‌ها) =====
+    //  ⚠️ ALL و PAGE عمومی‌اند (پیش از ورود هم لازم است)؛ بقیه پنل مدیریت.
+    //     نوشتن علاوه بر کلید مجوز، `authorize(کارکنان)` هم دارد.
+    SITE_CONTENT: {
+      ALL: "/public/site-content",
+      PAGE: (page) => `/public/site-content/${page}`,
+      LIST: "/site-content",
+      UPDATE: (key) => `/site-content/${key}`,
+      RESET: (key) => `/site-content/${key}/reset`,
+      UPLOAD: "/site-content/upload",
     },
   },
   TIMEOUT: 30000,

@@ -124,6 +124,13 @@ const hallDetailsWrite = require("./farm/hallDetailsWrite");
 const placementWrite = require("./farm/placementWrite");
 const weeklyWrite = require("./farm/weeklyWrite");
 const {
+  weekScheduleFor,
+  nextWeekNumberFor,
+} = require("./farm/weekSchedule");
+const {
+  finalizeFlockCompletion,
+} = require("../controllers/flockCompletionController");
+const {
   MAX_PENDING_REQUESTS,
   MAX_PAYLOAD_BYTES,
   PENDING_STATUS,
@@ -220,6 +227,7 @@ const duplicateKeyOf = (type, payload = {}) => {
   if (type === "weekly_update" || type === "weekly_delete") {
     return [payload.weekly_id];
   }
+  if (type === "completion_submit") return [payload.flock_id];
   return null;
 };
 
@@ -920,11 +928,57 @@ const applyPlacementCreate = async ({ customerId, payload, transaction }) => {
 
   const { placement, flock } = result;
 
+  // ✅ سالن‌های اضافی همین گله — همه در همان تراکنش و زیر همان flock_id
+  const extraHalls = Array.isArray(payload.extra_halls)
+    ? payload.extra_halls
+    : [];
+  let extraCreated = 0;
+  for (const row of extraHalls) {
+    const extraHall = await requireOwnedHall({
+      customerId,
+      hallId: row.hall_id,
+      transaction,
+    });
+    if (
+      extraHall.unit_id &&
+      Number(extraHall.unit_id) !== Number(unit.id)
+    ) {
+      throw serviceError("hall_unit_mismatch", 400);
+    }
+    try {
+      await placementWrite.createPlacement(
+        {
+          customer_id: customerId,
+          unit_id: unit.id,
+          hall_id: extraHall.id,
+          placement_date: payload.placement_date,
+          flock_id: flock.id,
+          start_new_flock: false,
+          chick_source_id: payload.chick_source_id,
+          breed_id: payload.breed_id,
+          chick_age_on_arrival: payload.chick_age_on_arrival || 1,
+          avg_initial_weight: payload.avg_initial_weight,
+          total_chicks_count: row.total_chicks_count,
+          placement_density: null,
+        },
+        { transaction },
+      );
+      extraCreated += 1;
+    } catch (error) {
+      if (String(error.message || "").includes("جوجه‌ریزی فعال")) {
+        throw serviceError("hall_busy", 409);
+      }
+      throw error;
+    }
+  }
+
   return {
     entityId: placement.id,
     summary: `جوجه‌ریزی در «${hall.hall_name}» با ${
       placement.total_chicks_count ?? "-"
-    } قطعه ثبت شد (گله ${flock.flock_number})`,
+    } قطعه ثبت شد${
+      extraCreated > 0 ? ` و ${extraCreated} سالن دیگر به همین گله افزوده شد` : ""
+    } (گله ${flock.flock_number})`,
   };
 };
 
@@ -1192,6 +1246,24 @@ const applyWeeklyCreate = async ({ customerId, payload, transaction }) => {
     transaction,
   });
 
+  const existingWeeks = await WeeklyManagement.findAll({
+    where: { chick_placement_id: placement.id },
+    attributes: ["week_number"],
+    transaction,
+  });
+  const weekNumber =
+    Number(payload.week_number) || nextWeekNumberFor(existingWeeks);
+  const today = new Date().toISOString().slice(0, 10);
+  const schedule = weekScheduleFor({
+    placementDate: placement.placement_date,
+    weekNumber,
+    capDate: today,
+  });
+  if (!schedule) throw serviceError("validation_failed", 400, "تاریخ هفته معتبر نیست");
+  if (schedule.week_start_date > today) {
+    throw serviceError("validation_failed", 400, "هنوز شروع این هفته نرسیده است");
+  }
+
   let result;
   try {
     result = await weeklyWrite.createWeekly(
@@ -1202,6 +1274,8 @@ const applyWeeklyCreate = async ({ customerId, payload, transaction }) => {
         hall_id: placement.hall_id,
         chick_placement_id: placement.id,
         ...weeklyWriteDataOf(payload),
+        // ✅ تاریخ‌ها و سن همیشه از تقویم سیستم (نه ورودی کلاینت)
+        ...schedule,
       },
       { transaction },
     );
@@ -1211,9 +1285,7 @@ const applyWeeklyCreate = async ({ customerId, payload, transaction }) => {
 
   return {
     entityId: result.id,
-    summary: `هفتهٔ ${payload.week_number} برای ${placementLabel(
-      placement,
-    )} ثبت شد`,
+    summary: `هفتهٔ ${weekNumber} برای ${placementLabel(placement)} ثبت شد`,
   };
 };
 
@@ -1224,17 +1296,28 @@ const applyWeeklyUpdate = async ({ customerId, payload, transaction }) => {
     transaction,
   });
 
-  await requireActivePlacement({
+  const placement = await requireActivePlacement({
     customerId,
     placementId: weekly.chick_placement_id,
     transaction,
   });
 
+  const today = new Date().toISOString().slice(0, 10);
+  const schedule = weekScheduleFor({
+    placementDate: placement.placement_date,
+    weekNumber: weekly.week_number,
+    capDate: today,
+  });
+  if (!schedule) throw serviceError("validation_failed", 400, "تاریخ هفته معتبر نیست");
+
   let result;
   try {
     result = await weeklyWrite.updateWeekly(
       weekly.id,
-      weeklyWriteDataOf(payload),
+      {
+        ...weeklyWriteDataOf(payload),
+        ...schedule,
+      },
       { transaction },
     );
   } catch (error) {
@@ -1268,6 +1351,49 @@ const applyWeeklyDelete = async ({ customerId, payload, transaction }) => {
   };
 };
 
+// --------------------------------------------
+// ۸.۷) پایان دوره — درخواست مشتری؛ اعمال پس از تأیید کارشناس
+// --------------------------------------------
+const applyCompletionSubmit = async ({ customerId, payload, transaction }) => {
+  const flock = await Flock.findOne({
+    where: { id: payload.flock_id, customer_id: customerId },
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
+  if (!flock) throw serviceError("flock_not_found", 404);
+  if (flock.status !== "active") {
+    throw serviceError(
+      "flock_inactive",
+      400,
+      "این گله فعال نیست؛ پایان دورهٔ آن قبلاً ثبت شده است",
+    );
+  }
+
+  const shared = { ...payload };
+  delete shared.flock_id;
+  delete shared.note;
+
+  let completion;
+  try {
+    completion = await finalizeFlockCompletion(
+      flock,
+      { shared_data: shared, completedBy: null },
+      transaction,
+    );
+  } catch (error) {
+    throw serviceError(
+      "completion_failed",
+      Number(error.status) || 400,
+      error.message || "ثبت پایان دوره ناموفق بود",
+    );
+  }
+
+  return {
+    entityId: completion.id,
+    summary: `پایان دورهٔ گله ${flock.flock_number} ثبت شد`,
+  };
+};
+
 // ============================================
 // ۸.۴) نقشهٔ اعمال (یک منبع — هر نوع تازه باید این‌جا بیاید)
 // ------------------------------------------------------------
@@ -1291,6 +1417,7 @@ const APPLIERS = {
   weekly_create: applyWeeklyCreate,
   weekly_update: applyWeeklyUpdate,
   weekly_delete: applyWeeklyDelete,
+  completion_submit: applyCompletionSubmit,
 };
 
 // ============================================
@@ -1340,8 +1467,8 @@ const optionsFor = async (customerId) => {
       order: [["hall_order", "ASC"]],
     }),
       Flock.findAll({
-        where: { customer_id: customerId, status: "active" },
-        attributes: ["id", "unit_id", "flock_number", "placement_date"],
+        where: { customer_id: customerId },
+        attributes: ["id", "unit_id", "flock_number", "placement_date", "status", "ended_at"],
         order: [["placement_date", "DESC"]],
       }),
       // ✅ ۱۳.۱۴: دوره‌های خودم (برای ثبت هفته/ویرایش دوره)
@@ -1349,6 +1476,7 @@ const optionsFor = async (customerId) => {
         where: { customer_id: customerId },
         attributes: [
           "id",
+          "flock_id",
           "unit_id",
           "hall_id",
           "placement_date",
@@ -1388,7 +1516,15 @@ const optionsFor = async (customerId) => {
         }),
         HallHygiene.findAll({
           where: { hall_id: { [Op.in]: hallIds } },
-          attributes: ["hall_id"],
+          // ✅ فعال‌سازی پنل «ضدعفونی دوره» — فقط وضعیت فعلی هر سالن.
+          //    (جدول تاریخچه ندارد؛ همین چهار فیلد آخرین وضعیت ثبت‌شده است.)
+          attributes: [
+            "hall_id",
+            "last_wash_date",
+            "last_disinfect_date",
+            "disinfectant_type",
+            "description",
+          ],
           raw: true,
         }),
       ])
@@ -1399,6 +1535,19 @@ const optionsFor = async (customerId) => {
   const systemSet = hallIdSet(systemRows);
   const waterFeedSet = hallIdSet(waterFeedRows);
   const hygieneSet = hallIdSet(hygieneRows);
+
+  // آخرین وضعیت بهداشت هر سالن (بدون تاریخچه — همان ردیف فعلی جدول)
+  const hygieneByHall = new Map(
+    hygieneRows.map((row) => [
+      Number(row.hall_id),
+      {
+        last_wash_date: row.last_wash_date || null,
+        last_disinfect_date: row.last_disinfect_date || null,
+        disinfectant_type: row.disinfectant_type || null,
+        description: row.description || null,
+      },
+    ]),
+  );
 
   const numberOrNull = (value) =>
     value === null || value === undefined || value === ""
@@ -1433,18 +1582,23 @@ const optionsFor = async (customerId) => {
       has_system: systemSet.has(Number(row.id)),
       has_water_feed: waterFeedSet.has(Number(row.id)),
       has_hygiene: hygieneSet.has(Number(row.id)),
+      // ✅ پنل «ضدعفونی دوره»: آخرین وضعیت ثبت‌شدهٔ همین سالن (یا null)
+      hygiene: hygieneByHall.get(Number(row.id)) || null,
     })),
     flocks: flocks.map((row) => ({
       id: Number(row.id),
       unit_id: row.unit_id == null ? null : Number(row.unit_id),
       flock_number: row.flock_number,
       placement_date: row.placement_date || null,
+      status: row.status || null,
+      ended_at: row.ended_at || null,
     })),
     // ✅ ۱۳.۱۶: دیکشنری‌ها همان خروجی فهرست مشترک (بدون بازسازی این‌جا)
     dictionaries,
     // ✅ ۱۳.۱۴: دوره‌های خودم (پیش‌پرکردن فرم هفته/ویرایش دوره)
     placements: placements.map((row) => ({
       id: Number(row.id),
+      flock_id: row.flock_id == null ? null : Number(row.flock_id),
       unit_id: row.unit_id == null ? null : Number(row.unit_id),
       hall_id: row.hall_id == null ? null : Number(row.hall_id),
       placement_date: row.placement_date || null,

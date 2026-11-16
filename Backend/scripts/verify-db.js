@@ -82,6 +82,8 @@ const EXPECTED_TABLES = [
   "portal_documents",
   // ✅ «درخواست‌های فارم» — صف درخواست مشتری + تأیید کارشناس (موج ۱۳.۱۱)
   "portal_requests",
+  // ✅ «محتوای پورتال» — برندینگ/هدر/فوتر/صفحه‌ها (فاز ۱۴.۰)
+  "site_contents",
   "SequelizeMeta",
 ];
 
@@ -313,6 +315,20 @@ const EXPECTED_COLUMNS = {
     "created_at",
     "updated_at",
   ],
+  // ✅ «محتوای پورتال» (فاز ۱۴.۰)
+  //    ⚠️ کلید یکتاست (whitelist در config/siteContentDefaults)؛ حذف
+  //    نداریم — خاموش‌کردن سند = is_active=false. اگر روزی کسی ستون
+  //    خامِ عمومی (مثل public_html) اضافه کرد، همین لیست آن را آشکار می‌کند.
+  site_contents: [
+    "key",
+    "page",
+    "value",
+    "is_active",
+    "schema_version",
+    "updated_by",
+    "created_at",
+    "updated_at",
+  ],
 };
 
 const EXPECTED_INDEXES = [
@@ -371,6 +387,9 @@ const EXPECTED_INDEXES = [
   "portal_requests_customer_status_created",
   "portal_requests_status_created",
   "portal_requests_type_status",
+  // ✅ «محتوای پورتال» (فاز ۱۴.۰)
+  "site_contents_key_unique",
+  "site_contents_page",
 ];
 
 const COUNT_TABLES = [
@@ -393,6 +412,8 @@ const COUNT_TABLES = [
   "registration_requests",
   // ✅ «درخواست‌های فارم» (موج ۱۳.۱۱) — صف مشتری ⇒ تأیید کارشناس
   "portal_requests",
+  // ✅ «محتوای پورتال» (فاز ۱۴.۰) — ۸ سند برندینگ/هدر/فوتر/صفحه‌ها
+  "site_contents",
 ];
 
 // ============================================

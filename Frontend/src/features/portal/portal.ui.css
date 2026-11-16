@@ -1,0 +1,524 @@
+/* ============================================================
+   features/portal/portal.ui.css
+   ✅ موج ۱۳.۲۶ — لایهٔ بصری «گرافیکی‌تر» پورتال مشتری
+   ------------------------------------------------------------
+   چرا فایل جدا؟
+     • portal.css پایهٔ ساختاری است و گاردهای ۱۳.۳/۱۳.۲۳/۱۳.۲۵
+       (اندازه، توازن آکولاد، قاعده‌های سطح‌صفر) به آن قفل‌اند؛
+       هیچ قاعدهٔ موجودی جابه‌جا/حذف نمی‌شود.
+     • این فایل **بعد از** portal.charts.css و **قبل از**
+       portal.responsive.css لینک می‌شود؛ پس لایهٔ ریسپانسیو
+       همچنان آخرین و غالب است.
+
+   🔒 قواعد سخت:
+     ۱) فقط توکن‌های global.css ⇒ تم روشن/تیره خودکار.
+        هیچ رنگ hex بیرون از `var(--token, #hex)` نوشته نمی‌شود
+        (گارد dark-theme-test همهٔ hexهای آزاد را رد می‌کند).
+     ۲) هیچ `!important` تازه، هیچ انیمیشن اجباری (احترام به
+        prefers-reduced-motion در portal.responsive.css).
+     ۳) هر عنصر تازه قاعدهٔ صریح `[hidden]` دارد
+        (display:flex/grid قاعدهٔ hidden را می‌شکند).
+     ۴) هدف لمسی کاشی‌های تازه ≥۴۴px.
+   ============================================================ */
+
+/* ===== ۱) سرصفحهٔ پرونده: گرادیان + برند + چیپ ===== */
+.portal-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 18px;
+  padding: 26px 22px;
+  background:
+    radial-gradient(120% 150% at 100% 0%, var(--primary-soft) 0%, transparent 62%),
+    linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-2) 100%);
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-md);
+  border-radius: 18px;
+}
+
+.portal-hero::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -80px;
+  inset-block-start: -100px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  filter: blur(4px);
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.portal-hero::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 0;
+  width: 168px;
+  height: 100%;
+  background-image: radial-gradient(var(--border-color) 1px, transparent 1px);
+  background-size: 14px 14px;
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.portal-hero__brand {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  display: grid;
+  place-items: center;
+  padding: 7px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.portal-hero__logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.portal-hero__title {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.portal-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.portal-hero__name {
+  font-size: clamp(1.22rem, 1.05rem + 1vw, 1.65rem);
+  line-height: 1.6;
+}
+
+.portal-hero__farm {
+  color: var(--text-slate);
+}
+
+.portal-hero__meta {
+  gap: 8px;
+}
+
+.portal-hero__meta span {
+  padding: 5px 10px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  font-size: 0.78rem;
+  color: var(--text-gray);
+}
+
+.portal-hero__meta i {
+  color: var(--primary);
+  font-size: 0.72rem;
+}
+
+.portal-hero__status {
+  background: var(--primary-soft);
+  border-color: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* ===== ۲) کارت‌های آماری: نوار اکسنت + کاشی رنگ‌دار ===== */
+.portal-kpi {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.portal-kpi__accent {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 4px;
+  background: var(--kpi-accent, var(--primary));
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.portal-kpi[data-kpi="halls"] {
+  --kpi-accent: var(--primary);
+  --kpi-tint: var(--primary-soft);
+}
+
+.portal-kpi[data-kpi="flocks"],
+.portal-kpi[data-kpi="active_flocks"] {
+  --kpi-accent: var(--info);
+  --kpi-tint: var(--info-bg);
+}
+
+.portal-kpi[data-kpi="weeks"] {
+  --kpi-accent: var(--violet);
+  --kpi-tint: rgba(var(--violet-rgb), 0.14);
+}
+
+.portal-kpi[data-kpi="visits"] {
+  --kpi-accent: var(--warning);
+  --kpi-tint: var(--warning-bg);
+}
+
+.portal-kpi[data-kpi="latest_week"] {
+  --kpi-accent: var(--success-strong);
+  --kpi-tint: var(--success-bg);
+}
+
+.portal-kpi__icon {
+  background: var(--kpi-tint, var(--primary-soft));
+  color: var(--kpi-accent, var(--primary));
+}
+
+.portal-kpi__value {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.75rem);
+  line-height: 1.35;
+}
+
+/* ===== ۳) سری «راهنما و پشتیبانی» (صفحه‌های ثابت PWA) ===== */
+.portal-quick {
+  margin-top: 18px;
+  padding: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.portal-quick__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.portal-quick__title i {
+  color: var(--primary);
+}
+
+.portal-quick__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.portal-quick__tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 14px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.portal-quick__tile:hover {
+  background: var(--bg-surface);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+}
+
+.portal-quick__tile:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  text-decoration: none;
+}
+
+.portal-quick__icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 1.05rem;
+}
+
+.portal-quick__tile--help .portal-quick__icon {
+  background: var(--info-bg);
+  color: var(--info-strong);
+}
+
+.portal-quick__tile--contact .portal-quick__icon {
+  background: var(--success-bg);
+  color: var(--success-deeper);
+}
+
+.portal-quick__tile--about .portal-quick__icon {
+  background: var(--warning-bg);
+  color: var(--warning-deep-3);
+}
+
+.portal-quick__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.portal-quick__text strong {
+  font-size: 0.9rem;
+  color: var(--text-dark);
+}
+
+.portal-quick__text small {
+  font-size: 0.76rem;
+  line-height: 1.7;
+  color: var(--text-gray);
+}
+
+/* ===== ۴) کارت‌ها، ردیف‌ها، بج‌ها، empty-state ===== */
+.portal-card {
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.portal-card__head {
+  position: relative;
+  background: linear-gradient(90deg, var(--primary-soft) 0%, transparent 72%);
+}
+
+.portal-card__head::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--primary);
+  opacity: 0.8;
+}
+
+.portal-row {
+  transition: background 0.15s ease;
+}
+
+.portal-row:hover {
+  background: var(--bg-surface-2);
+}
+
+.portal-badge {
+  position: relative;
+  padding-inline-start: 18px;
+  font-weight: 600;
+}
+
+.portal-badge::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 8px;
+  inset-block-start: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+  transform: translateY(-50%);
+}
+
+.portal-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 16px;
+}
+
+.portal-empty__icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg-muted);
+  color: var(--text-light);
+  font-size: 1.25rem;
+}
+
+/* ===== ۵) منو: گروه ثابت «اطلاعات و پشتیبانی» ===== */
+.portal-nav__item--static {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.portal-nav__group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-gray);
+}
+
+.portal-nav__group i {
+  color: var(--primary);
+}
+
+.portal-nav__sub--static {
+  margin: 4px 0 0;
+  padding-inline-start: 14px;
+  border-inline-start: 1px dashed var(--border-color);
+}
+
+.portal-nav__sub--static .portal-nav__sublink {
+  justify-content: space-between;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 10px;
+}
+
+.portal-nav__sub--static .portal-nav__sublink i {
+  margin-inline-start: auto;
+  font-size: 0.68rem;
+  opacity: 0.6;
+}
+
+/* ===== ۶) حالت بارگذاری: اسکلتون سبک ===== */
+.portal-page[data-portal-state="loading"] .portal-hero {
+  animation: portal-breathe 1.8s ease-in-out infinite;
+}
+
+.portal-page[data-portal-state="loading"] .portal-kpi {
+  min-height: 84px;
+}
+
+.portal-page[data-portal-state="loading"] .portal-kpi::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--primary-soft) 50%,
+    transparent 100%
+  );
+  animation: portal-shimmer 1.4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes portal-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes portal-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.86;
+  }
+}
+
+/* ===== ۷) فوکوس دیدنی یکسان (WCAG 2.4.7) ===== */
+.portal-page a:focus-visible,
+.portal-page button:focus-visible,
+.portal-page [tabindex]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ===== ۸) [hidden] صریح برای عناصر تازه ===== */
+.portal-quick[hidden],
+.portal-quick__tile[hidden],
+.portal-kpi__accent[hidden],
+.portal-hero__brand[hidden],
+.portal-hero__status[hidden],
+.portal-empty__icon[hidden] {
+  display: none;
+}
+
+/* ===== ۹) موبایل ===== */
+@media (max-width: 640px) {
+  .portal-hero {
+    padding: 18px 16px;
+    gap: 14px;
+  }
+
+  .portal-hero__brand {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+    border-radius: 14px;
+  }
+
+  .portal-hero__meta {
+    width: 100%;
+  }
+
+  .portal-hero__meta span {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .portal-quick {
+    padding: 12px;
+  }
+
+  .portal-quick__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== ۱۰) افکت‌های اشاره‌گر دقیق (بدون آزار لمسی) ===== */
+@media (hover: hover) and (pointer: fine) {
+  .portal-kpi:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary-soft);
+    box-shadow: var(--shadow-md);
+  }
+
+  .portal-quick__tile:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* ===== ۱۱) چاپ: تزئینات حذف، محتوا می‌ماند ===== */
+@media print {
+  .portal-hero::before,
+  .portal-hero::after,
+  .portal-kpi__accent,
+  .portal-quick {
+    display: none;
+  }
+
+  .portal-hero,
+  .portal-kpi,
+  .portal-card {
+    box-shadow: none;
+  }
+}

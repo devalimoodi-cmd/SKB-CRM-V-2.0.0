@@ -49,6 +49,7 @@ import {
   weekPlanFor,
   weeklyDateError,
 } from "./portal.farm.weeks.js";
+import { initPortalDatepickers, readPortalDate } from "./portal.datepicker.js";
 import { notificationService } from "../../core/services/notification.service.js";
 // برای واگذاری بارگذاری تب‌های دیگر (پروفایل/داشبورد/مدارک)
 import { portalDocumentsMixin } from "./portal.documents.js";
@@ -428,7 +429,22 @@ export const portalFarmMixin = {
     // ✅ ۱۳.۱۵: تغییر «هدف» (واحد/سالن/دوره/هفته) ⇒ پیش‌پرکردن فرم
     body.addEventListener("change", (event) => {
       const target = event.target;
-      if (!target || !target.id) return;
+      if (!target) return;
+
+      // ✅ جوجه‌ریزی چندسالنه: تیک سالن ⇔ فعال‌شدن تعداد جوجه
+      if (target.matches && target.matches("[data-farm-extra-hall]")) {
+        const hallId = String(target.getAttribute("data-farm-extra-hall") || "");
+        const count = body.querySelector(
+          `[data-farm-extra-count="${hallId}"]`,
+        );
+        if (count) {
+          count.disabled = !target.checked;
+          if (target.checked && !count.value) count.focus();
+        }
+        return null;
+      }
+
+      if (!target.id) return;
       if (!String(target.id).startsWith("farmField_")) return;
       const key = String(target.id).replace("farmField_", "");
       return this.onFarmFieldChange(key, target);
@@ -565,7 +581,7 @@ export const portalFarmMixin = {
   async openRequestForm(
     rawType,
     rawTargetId = "",
-    { panel = "", accId = "", origin = null } = {},
+    { panel = "", accId = "", origin = null, weekNumber = "" } = {},
   ) {
     const type = String(rawType || "").trim();
     // 🔒 فقط نوع‌های شناخته‌شدهٔ همان مشخصات ۱۳.۱۶ (منبع سرور)
@@ -605,6 +621,16 @@ export const portalFarmMixin = {
       this.renderFarm();
       // پیش‌پرکردن مقادیر فعلی برای ویرایش/حذف (همان onFarmFieldChange)
       await this.loadFarmTargetDetails();
+    }
+
+    // ✅ انتخاب هفتهٔ مشخص از خط زمانی (ثبت هفتهٔ ازدست‌رفته)
+    if (type === "weekly_create" && String(weekNumber || "").trim()) {
+      this.farm.values = {
+        ...(this.farm.values || {}),
+        week_number: String(weekNumber).trim(),
+      };
+      this.farm.prefillNote = `هفتهٔ ${String(weekNumber).trim()} از خط زمانی انتخاب شد؛ تاریخ‌ها خودکار هستند.`;
+      this.renderFarm();
     }
 
     this.setRequestFormTitle(type, targetPanel);
@@ -791,6 +817,9 @@ export const portalFarmMixin = {
       // ✅ ۱۳.۱۶ — فیلتر وضعیت + صفحه‌بندی فهرست
       list: this.farm.list,
     });
+
+    // ✅ تقویم شمسی: هر بار فرم از نو ساخته شد، فیلدهای تاریخ را وصل کن
+    initPortalDatepickers(body);
   },
 
   setFarmError(message = "") {
@@ -1091,6 +1120,10 @@ export const portalFarmMixin = {
         input[field.key] = this.readFarmMulti(field.key);
         return;
       }
+      if (field.type === "hall_multi") {
+        input[field.key] = this.readFarmExtraHalls();
+        return;
+      }
       if (field.type === "items") {
         input[field.key] = this.readFarmItems();
         return;
@@ -1110,6 +1143,10 @@ export const portalFarmMixin = {
         input[field.key] = Boolean(node.checked);
         return;
       }
+      if (field.type === "date") {
+        input[field.key] = readPortalDate(node);
+        return;
+      }
       input[field.key] = node.value;
     });
 
@@ -1123,6 +1160,25 @@ export const portalFarmMixin = {
     return [...body.querySelectorAll(`[data-farm-multi="${key}"] input:checked`)]
       .map((node) => node.getAttribute("data-farm-multi-value"))
       .slice(0, FARM_MAX_ID_LIST_ITEMS);
+  },
+
+  // سالن‌های اضافی جوجه‌ریزی (هر سالن + تعداد جوجه)
+  readFarmExtraHalls() {
+    const body = this.el("portalFarmBody");
+    if (!body) return [];
+    return [...body.querySelectorAll("[data-farm-extra-hall]")]
+      .filter((node) => node.checked)
+      .map((node) => {
+        const hallId = node.getAttribute("data-farm-extra-hall");
+        const count = body.querySelector(
+          `[data-farm-extra-count="${hallId}"]`,
+        );
+        return {
+          hall_id: hallId,
+          total_chicks_count: count ? count.value : "",
+        };
+      })
+      .slice(0, FARM_MAX_LIST_ITEMS);
   },
 
   // ردیف‌های تجهیزات (هم‌ترتیب کلیدها با farmItemsOf برای مقایسه)

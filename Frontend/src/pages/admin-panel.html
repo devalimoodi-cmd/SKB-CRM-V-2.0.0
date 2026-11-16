@@ -31,6 +31,8 @@
 <link rel="stylesheet" href="./../../node_modules/persian-datepicker/dist/css/persian-datepicker.min.css">
 <!-- ✅ موج ۱۳.۱۱ — استایل صف «درخواست‌های پورتال» (خودبسنده، پیشوند prq-) -->
 <link rel="stylesheet" href="/features/portal-requests/portal-requests.css">
+<!-- ✅ فاز ۱۴.۰ — استایل «محتوای سایت» (خودبسنده، پیشوند sc-) -->
+<link rel="stylesheet" href="/features/site-content/site-content.css">
 
     <link rel="icon" type="image/png" href="/assets/images/favicon.ico">
 </head>
@@ -308,6 +310,21 @@
                                         style="display:none;background:var(--danger-strong, #ef4444);color:var(--c-fff, #fff);border-radius:999px;padding:0 7px;font-size:11px;margin-inline-start:6px;">0</span>
                                 </span>
                                 <span class="menu-description">درخواست واحد/سالن/جوجه‌ریزی مشتریان — تأیید یا رد</span>
+                            </div>
+                            <i class="fas fa-chevron-left menu-arrow"></i>
+                        </div>
+
+                        <!-- ✅ فاز ۱۴.۰ — «محتوای سایت» (برندینگ/هدر/فوتر/صفحه‌ها)
+                             🔒 منو با admin.menu.content؛ خواندن site.content.view
+                             و ویرایش/ریست/آپلود site.content.edit (سرور مستقل). -->
+                        <div class="sidebar-menu-item" data-menu="site-content"
+                            data-permission="admin.menu.content">
+                            <div class="menu-icon-wrapper">
+                                <i class="fas fa-pen-fancy menu-icon"></i>
+                            </div>
+                            <div class="menu-content">
+                                <span class="menu-title">محتوای سایت</span>
+                                <span class="menu-description">متن لوگو، هدر، فوتر و صفحه‌های ورود/ثبت‌نام/درباره/تماس/راهنما</span>
                             </div>
                             <i class="fas fa-chevron-left menu-arrow"></i>
                         </div>
@@ -777,6 +794,12 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- ✅ فاز ۱۴.۰ — «محتوای سایت»
+                         🔒 منو با admin.menu.content؛ خواندن با site.content.view
+                         و نوشتن (PUT/reset/upload) با site.content.edit.
+                         ⚠️ محتوای این ظرف در init توسط ماژول ساخته می‌شود. -->
+                    <div id="site-content" class="content-section"></div>
 
                 </div>
             </div>

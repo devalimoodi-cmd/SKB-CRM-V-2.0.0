@@ -58,10 +58,16 @@ const WAVE_1314_TYPES = [
   "weekly_delete",
 ];
 
+const COMPLETION_TYPES = ["completion_submit"];
+
 check(
-  "انواع درخواست طبق طراحی است (۳ ایجاد + ۸ نوع ۱۳.۱۳ + ۷ نوع ۱۳.۱۴)",
+  "انواع درخواست طبق طراحی است (۳ ایجاد + ۸ نوع ۱۳.۱۳ + ۷ نوع ۱۳.۱۴ + پایان دوره)",
   rules.REQUEST_TYPE_KEYS.join(",") ===
-    CREATE_TYPES.concat(WAVE_1313_TYPES, WAVE_1314_TYPES).join(","),
+    CREATE_TYPES.concat(
+      WAVE_1313_TYPES,
+      WAVE_1314_TYPES,
+      COMPLETION_TYPES,
+    ).join(","),
   rules.REQUEST_TYPE_KEYS.join(","),
 );
 
@@ -95,12 +101,12 @@ check(
 //     (یعنی «هیچ فیلتری») و هرگز به کوئری نمی‌رسد.
 // ============================================================
 check(
-  "۱۳.۲۳ · هر ۱۸ نوع دقیقاً یک گروه دارند و پنج گروه کامل پوشش داده شده‌اند",
+  "۱۳.۲۳ · هر ۱۹ نوع دقیقاً یک گروه دارند و شش گروه کامل پوشش داده شده‌اند",
   rules.REQUEST_TYPE_KEYS.every((key) =>
     rules.REQUEST_GROUP_KEYS.includes(rules.groupOf(key)),
   ) &&
     rules.REQUEST_GROUP_KEYS.join(",") ===
-      "unit,hall,hall_details,placement,weekly" &&
+      "unit,hall,hall_details,placement,weekly,completion" &&
     rules.REQUEST_GROUP_KEYS.every((group) => rules.keysOfGroup(group).length > 0) &&
     rules.REQUEST_GROUP_KEYS.reduce(
       (sum, group) => sum + rules.keysOfGroup(group).length,
@@ -226,11 +232,11 @@ check(
 );
 
 check(
-  "حجم payload محاسبه و سقف ۸KB اعمال می‌شود",
-  rules.MAX_PAYLOAD_BYTES === 8192 &&
-    rules.payloadSizeBytes({ note: "x".repeat(9000) }) >
+  "حجم payload محاسبه و سقف ۳۲KB اعمال می‌شود",
+  rules.MAX_PAYLOAD_BYTES === 32768 &&
+    rules.payloadSizeBytes({ note: "x".repeat(36000) }) >
       rules.MAX_PAYLOAD_BYTES,
-  `size=${rules.payloadSizeBytes({ note: "x".repeat(9000) })}`,
+  `size=${rules.payloadSizeBytes({ note: "x".repeat(36000) })}`,
 );
 // ============================================================
 // ۳) اعتبارسنجی هر سه نوع
@@ -486,10 +492,10 @@ check(
 // ۷) سقف‌ها و پیام‌ها
 // ============================================================
 check(
-  "سقف ۱۰ درخواست در انتظار و ۸KB payload اعلام شده است",
+  "سقف ۱۰ درخواست در انتظار و ۳۲KB payload اعلام شده است",
   rules.MAX_PENDING_REQUESTS === 10 &&
     rules.LIMITS.max_pending === 10 &&
-    rules.LIMITS.max_payload_bytes === 8192,
+    rules.LIMITS.max_payload_bytes === 32768,
 );
 
 check(

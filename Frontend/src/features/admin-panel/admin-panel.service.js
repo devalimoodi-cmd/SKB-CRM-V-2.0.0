@@ -805,6 +805,8 @@ class AdminPanelService {
       "registration-requests": "admin.menu.registrations",
       // ✅ موج ۱۳.۱۱ — «درخواست‌های پورتال» (کلید محتوایی: portal.requests.view)
       "portal-requests": "admin.menu.portalRequests",
+      // ✅ فاز ۱۴.۰ — «محتوای سایت» (کلید محتوایی: site.content.view/edit)
+      "site-content": "admin.menu.content",
     };
   }
 
@@ -867,6 +869,12 @@ class AdminPanelService {
         //    ماژول جدا و بارگذاری دینامیک؛ هیچ pollingای ندارد.
         this.stopSuggestionsPolling();
         await this.initPortalRequestsManager();
+        break;
+      case "site-content":
+        // ✅ فاز ۱۴.۰ — «محتوای سایت» (برندینگ/هدر/فوتر/صفحه‌ها)
+        //    ماژول جدا و بارگذاری دینامیک؛ هیچ pollingای ندارد.
+        this.stopSuggestionsPolling();
+        await this.initSiteContentManager();
         break;
       default:
         console.log("📌 بخش:", menuId);
@@ -976,6 +984,28 @@ class AdminPanelService {
     } catch (error) {
       console.error("❌ Error initializing portal-requests manager:", error);
       notificationService.error("خطا در راه‌اندازی صف درخواست‌های پورتال");
+    }
+  }
+
+  // ===== «محتوای سایت» — فاز ۱۴.۰ =====
+  //   هم‌الگو با portal-requests/activity-log: ماژول مستقل + بارگذاری دینامیک.
+  //   🔒 نمایش فرم با site.content.edit کنترل می‌شود؛ سرور هم مستقل
+  //      همان کلید را روی PUT/reset/upload می‌سنجد.
+  async initSiteContentManager() {
+    try {
+      if (!window.siteContentManager) {
+        await import("../site-content/site-content.manager.js");
+      }
+
+      if (window.siteContentManager) {
+        await window.siteContentManager.init("#site-content");
+      } else {
+        console.warn("⚠️ siteContentManager در دسترس نیست");
+        notificationService.error("ماژول محتوای سایت یافت نشد");
+      }
+    } catch (error) {
+      console.error("❌ Error initializing site-content manager:", error);
+      notificationService.error("خطا در راه‌اندازی بخش محتوای سایت");
     }
   }
 

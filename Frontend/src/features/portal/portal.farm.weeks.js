@@ -85,7 +85,63 @@ export const weekPlanFor = ({ placement = {}, weeks = [], today = null } = {}) =
   };
 };
 
-// خطای بازهٔ تاریخ هفته (شروع/پایان) — پیام فارسی یا رشتهٔ خالی
+// خط زمانی کامل هفته‌های یک گله/سالن — هم‌قاعده با calculateWeeks کارشناس.
+// هفته‌های تولیدشده فقط نمایشی‌اند؛ رکورد DB فقط با ثبت/تأیید ساخته می‌شود.
+export const buildWeekPlan = ({
+  placement = {},
+  weeks = [],
+  today = null,
+  endDate = null,
+} = {}) => {
+  const rows = Array.isArray(weeks) ? weeks : [];
+  const start = isoDateOf(placement.placement_date);
+  const todayIso = isoDateOf(today) || isoDateOf(new Date());
+  if (!start) return [];
+
+  const hardEnd = isoDateOf(endDate);
+  const cap = hardEnd && hardEnd < todayIso ? hardEnd : todayIso;
+  const totalDays = daysBetween(start, cap);
+  if (totalDays === null || totalDays < 0) return [];
+
+  const ageInDays = totalDays + 1;
+  const weekCount = Math.ceil(ageInDays / 7);
+  const byWeek = new Map();
+  rows.forEach((row) => {
+    const number = Number(row && row.week_number);
+    if (Number.isInteger(number) && number > 0) byWeek.set(number, row);
+  });
+
+  return Array.from({ length: weekCount }, (_, index) => {
+    const weekNumber = index + 1;
+    const startDay = (weekNumber - 1) * 7 + 1;
+    const endDay = Math.min(weekNumber * 7, ageInDays);
+    const weekStart = addDays(start, startDay - 1);
+    const weekEnd = addDays(start, endDay - 1);
+    const saved = byWeek.get(weekNumber) || null;
+    const recorded = Boolean(saved && saved.id);
+    const hasWeight = recorded && Number(saved.weekly_weight) > 0;
+    const hasFeed = recorded && Number(saved.weekly_feed_intake) > 0;
+    const isCurrent = weekEnd >= todayIso;
+
+    return {
+      week_number: weekNumber,
+      week_start_date: weekStart,
+      week_end_date: weekEnd,
+      flock_age_days: endDay,
+      week_id: saved ? saved.id || null : null,
+      recorded,
+      status: recorded
+        ? hasWeight && hasFeed
+          ? "recorded"
+          : "partial"
+        : isCurrent
+          ? "current"
+          : "missing",
+      suggestions: saved && Array.isArray(saved.suggestions) ? saved.suggestions : [],
+      source: saved || null,
+    };
+  });
+};
 export const weeklyDateError = ({ week_start_date, week_end_date } = {}) => {
   const start = isoDateOf(week_start_date);
   const end = isoDateOf(week_end_date);

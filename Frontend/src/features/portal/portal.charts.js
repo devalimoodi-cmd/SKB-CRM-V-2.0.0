@@ -93,8 +93,14 @@ const esc = (value) =>
 // ============================================================
 // ۱) گزینه‌های مشترک (RTL + فارسی + ریسپانسیو + حرکت احترام‌آمیز)
 // ============================================================
-const baseOptions = ({ unit = "", legend = false } = {}) => {
+export const baseOptions = ({ unit = "", legend = false, decimals = 0 } = {}) => {
   const colors = chartThemeColors();
+  const digits = Math.max(0, Math.min(3, Number(decimals) || 0));
+  const formatValue = (value) => {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "—";
+    return faNumber(number, { digits, group: digits === 0 });
+  };
   return {
     responsive: true,
     maintainAspectRatio: false,
@@ -117,12 +123,14 @@ const baseOptions = ({ unit = "", legend = false } = {}) => {
         rtl: true,
         textDirection: "rtl",
         backgroundColor: colors.text,
+        // ✅ موج ۱۳.۲۶ — حباب tooltip خواندنی‌تر (فاصلهٔ داخلی + گوشهٔ گرد)
+        padding: 10,
+        cornerRadius: 8,
         titleFont: { family: "inherit" },
         bodyFont: { family: "inherit" },
         callbacks: {
           label: (context) => {
-            const value = Number(context.parsed && context.parsed.y);
-            const text = Number.isFinite(value) ? faNumber(value) : "—";
+            const text = formatValue(context.parsed && context.parsed.y);
             return ` ${text}${unit ? ` ${unit}` : ""}`;
           },
         },
@@ -131,16 +139,28 @@ const baseOptions = ({ unit = "", legend = false } = {}) => {
     scales: {
       x: {
         grid: { display: false },
-        ticks: { color: colors.muted, font: { family: "inherit" } },
+        ticks: {
+          color: colors.muted,
+          font: { family: "inherit" },
+          // ✅ موج ۱۳.۲۵ — با ۲۰ هفته برچسب‌ها روی هم می‌افتادند
+          autoSkip: true,
+          maxTicksLimit: 8,
+          maxRotation: 0,
+          minRotation: 0,
+        },
       },
       y: {
         beginAtZero: true,
-        grid: { color: colors.border },
+        // ✅ موج ۱۳.۲۶ — خطوط راهنمای نقطه‌چین تا داده پیش‌زمینه نماند
+        grid: { color: colors.border, borderDash: [4, 4], drawTicks: false },
         border: { display: false },
         ticks: {
           color: colors.muted,
           font: { family: "inherit" },
-          callback: (value) => faNumber(value),
+          // ✅ موج ۱۳.۲۵ — عددهای محور با جداکنندهٔ هزارگان («۱٬۲۰۰»)
+          //    و حداکثر ۶ خط تا برچسب‌ها شلوغ نشوند.
+          maxTicksLimit: 6,
+          callback: (value) => formatValue(value),
         },
       },
     },
@@ -150,9 +170,86 @@ const baseOptions = ({ unit = "", legend = false } = {}) => {
 // ============================================================
 // ۲) پوستهٔ canvas (فقط HTML؛ mount جدا انجام می‌شود)
 // ============================================================
-export const chartShellHtml = ({ id, title, range = "", hint = "", height = "" }) => {
+// ============================================================
+// ۲.۱) جدول دادهٔ نمودار (fallback متنی + دسترس‌پذیری)
+// ------------------------------------------------------------
+// ✅ موج ۱۳.۲۵ — چرا؟
+//   • canvas برای صفحه‌خوان فقط «تصویر» است؛ عددها در tooltip هستند
+//     و tooltip با لمس/کیبورد باز نمی‌شود.
+//   • اگر Chart.js بارگذاری نشود (آفلاین/بلاک)، داده نباید گم شود.
+//   • «معنای داده فقط با رنگ» هم از بین می‌رود (کوررنگی).
+//  ورودی: همان spec خالص. خروجی: [{ label, values: [{name, value}] }]
+export const specSummaryRows = (spec) => {
+  const labels = Array.isArray(spec?.data?.labels) ? spec.data.labels : [];
+  const datasets = Array.isArray(spec?.data?.datasets) ? spec.data.datasets : [];
+  if (!labels.length || !datasets.length) return [];
+
+  return labels.map((label, index) => ({
+    label: String(label ?? ""),
+    values: datasets.map((dataset) => ({
+      name: String(dataset?.label || ""),
+      value: Array.isArray(dataset?.data) ? dataset.data[index] : null,
+    })),
+  }));
+};
+
+// جدول <details> از ردیف‌های بالا (بدون ردیف ⇒ رشتهٔ خالی ⇒ بدون تغییر در پوسته)
+const chartDataTableHtml = (title, rows, decimals = 0) => {
+  const list = (Array.isArray(rows) ? rows : []).filter(
+    (row) => row && Array.isArray(row.values) && row.values.some((cell) => cell && cell.name),
+  );
+  if (!list.length) return "";
+
+  const heads = list[0].values
+    .filter((cell) => cell && cell.name)
+    .map((cell) => String(cell.name));
+
+  const body = list
+    .map((row) => {
+      const cells = row.values
+        .filter((cell) => cell && cell.name)
+        .map(
+          (cell) =>
+            `<td>${esc(
+              faNumber(cell.value, {
+                digits: Math.max(0, Math.min(3, Number(decimals) || 0)),
+                group: !Number(decimals),
+              }),
+            )}</td>`,
+        )
+        .join("");
+      return `<tr><td>${esc(row.label)}</td>${cells}</tr>`;
+    })
+    .join("");
+
+  return `<details class="portal-chart__data">
+        <summary>دادهٔ این نمودار (${faNumber(list.length)} ردیف)</summary>
+        <div class="portal-chart__data-wrap">
+          <table class="portal-table">
+            <caption>${esc(title)}</caption>
+            <thead>
+              <tr><th scope="col">هفته</th>${heads
+                .map((head) => `<th scope="col">${esc(head)}</th>`)
+                .join("")}</tr>
+            </thead>
+            <tbody>${body}</tbody>
+          </table>
+        </div>
+      </details>`;
+};
+
+export const chartShellHtml = ({
+  id,
+  title,
+  range = "",
+  hint = "",
+  height = "",
+  rows = [],
+  decimals = 0,
+}) => {
   const key = String(id || "").trim();
   if (!key) return "";
+  const dataTable = chartDataTableHtml(title, rows, decimals);
   return `
     <figure class="portal-chart portal-chart--live" data-chart-id="${esc(key)}">
       <figcaption class="portal-chart__head">
@@ -163,6 +260,7 @@ export const chartShellHtml = ({ id, title, range = "", hint = "", height = "" }
         <canvas id="${esc(key)}" role="img" aria-label="${esc(title)}"></canvas>
       </div>
       ${hint ? `<p class="portal-chart__hint">${esc(hint)}</p>` : ""}
+      ${dataTable}
     </figure>`;
 };
 
@@ -187,7 +285,7 @@ export const weeklyWeightSpec = (items = []) => {
       labels: rows.map((row) => row.label),
       datasets: [
         {
-          label: "وزن هفتگی (گرم)",
+          label: "وزن هفتگی (کیلوگرم)",
           data: rows.map((row) => row.value),
           borderColor: colors.primary,
           backgroundColor: colors.primarySoft,
@@ -200,14 +298,14 @@ export const weeklyWeightSpec = (items = []) => {
         },
       ],
     },
-    options: baseOptions({ unit: "گرم" }),
+    options: baseOptions({ unit: "کیلوگرم" }),
   };
 };
 
 // سری‌های داشبورد — هر کلید فقط اگر سرور مجاز داده باشد
 const DASHBOARD_SERIES = [
-  { key: "weight", title: "وزن هفتگی (گرم)", unit: "گرم", type: "line", source: "weight" },
-  { key: "gain", title: "افزایش وزن هفتگی (گرم)", unit: "گرم", type: "line", source: "gain" },
+  { key: "weight", title: "وزن هفتگی (کیلوگرم)", unit: "کیلوگرم", type: "line", source: "weight" },
+  { key: "gain", title: "افزایش وزن هفتگی (کیلوگرم)", unit: "کیلوگرم", type: "line", source: "gain" },
   { key: "mortality", title: "تلفات هفتگی (قطعه)", unit: "", type: "bar", source: "loss" },
   {
     key: "feed",
@@ -216,7 +314,14 @@ const DASHBOARD_SERIES = [
     type: "bar",
     source: "feed",
   },
-  { key: "fcr", title: "ضریب تبدیل غذایی — تقریبی", unit: "", type: "bar", source: "fcr" },
+  {
+    key: "fcr",
+    title: "ضریب تبدیل غذایی تجمعی",
+    unit: "",
+    type: "line",
+    source: "fcr",
+    decimals: 3,
+  },
 ];
 
 const seriesToDatasets = ({ series, type }) => {
@@ -231,7 +336,16 @@ const seriesToDatasets = ({ series, type }) => {
         tension: 0.3,
       };
       if (type === "bar") {
-        return { type: "bar", ...base, backgroundColor: color, borderColor: color };
+        return {
+          type: "bar",
+          ...base,
+          backgroundColor: color,
+          borderColor: color,
+          // ✅ موج ۱۳.۲۶ — گوشهٔ گرد و میلهٔ باریک‌تر برای ظاهر تمیزتر
+          borderRadius: 8,
+          borderSkipped: false,
+          maxBarThickness: 28,
+        };
       }
       return {
         type: "line",
@@ -267,6 +381,7 @@ export const dashboardSpecs = (data = {}, flags = {}) => {
         key: item.key,
         title: item.title,
         unit: item.unit,
+        decimals: item.decimals || 0,
         spec: {
           type: item.type,
           data: {
@@ -276,65 +391,231 @@ export const dashboardSpecs = (data = {}, flags = {}) => {
             ),
             datasets,
           },
-          options: baseOptions({ unit: item.unit, legend: datasets.length > 1 }),
+          options: baseOptions({
+            unit: item.unit,
+            legend: datasets.length > 1,
+            decimals: item.decimals || 0,
+          }),
         },
       };
     })
     .filter(Boolean);
 };
 
-export const standardsSpec = (analysis = {}, flags = {}) => {
+// نام نمایشی یک گله در نمودار استاندارد (بدون HTML خام)
+const standardsFlockName = (row, index = 0) => {
+  const info = (row && row.flock) || {};
+  const parts = [];
+  if (info.flockNumber) parts.push(`گلهٔ ${faNumber(info.flockNumber)}`);
+  else parts.push(`گلهٔ ${faNumber(index + 1)}`);
+  if (info.hallName) parts.push(String(info.hallName));
+  return parts.join(" · ");
+};
+
+const standardsFlockId = (row) => {
+  const id = Number(row && row.flock && row.flock.id);
+  return Number.isInteger(id) && id > 0 ? id : null;
+};
+
+// انتخاب گله‌ها: پیش‌فرض «گلهٔ اول تحلیل» (آخرین دوره)، حداکثر ۵ گله.
+const standardsSelectedIds = (analysis, options = {}) => {
+  const source = analysis && typeof analysis === "object" ? analysis : {};
+  const flocks = Array.isArray(source.flocks) ? source.flocks : [];
+  const allIds = flocks.map(standardsFlockId).filter(Boolean);
+  const requested = Array.isArray(options.selectedIds)
+    ? options.selectedIds.map(Number).filter((id) => allIds.includes(id))
+    : [];
+  const chosen = requested.length ? requested : allIds.slice(0, 1);
+  return chosen.slice(0, 5);
+};
+
+// کنترل‌های انتخاب گله + بازهٔ حداقل/حداکثر (HTML خالص و escaped)
+export const renderStandardsControls = (analysis = {}, options = {}) => {
+  const source = analysis && typeof analysis === "object" ? analysis : {};
+  const flocks = Array.isArray(source.flocks) ? source.flocks : [];
+  if (!flocks.length) return "";
+  const selected = new Set(standardsSelectedIds(analysis, options));
+  const atLimit = selected.size >= 5;
+
+  // ✅ گروه‌بندی بر اساس گله؛ هر گروه، سالن‌های همان گله را در چند چیپ
+  // کوچک نشان می‌دهد. خودِ data-standards-flock (شناسهٔ سری) تغییر نکرده
+  // تا منطق انتخاب/رندر نمودار در portal.extra.js دست‌نخورده بماند.
+  const groups = new Map();
+  flocks.forEach((row, index) => {
+    const id = standardsFlockId(row);
+    if (!id) return;
+    const info = (row && row.flock) || {};
+    const flockNumber = info.flockNumber ?? info.flock_number ?? info.id;
+    const groupKey = String(flockNumber ?? "").trim() || `row-${index}`;
+    if (!groups.has(groupKey)) {
+      groups.set(groupKey, {
+        label: flockNumber ? `گلهٔ ${faNumber(flockNumber)}` : "گله",
+        rows: [],
+      });
+    }
+    groups.get(groupKey).rows.push({ row, index, id });
+  });
+
+  const items = Array.from(groups.values())
+    .map(
+      (group) => `
+      <div class="portal-chart__flock-group">
+        <div class="portal-chart__flock-group-title">${esc(group.label)}</div>
+        <div class="portal-chart__flock-halls">
+          ${group.rows
+            .map(({ row, index, id }) => {
+              const checked = selected.has(id);
+              const hallName =
+                String((row && row.flock && row.flock.hallName) ?? "").trim() ||
+                standardsFlockName(row, index);
+              return `<label class="portal-chart__filter-item">
+                <input type="checkbox" data-standards-flock="${id}"${
+                  checked ? " checked" : ""
+                }${!checked && atLimit ? " disabled" : ""}>
+                <span>${esc(hallName)}</span>
+              </label>`;
+            })
+            .join("")}
+        </div>
+      </div>`,
+    )
+    .join("");
+
+  return `<details class="portal-chart__filters portal-chart__filters--collapsible" data-standards-controls>
+    <summary class="portal-chart__filter-head">
+      <span class="portal-chart__filter-title">انتخاب گله و سالن</span>
+      <span class="portal-chart__filter-note">${faNumber(selected.size)} انتخاب از حداکثر ۵</span>
+    </summary>
+    <div class="portal-chart__flock-list">${items}</div>
+    <label class="portal-chart__filter-item portal-chart__filter-item--wide">
+      <input type="checkbox" data-standards-band${options.showBand ? " checked" : ""}>
+      <span>نمایش بازهٔ حداقل/حداکثر استاندارد</span>
+    </label>
+  </details>`;
+};
+
+export const standardsSpec = (analysis = {}, flags = {}, options = {}) => {
   if (flags && flags.standards === false) return null;
-  const flocks = Array.isArray(analysis.flocks) ? analysis.flocks : [];
+  const source = analysis && typeof analysis === "object" ? analysis : {};
+  const flocks = Array.isArray(source.flocks) ? source.flocks : [];
   if (!flocks.length) return null;
   const colors = chartThemeColors();
+  const selected = new Set(standardsSelectedIds(analysis, options));
+
+  // محور هفته‌ها = اجتماع هفته‌های واقعی و استانداردِ گله‌های انتخابی
+  const weekSet = new Set();
+  flocks.forEach((row) => {
+    if (!selected.has(standardsFlockId(row))) return;
+    (Array.isArray(row.weeks) ? row.weeks : []).forEach((week) => {
+      const num = Number(week.week_number);
+      if (Number.isInteger(num) && num > 0) weekSet.add(num);
+    });
+    (Array.isArray(row.standards) ? row.standards : []).forEach((standard) => {
+      const num = Number(standard.week_number);
+      if (Number.isInteger(num) && num > 0) weekSet.add(num);
+    });
+  });
+  const weekNumbers = [...weekSet].sort((a, b) => a - b);
+  if (!weekNumbers.length) return null;
 
   const datasets = [];
-  flocks.slice(0, 5).forEach((row, index) => {
-    const info = row.flockInfo || {};
-    const name = info.flockNumber
-      ? `گلهٔ ${faNumber(info.flockNumber)}`
-      : `گلهٔ ${faNumber(index + 1)}`;
-    const actual = Array.isArray(row.data && row.data.weighting) ? row.data.weighting : [];
-    const target = Array.isArray(row.data && row.data.target) ? row.data.target : [];
+  let firstSelected = true;
+  flocks.forEach((row, index) => {
+    if (!selected.has(standardsFlockId(row))) return;
+    const name = standardsFlockName(row, index);
     const color = SERIES_PALETTE[index % SERIES_PALETTE.length];
+    const actualByWeek = new Map(
+      (Array.isArray(row.weeks) ? row.weeks : []).map((week) => [
+        Number(week.week_number),
+        Number(week.weekly_weight) || 0,
+      ]),
+    );
+    const standardByWeek = new Map(
+      (Array.isArray(row.standards) ? row.standards : []).map((standard) => [
+        Number(standard.week_number),
+        standard,
+      ]),
+    );
+
+    const actual = weekNumbers.map((week) => actualByWeek.get(week) || 0);
+    const target = weekNumbers.map((week) => {
+      const standard = standardByWeek.get(week);
+      return standard ? Number(standard.target_weight) || 0 : 0;
+    });
+    const minBand = weekNumbers.map((week) => {
+      const standard = standardByWeek.get(week);
+      return standard ? Number(standard.min_weight) || 0 : 0;
+    });
+    const maxBand = weekNumbers.map((week) => {
+      const standard = standardByWeek.get(week);
+      return standard ? Number(standard.max_weight) || 0 : 0;
+    });
+
     if (actual.some((value) => Number(value) > 0)) {
       datasets.push({
         type: "line",
         label: `${name} — واقعی`,
-        data: actual.map((value) => Number(value) || 0),
+        data: actual,
         borderColor: color,
         backgroundColor: "transparent",
         borderWidth: 2,
+        pointRadius: 2,
+        pointHoverRadius: 5,
         tension: 0.3,
+        spanGaps: true,
       });
     }
     if (target.some((value) => Number(value) > 0)) {
       datasets.push({
         type: "line",
         label: `${name} — استاندارد نژاد`,
-        data: target.map((value) => Number(value) || 0),
+        data: target,
         borderColor: colors.muted,
         backgroundColor: "transparent",
         borderWidth: 2,
         borderDash: [5, 4],
+        pointRadius: 0,
+        tension: 0.3,
+        spanGaps: true,
+      });
+    }
+
+    // بازهٔ حداقل/حداکثر فقط برای اولین گلهٔ انتخابی (خوانایی با چند گله)
+    if (firstSelected && options.showBand && maxBand.some((value) => Number(value) > 0)) {
+      datasets.push({
+        type: "line",
+        label: `${name} — حداکثر استاندارد`,
+        data: maxBand,
+        borderColor: "rgba(100, 116, 139, 0.35)",
+        backgroundColor: "rgba(100, 116, 139, 0.12)",
+        borderWidth: 1,
+        pointRadius: 0,
+        fill: "+1",
+        tension: 0.3,
+      });
+      datasets.push({
+        type: "line",
+        label: `${name} — حداقل استاندارد`,
+        data: minBand,
+        borderColor: "rgba(100, 116, 139, 0.35)",
+        backgroundColor: "transparent",
+        borderWidth: 1,
+        borderDash: [2, 3],
+        pointRadius: 0,
         tension: 0.3,
       });
     }
+    firstSelected = false;
   });
 
   if (!datasets.length) return null;
-  const count = Math.max(...datasets.map((row) => row.data.length));
   return {
     type: "line",
     data: {
-      labels: Array.from(
-        { length: count },
-        (_, index) => `هفتهٔ ${faNumber(index + 1)}`,
-      ),
+      labels: weekNumbers.map((week) => `هفتهٔ ${faNumber(week)}`),
       datasets,
     },
-    options: baseOptions({ unit: "گرم", legend: true }),
+    options: baseOptions({ unit: "کیلوگرم", legend: true }),
   };
 };
 
@@ -416,8 +697,9 @@ export const renderWeeklyLiveChart = (items = []) => {
   if (!spec) return "";
   const values = spec.data.datasets[0].data;
   return chartShellHtml({
+    rows: specSummaryRows(spec),
     id: "portalChartWeight",
-    title: "روند وزن هفتگی (گرم)",
+    title: "روند وزن هفتگی (کیلوگرم)",
     range: `${faNumber(Math.min(...values))} تا ${faNumber(Math.max(...values))}`,
     hint: `${faNumber(values.length)} هفتهٔ آخر از دادهٔ همین صفحه — با نشانگر روی هر نقطه مقدار دقیق را ببینید.`,
   });
@@ -432,9 +714,11 @@ export const renderDashboardLiveCharts = (data = {}, flags = {}) => {
   return dashboardSpecs(data, flags)
     .map((item) =>
       chartShellHtml({
+        rows: specSummaryRows(item.spec),
         id: `portalDashChart-${item.key}`,
         title: item.title,
         height: "220px",
+        decimals: item.decimals || 0,
       }),
     )
     .join("");
@@ -449,16 +733,18 @@ export const mountDashboardLiveCharts = (data = {}, flags = {}) => {
 };
 
 // مقایسه با استاندارد نژاد
-export const renderStandardsLiveChart = (analysis = {}, flags = {}) => {
+export const renderStandardsLiveChart = (analysis = {}, flags = {}, options = {}) => {
   if (!hasChartJs()) return "";
-  if (!standardsSpec(analysis, flags)) return "";
+  const spec = standardsSpec(analysis, flags, options);
+  if (!spec) return "";
   return chartShellHtml({
+    rows: specSummaryRows(spec),
     id: "portalChartStandards",
-    title: "وزن واقعی در برابر استاندارد نژاد (گرم)",
-    height: "240px",
+    title: "وزن واقعی در برابر استاندارد نژاد (کیلوگرم)",
+    height: "260px",
   });
 };
 
-export const mountStandardsLiveChart = (analysis = {}, flags = {}) =>
-  mountChartById("portalChartStandards", standardsSpec(analysis, flags));
+export const mountStandardsLiveChart = (analysis = {}, flags = {}, options = {}) =>
+  mountChartById("portalChartStandards", standardsSpec(analysis, flags, options));
 

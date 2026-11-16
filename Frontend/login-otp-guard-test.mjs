@@ -584,6 +584,26 @@ check(
   /شمارهٔ موبایل/.test(loginPage),
 );
 
+// ✅ UX کپچا: لودر چرخان در جای تصویر تا آماده‌شدن آن
+check(
+  "صفحهٔ ورود: لودر چرخان جای کپچا تا آماده‌شدن تصویر (بدون پرش چیدمان)",
+  /id="captchaLoader"/.test(loginPage) &&
+    /\.captcha-loader\s*\{/.test(loginPage) &&
+    /\.captcha-box\.is-loading\s+\.captcha-loader/.test(loginPage) &&
+    /\.captcha-box\.is-loading\s+#captchaImage/.test(loginPage) &&
+    /animation:\s*spin/.test(loginPage),
+);
+
+check(
+  "صفحهٔ ورود: وضعیت لودینگ کپچا در JS (load/error تصویر + جلوگیری از درخواست هم‌زمان)",
+  /function setCaptchaLoading/.test(loginPage) &&
+    /classList\.toggle\('is-loading'/.test(loginPage) &&
+    /captchaImage\.addEventListener\('load'/.test(loginPage) &&
+    /captchaImage\.addEventListener\('error'/.test(loginPage) &&
+    /if \(captchaLoading\) return;/.test(loginPage),
+);
+
+
 // ترتیب: تا وقتی مرحلهٔ ۱ توکن نداده، هیچ چیزی ذخیره نمی‌شود
 const loginFnStart = authService.indexOf("async login(username");
 const verifyFnStart = authService.indexOf("async verifyLoginOtp(");

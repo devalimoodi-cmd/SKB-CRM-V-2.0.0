@@ -27,6 +27,38 @@ export function toEnglishNumber(str) {
   return result;
 }
 
+// ===== ✅ عدد خوانا برای متن فارسی (منبع واحد — موج ۱۳.۲۵) =====
+//  چرا تابع جدا؟
+//   • `toPersianNumber` فقط رقم‌ها را عوض می‌کند: «1234.5» → «۱۲۳۴.۵»
+//     (بدون جداکنندهٔ هزارگان و با نقطهٔ لاتین).
+//   • دو رندرر پورتال هرکدام یک راه داشتند (یکی ارقام فارسی، یکی
+//     `toLocaleString("en-US")` با کاما) ⇒ در یک صفحه «۱۲۳۴» و
+//     «1,234» کنار هم دیده می‌شد.
+//  قرارداد این تابع: ورودی انگلیسی/فارسی/عربی، خروجی فارسی با
+//  جداکنندهٔ هزارگان «٬» (U+066C) و اعشار «٫» (U+066B).
+//  مثال: formatNumberFa(1234567) === "۱٬۲۳۴٬۵۶۷"
+//        formatNumberFa(4.25, { digits: 1 }) === "۴٫۳"
+//        formatNumberFa("۱۲۳۴") === "۱٬۲۳۴"
+export function formatNumberFa(value, options = {}) {
+  const { digits = null, group = true, fallback = "—" } = options;
+  if (value === null || value === undefined || value === "") return fallback;
+
+  // ارقام فارسی/عربی → لاتین، حذف جداکننده‌ها، اعشار فارسی → نقطه
+  const normalized = toEnglishDigits(String(value))
+    .replace(/٫/g, ".")
+    .replace(/[٬,\s\u200c]/g, "");
+
+  const parsed = Number(normalized);
+  if (!Number.isFinite(parsed)) return fallback;
+
+  const rounded = Number.isFinite(digits) ? Number(parsed.toFixed(digits)) : parsed;
+  const [intPart, decPart] = String(Math.abs(rounded)).split(".");
+  const grouped = group ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, "٬") : intPart;
+  const withSign = (rounded < 0 ? "−" : "") + (decPart ? `${grouped}٫${decPart}` : grouped);
+
+  return toPersianNumber(withSign);
+}
+
 export function generateSlug(text) {
   if (!text) return "";
   return text

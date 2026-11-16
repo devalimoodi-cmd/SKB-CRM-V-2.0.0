@@ -135,7 +135,29 @@ const getMyCompletion = async (req, res) => {
   }
 };
 
+// ============================================
+// GET /api/portal/completions/preview?flock_id=...
+// ------------------------------------------------------------
+//  پیش‌نمایش اطلاعات سیستمی یک گلهٔ خودم برای فرم پایان دوره.
+//  flock_id فقط عدد مثبت است و مالکیت در سرویس با customer_id سنجیده می‌شود.
+// ============================================
+const getMyCompletionPreview = async (req, res) => {
+  try {
+    const customerId = scopeIdOf(req);
+    if (!customerId) return errorResponse(res, MESSAGES.unlinked, 403);
+    const flockId = Number(req.query.flock_id);
+    if (!Number.isInteger(flockId) || flockId <= 0) {
+      return errorResponse(res, "شناسهٔ گله نامعتبر است", 400);
+    }
+    const preview = await service.completionPreviewFor({ customerId, flockId });
+    return successResponse(res, preview, "پیش‌نمایش پایان دوره");
+  } catch (error) {
+    return failure(res, error, "خطا در دریافت پیش‌نمایش پایان دوره");
+  }
+};
+
 module.exports = {
   listMyCompletions,
   getMyCompletion,
+  getMyCompletionPreview,
 };

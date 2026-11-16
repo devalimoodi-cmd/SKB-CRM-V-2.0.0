@@ -84,6 +84,8 @@ globalThis.document = {
 };
 
 const charts = await import("../Frontend/src/features/portal/portal.charts.js");
+const renderer = await import("../Frontend/src/features/portal/portal.renderer.js");
+const trend = await import("../Frontend/src/features/portal/portal.trend.js");
 
 const canvasOf = (id = "portalChartWeight") => ({
   id,
@@ -171,17 +173,17 @@ check(
 // ============================================================
 const flocksSample = [
   {
-    flockInfo: { flockNumber: 1, hallName: "سالن A" },
+    flockInfo: { flockNumber: 1, hallName: "سالن A", totalChicks: 1000 },
     data: {
-      weighting: [180, 420, 760],
+      weighting: [0.18, 0.42, 0.76],
       loss: [2, 1, 3],
       feed: [10, 25, 40],
     },
   },
   {
-    flockInfo: { flockNumber: 2, hallName: "سالن B" },
+    flockInfo: { flockNumber: 2, hallName: "سالن B", totalChicks: 1200 },
     data: {
-      weighting: [200, 460, 800],
+      weighting: [0.2, 0.46, 0.8],
       loss: [1, 0, 2],
       feed: [12, 22, 38],
     },
@@ -224,7 +226,7 @@ check(
     return (
       weight.spec.data.datasets.length === 2 &&
       weight.spec.data.labels.length === 3 &&
-      weight.spec.data.datasets[0].data.join(",") === "180,420,760" &&
+      weight.spec.data.datasets[0].data.join(",") === "0.18,0.42,0.76" &&
       weight.spec.data.datasets[0].label.includes("سالن A") &&
       weight.spec.options.plugins.legend.display === true
     );
@@ -232,26 +234,157 @@ check(
 );
 
 check(
-  "۱۳.۲۳ · standardsSpec: پرچم بسته ⇒ null، وگرنه واقعی + استاندارد",
+  "۱۴.۱ · standardsSpec: خروجی واقعی /dashboard/analysis + انتخاب چندگله و بازه",
   (() => {
     const analysis = {
       flocks: [
         {
-          flockInfo: { flockNumber: 1 },
-          data: { weighting: [180, 420], target: [200, 450] },
+          flock: { id: 11, flockNumber: 1, hallName: "سالن A" },
+          weeks: [
+            { week_number: 1, weekly_weight: 180 },
+            { week_number: 2, weekly_weight: 420 },
+          ],
+          standards: [
+            { week_number: 1, target_weight: 200, min_weight: 180, max_weight: 220 },
+            { week_number: 2, target_weight: 450, min_weight: 420, max_weight: 480 },
+          ],
+        },
+        {
+          flock: { id: 12, flockNumber: 2, hallName: "سالن B" },
+          weeks: [{ week_number: 1, weekly_weight: 190 }],
+          standards: [
+            { week_number: 1, target_weight: 200, min_weight: 180, max_weight: 220 },
+          ],
         },
       ],
     };
     const off = charts.standardsSpec(analysis, { standards: false });
     const spec = charts.standardsSpec(analysis, { standards: true });
+    const band = charts.standardsSpec(analysis, {}, { selectedIds: [11, 12], showBand: true });
+    const controls = charts.renderStandardsControls(analysis, { selectedIds: [11] });
     return (
       off === null &&
       Boolean(spec) &&
       spec.data.datasets.length === 2 &&
       spec.data.datasets[0].label.includes("واقعی") &&
+      spec.data.datasets[0].data.join(",") === "180,420" &&
       spec.data.datasets[1].label.includes("استاندارد") &&
+      spec.data.datasets[1].data.join(",") === "200,450" &&
       spec.data.datasets[1].borderDash.length === 2 &&
-      charts.standardsSpec({ flocks: [] }, {}) === null
+      Boolean(band) &&
+      band.data.datasets.length === 6 &&
+      band.data.datasets.some((row) => row.fill === "+1") &&
+      controls.includes('data-standards-flock="11"') &&
+      controls.includes('data-standards-band') &&
+      charts.standardsSpec({ flocks: [] }, {}) === null &&
+      charts.standardsSpec(null, {}) === null
+    );
+  })(),
+);
+
+check(
+  "۱۴.۱ · FCR: دان تجمعی ÷ (وزن × جوجهٔ زنده) با سه رقم اعشار",
+  (() => {
+    const series = renderer.farmChartSeries.fcr([
+      {
+        flockInfo: { flockNumber: 1, hallName: "سالن A", totalChicks: 1000 },
+        data: { weighting: [0.5], loss: [0], feed: [670] },
+      },
+    ]);
+    // 670 / (0.5kg × 1000) = 1.34
+    return series[0].values.join(",") === "1.34";
+  })(),
+);
+
+check(
+  "۱۴.۱ · نمودار روند: چند گله/چند سالن با تجمیع دان و FCR تجمعی",
+  (() => {
+    const rows = [
+      {
+        week_number: 1,
+        weekly_weight: 0.2,
+        weekly_mortality: 0,
+        weekly_feed_intake: 100,
+        chick_placement_id: 1,
+        flock_group_id: 7,
+        flock_number: 3,
+        total_chicks_count: 1000,
+        hall_id: 1,
+      },
+      {
+        week_number: 1,
+        weekly_weight: 0.22,
+        weekly_mortality: 0,
+        weekly_feed_intake: 120,
+        chick_placement_id: 2,
+        flock_group_id: 7,
+        flock_number: 3,
+        total_chicks_count: 1000,
+        hall_id: 2,
+      },
+      {
+        week_number: 2,
+        weekly_weight: 0.5,
+        weekly_mortality: 10,
+        weekly_feed_intake: 300,
+        chick_placement_id: 1,
+        flock_group_id: 7,
+        flock_number: 3,
+        total_chicks_count: 1000,
+        hall_id: 1,
+      },
+      {
+        week_number: 2,
+        weekly_weight: 0.52,
+        weekly_mortality: 10,
+        weekly_feed_intake: 320,
+        chick_placement_id: 2,
+        flock_group_id: 7,
+        flock_number: 3,
+        total_chicks_count: 1000,
+        hall_id: 2,
+      },
+    ];
+    const options = trend.trendFlockOptions(rows);
+    const weight = trend.trendSpec(rows, {
+      indicator: "weight",
+      flockKeys: ["g:7"],
+    });
+    const feed = trend.trendSpec(rows, {
+      indicator: "feed",
+      flockKeys: ["g:7"],
+    });
+    const fcr = trend.trendSpec(rows, {
+      indicator: "fcr",
+      flockKeys: ["g:7"],
+    });
+    const singleWeek = trend.trendSpec(rows, {
+      indicator: "weight",
+      flockKeys: ["g:7"],
+      fromWeek: "2",
+      toWeek: "2",
+    });
+    // بازهٔ کهنهٔ گلهٔ قبلی (هفتهٔ ۹) نباید نمودار را خالی کند
+    const staleRange = trend.trendSpec(rows, {
+      indicator: "weight",
+      flockKeys: ["g:7"],
+      fromWeek: "9",
+      toWeek: "12",
+    });
+    const controls = trend.renderTrendControls(rows, {
+      flockKeys: ["g:7"],
+      fromWeek: "9",
+    });
+    return (
+      options.length === 1 &&
+      options[0].hallCount === 2 &&
+      weight.data.datasets[0].data.join(",") === "0.21,0.51" &&
+      feed.data.datasets[0].data.join(",") === "220,620" &&
+      fcr.data.datasets[0].data.join(",") === "0.524,0.832" &&
+      singleWeek.data.labels.join(",") === "هفتهٔ ۲" &&
+      staleRange.data.labels.join(",") === "هفتهٔ ۲" &&
+      /<option value="2" selected>هفتهٔ ۲<\/option>/.test(controls) &&
+      trend.renderTrendControls(rows, { flockKeys: ["g:7"] }).includes('data-trend-indicator')
     );
   })(),
 );
@@ -424,11 +557,13 @@ check(
 );
 
 check(
-  "۱۳.۲۳ · داشبورد: نمودارها و استاندارد نژاد هم live هستند و SVG fallback دارند",
+  "۱۴.۱ · داشبورد: نمودارها/استاندارد/روند live هستند و SVG fallback دارند",
   /renderDashboardLiveCharts\(state\.charts, allowed\)/.test(EXTRA) &&
     /mountDashboardLiveCharts\(state\.charts, allowed\)/.test(EXTRA) &&
-    /renderStandardsLiveChart\(state\.analysis, allowed\)/.test(EXTRA) &&
-    /mountStandardsLiveChart\(state\.analysis, allowed\)/.test(EXTRA) &&
+    /renderStandardsLiveChart\(state\.analysis \|\| \{\}, allowed, options\)/.test(EXTRA) &&
+    /mountStandardsLiveChart\(state\.analysis \|\| \{\}, allowed, options\)/.test(EXTRA) &&
+    /renderTrendLiveChart\(trend\.weeks, trend\)/.test(EXTRA) &&
+    /mountTrendLiveChart\(trend\.weeks, trend\)/.test(EXTRA) &&
     /destroyChartsIn\(chartsBox\)/.test(EXTRA) &&
     /renderDashboardCharts\(state\.charts, \{ charts: allowed \}\)/.test(EXTRA),
 );

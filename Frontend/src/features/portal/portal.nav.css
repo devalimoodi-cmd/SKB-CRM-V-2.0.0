@@ -217,6 +217,44 @@
    🔒 بستن با: همبرگری، backdrop، Esc، و هر تغییر مسیر
    ============================================================ */
 @media (max-width: 1024px) {
+  /* ✅ موج ۱۳.۲۵ — جای نوار «منوی پورتال»
+     ------------------------------------------------------------
+     ⚠️ ایراد قبلی: `#portalNavToggle` داخل `.portal-shell` است که در
+     DOM **بعد از** سرصفحه، KPIها و سه کارت می‌آید و در ≤۱۰۲۴px هیچ
+     چسبندگی هم نداشت ⇒ در گوشی تنها راه رسیدن به منو، اسکرول تا
+     انتهای صفحه بود.
+     راه‌حل بدون دست‌زدن به مارک‌آپ: `.portal-shell` به `display:contents`
+     تبدیل می‌شود تا `nav` و `.portal-main` فرزند مستقیم `.portal-content`
+     شوند؛ سپس `nav` با `order:-1` به بالای ستون می‌رود.
+     🔒 drawer و backdrop هر دو `position:fixed` هستند و از این
+        بازآرایی اثر نمی‌گیرند.
+     🔒 تست‌های گارد فقط وجود `#portalNavToggle` و `aria-expanded` را
+        می‌سنجند، نه ترتیب DOM. */
+  .portal-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .portal-shell {
+    display: contents;
+  }
+
+  .portal-nav {
+    order: -1;
+    margin-bottom: 12px;
+  }
+
+  .portal-main {
+    order: 0;
+    min-width: 0;
+  }
+
+  /* هدف لمسی ≥۴۴px (پیش‌تر ۳۶px بود) */
+  .portal-nav__toggle {
+    min-height: 44px;
+    font-size: 0.9rem;
+  }
+
   .portal-nav__panel {
     position: fixed;
     top: 0;
@@ -257,10 +295,10 @@
 
   .portal-nav {
     position: sticky;
-    /* ارتفاع هدر چسبان سایت (sticky) + فاصلهٔ امن */
-    top: 88px;
+    /* ارتفاع هدر چسبان سایت (متغیر --header-h از header.service) + فاصلهٔ امن */
+    top: calc(var(--header-h, 72px) + 16px);
     align-self: start;
-    max-height: calc(100vh - 104px);
+    max-height: calc(100vh - var(--header-h, 72px) - 32px);
     overflow-y: auto;
   }
 

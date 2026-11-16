@@ -16,12 +16,25 @@
 // ============================================================
 
 // برچسب سرستون‌ها را روی هر خانه می‌نویسد. خروجی: تعداد خانه‌های تازه‌برچسب‌خورده.
+//  موج ۱۳.۲۵ — جدول «ردیف‌های تجهیزات» فرم فارم کلاس `portal-table`
+//  ندارد؛ پس هر سلکتور جدا صدا زده می‌شود (نه یک سلکتور لیستی) تا
+//  تست‌های موجود با DOM ساختگی، همان تک‌سلکتور قبلی را ببینند.
+export const TABLE_SELECTORS = ["table.portal-table", "table.portal-farm__items"];
+
 export const decorateTables = (root) => {
   if (!root || typeof root.querySelectorAll !== "function") return 0;
 
   let touched = 0;
 
-  root.querySelectorAll("table.portal-table").forEach((table) => {
+  const tables = [];
+  TABLE_SELECTORS.forEach((selector) => {
+    const found = root.querySelectorAll(selector);
+    if (found && typeof found.forEach === "function") {
+      found.forEach((table) => tables.push(table));
+    }
+  });
+
+  tables.forEach((table) => {
     const heads = table.querySelectorAll("thead th");
     // جدول «برچسب/مقدار» سرستون ندارد ⇒ کاری لازم نیست
     if (!heads.length) return;

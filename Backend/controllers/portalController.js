@@ -29,15 +29,18 @@ const { Op } = require("sequelize");
 const CustomerPersonalInfo = require("../models/CustomerPersonalInfo");
 const Hall = require("../models/Hall");
 const Flock = require("../models/Flock");
+const ChickPlacement = require("../models/ChickPlacement");
 const WeeklyManagement = require("../models/WeeklyManagement");
 const WeeklyDisease = require("../models/WeeklyDisease");
 const WeeklyMedicine = require("../models/WeeklyMedicine");
 const WeeklyVaccine = require("../models/WeeklyVaccine");
 const WeeklyFeed = require("../models/WeeklyFeed");
+const WeeklySuggestion = require("../models/WeeklySuggestion");
 const Disease = require("../models/Disease");
 const Medicine = require("../models/Medicine");
 const Vaccine = require("../models/Vaccine");
 const FeedType = require("../models/FeedType");
+const SuggestionType = require("../models/SuggestionType");
 const VisitReport = require("../models/VisitReport");
 const VisitReportAttachment = require("../models/VisitReportAttachment");
 const VisitReportHall = require("../models/VisitReportHall");
@@ -402,6 +405,59 @@ const idsOf = (rows, field) =>
     .map((row) => toPlain(row)[field])
     .filter((id) => Number.isInteger(id) && id > 0);
 
+// پیشنهادهای کارشناس per هفته — فقط ردیف‌های هفته‌های همین مشتری.
+// خروجی: Map<weekly_management_id, Array<{id,name,description,icon,color}>>
+const suggestionsByWeek = async (weeklyIds = []) => {
+  const uniqueWeeks = [
+    ...new Set((weeklyIds || []).filter((id) => Number.isInteger(id) && id > 0)),
+  ];
+  const out = new Map();
+  if (!uniqueWeeks.length) return out;
+
+  const links = await WeeklySuggestion.findAll({
+    where: { weekly_management_id: { [Op.in]: uniqueWeeks } },
+    attributes: ["weekly_management_id", "suggestion_id"],
+  });
+  const suggestionIds = [
+    ...new Set(
+      links
+        .map((row) => Number(toPlain(row).suggestion_id))
+        .filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ];
+  const types = suggestionIds.length
+    ? await SuggestionType.findAll({
+        where: { id: { [Op.in]: suggestionIds } },
+        attributes: ["id", "name", "description", "icon", "color"],
+      })
+    : [];
+  const typeById = new Map(
+    types.map((row) => {
+      const plain = toPlain(row);
+      return [
+        Number(plain.id),
+        {
+          id: Number(plain.id),
+          name: plain.name || "",
+          description: plain.description || "",
+          icon: plain.icon || "",
+          color: plain.color || "",
+        },
+      ];
+    }),
+  );
+
+  links.forEach((row) => {
+    const plain = toPlain(row);
+    const weekId = Number(plain.weekly_management_id);
+    const item = typeById.get(Number(plain.suggestion_id));
+    if (!item) return;
+    if (!out.has(weekId)) out.set(weekId, []);
+    out.get(weekId).push(item);
+  });
+  return out;
+};
+
 // مسیر فایل پیوست: باید داخل uploads/ باشد (ضد path traversal)
 const resolveUploadPath = (filePath) => {
   const raw = String(filePath || "").trim();
@@ -424,7 +480,7 @@ const hallView = (row) => ({
   is_active: Boolean(row.is_active),
 });
 
-const weekDetailView = (row, hallName) => ({
+const weekDetailView = (row, hallName, placement = null, suggestions = []) => ({
   id: row.id,
   week_number: row.week_number ?? null,
   week_start_date: row.week_start_date || null,
@@ -434,12 +490,30 @@ const weekDetailView = (row, hallName) => ({
   weekly_mortality: toNumber(row.weekly_mortality),
   weekly_feed_intake: toNumber(row.weekly_feed_intake),
   hall_name: hallName || "",
+  // ✅ نمودار روند چندگله/چندسالنه: هویت دوره بدون هیچ فیلد داخلی.
+  //    flock_group_id = دورهٔ گله (flocks.id)؛ chick_placement_id = ردیف سالن.
+  chick_placement_id: row.chick_placement_id ?? null,
+  flock_group_id: placement && placement.flock_id != null ? Number(placement.flock_id) : null,
+  flock_number:
+    placement && placement.flock_number != null ? Number(placement.flock_number) : null,
+  total_chicks_count:
+    placement && placement.total_chicks_count != null
+      ? Number(placement.total_chicks_count)
+      : null,
+  avg_initial_weight:
+    placement && placement.avg_initial_weight != null
+      ? Number(placement.avg_initial_weight)
+      : null,
+  is_active: placement ? Boolean(placement.is_active) : null,
+  placement_date: placement && placement.placement_date ? placement.placement_date : null,
+  // ✅ پیشنهادهای کارشناس — فقط خواندنی و بدون شناسهٔ داخلیِ اضافه
+  suggestions: Array.isArray(suggestions) ? suggestions : [],
 });
 
 // ===== جزئیات هفته (۱۳.۴): همان نگاشت فهرست + چهار گروه کاتالوگ =====
 // ⚠️ additional_notes و service_expert_id عمداً در خروجی نیستند.
-const weekFullView = (row, hallName, groups) => ({
-  ...weekDetailView(row, hallName),
+const weekFullView = (row, hallName, groups, suggestions = []) => ({
+  ...weekDetailView(row, hallName, null, suggestions),
   diseases: groups.diseases,
   vaccines: groups.vaccines,
   medicines: groups.medicines,
@@ -562,7 +636,14 @@ const getMyWeeks = async (req, res) => {
     const customerId = scopeIdOf(req);
     if (!customerId) return denyUnlinked(res);
 
-    const { page, limit, offset } = paging(req.query);
+    // ✅ نمودار روند چندگله: `?all=1` تا ۵۰۰ ردیف (بدون صفحه‌بندی) می‌دهد.
+    //    بدون این پارامتر رفتار صفحه‌بندی ۱۳.۴ دست‌نخورده است.
+    const query = req.query || {};
+    const wantsAll = String(query.all || "") === "1";
+    const allLimit = Math.min(500, Math.max(1, parseInt(query.limit, 10) || 500));
+    const { page, limit, offset } = wantsAll
+      ? { page: 1, limit: allLimit, offset: 0 }
+      : paging(req.query);
     const scope = { customer_id: customerId };
 
     const { rows, count } = await WeeklyManagement.findAndCountAll({
@@ -577,6 +658,8 @@ const getMyWeeks = async (req, res) => {
         "weekly_mortality",
         "weekly_feed_intake",
         "hall_id",
+        // ✅ شناسهٔ دوره برای گروه‌بندی نمودار روند (فقط ردیف خودم)
+        "chick_placement_id",
       ],
       order: [
         ["week_start_date", "DESC"],
@@ -609,10 +692,49 @@ const getMyWeeks = async (req, res) => {
       });
     }
 
+    // ✅ هویت دوره/گله برای نمودار روند — فقط ردیف‌های خودِ مشتری.
+    //    (بدون include؛ هیچ ستون ناخواسته‌ای از chick_placements بیرون نمی‌رود.)
+    const placementIds = [
+      ...new Set(
+        plains
+          .map((row) => Number(row.chick_placement_id))
+          .filter((id) => Number.isInteger(id) && id > 0),
+      ),
+    ];
+    const placementById = new Map();
+    if (placementIds.length > 0) {
+      const placements = await ChickPlacement.findAll({
+        where: { ...scope, id: { [Op.in]: placementIds } },
+        attributes: [
+          "id",
+          "flock_id",
+          "flock_number",
+          "total_chicks_count",
+          "avg_initial_weight",
+          "is_active",
+          "placement_date",
+        ],
+      });
+      placements.forEach((row) => {
+        const plain = toPlain(row);
+        placementById.set(Number(plain.id), plain);
+      });
+    }
+
+    // ✅ پیشنهادهای کارشناس برای ردیف‌های همین صفحه (یک کوئری، بدون N+1)
+    const suggestionsByWeekId = await suggestionsByWeek(plains.map((row) => row.id));
+
     return successResponse(
       res,
       pagedPayload(
-        plains.map((row) => weekDetailView(row, hallNameById.get(row.hall_id))),
+        plains.map((row) =>
+          weekDetailView(
+            row,
+            hallNameById.get(row.hall_id),
+            placementById.get(Number(row.chick_placement_id)) || null,
+            suggestionsByWeekId.get(Number(row.id)) || [],
+          ),
+        ),
         count,
         page,
         limit,
@@ -765,15 +887,23 @@ const getMyWeekDetail = async (req, res) => {
         scopedHallNames(customerId, [plain.hall_id]),
       ]);
 
+    const weekSuggestions =
+      (await suggestionsByWeek([weekId])).get(Number(weekId)) || [];
+
     return successResponse(
       res,
       {
-        week: weekFullView(plain, hallNames.get(plain.hall_id), {
-          diseases: nameList(diseaseIds, diseaseNames),
-          vaccines: nameList(vaccineIds, vaccineNames),
-          medicines: nameList(medicineIds, medicineNames),
-          feeds: nameList(feedIds, feedNames),
-        }),
+        week: weekFullView(
+          plain,
+          hallNames.get(plain.hall_id),
+          {
+            diseases: nameList(diseaseIds, diseaseNames),
+            vaccines: nameList(vaccineIds, vaccineNames),
+            medicines: nameList(medicineIds, medicineNames),
+            feeds: nameList(feedIds, feedNames),
+          },
+          weekSuggestions,
+        ),
         meta: { scope: "self", generated_at: new Date().toISOString() },
       },
       "جزئیات هفتهٔ مدیریتی پروندهٔ شما",

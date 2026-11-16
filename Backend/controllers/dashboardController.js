@@ -1218,13 +1218,45 @@ const getChartsData = async (req, res) => {
       }
 
       // ── تجمیع به ازای شماره هفته ──
+      //  ✅ FCR درست برای «کل گله»: میانگین وزن باید بر اساس «جوجهٔ زنده»
+      //     وزن‌دهی شود، نه میانگین سادهٔ سالن‌ها. تلفات تجمعی هر سالن
+      //     تا همان هفته از سری هفتگی خودش می‌آید.
+      const cumulativeLossByPlacement = new Map();
+      placements.forEach((p) => {
+        const byWeekLoss = new Map();
+        let running = 0;
+        [...(p.weeklyManagements || [])]
+          .sort((a, b) => (parseInt(a.week_number) || 0) - (parseInt(b.week_number) || 0))
+          .forEach((w) => {
+            const wk = parseInt(w.week_number) || 0;
+            if (!wk) return;
+            running += parseInt(w.weekly_mortality) || 0;
+            byWeekLoss.set(wk, running);
+          });
+        cumulativeLossByPlacement.set(Number(p.id), byWeekLoss);
+      });
+
+      const liveBirdsAt = (p, weekNumber) => {
+        const total = Number(p.total_chicks_count) || 0;
+        const lost = (cumulativeLossByPlacement.get(Number(p.id)) || new Map()).get(
+          weekNumber,
+        ) || 0;
+        return Math.max(0, total - lost);
+      };
+
       const byWeek = {};
       placements.forEach((p) => {
         (p.weeklyManagements || []).forEach((w) => {
           const wk = parseInt(w.week_number) || 0;
           if (!wk) return;
           if (!byWeek[wk]) {
-            byWeek[wk] = { weights: [], loss: 0, feed: 0 };
+            byWeek[wk] = {
+              weights: [],
+              weightSum: 0,
+              weightBirds: 0,
+              loss: 0,
+              feed: 0,
+            };
           }
           const weight = w.weekly_weight;
           if (
@@ -1233,7 +1265,11 @@ const getChartsData = async (req, res) => {
             weight !== "" &&
             !isNaN(parseFloat(weight))
           ) {
-            byWeek[wk].weights.push(parseFloat(weight));
+            const parsedWeight = parseFloat(weight);
+            const liveBirds = liveBirdsAt(p, wk);
+            byWeek[wk].weights.push(parsedWeight);
+            byWeek[wk].weightSum += parsedWeight * liveBirds;
+            byWeek[wk].weightBirds += liveBirds;
           }
           byWeek[wk].loss += parseInt(w.weekly_mortality) || 0;
           byWeek[wk].feed += parseFloat(w.weekly_feed_intake) || 0;
@@ -1244,13 +1280,20 @@ const getChartsData = async (req, res) => {
         .map(Number)
         .sort((a, b) => a - b);
       const weighting = weekNums.map((wk) => {
-        const ws = byWeek[wk].weights;
+        const row = byWeek[wk];
+        if (row.weightBirds > 0) return row.weightSum / row.weightBirds;
+        const ws = row.weights;
         return ws.length ? ws.reduce((a, b) => a + b, 0) / ws.length : 0;
       });
       const loss = weekNums.map((wk) => byWeek[wk].loss);
       const feed = weekNums.map((wk) => parseFloat(byWeek[wk].feed.toFixed(1)));
       const weekLabels = weekNums.map((wk) => `هفته ${wk}`);
       const activeHalls = placements.length;
+      // ✅ FCR تجمعی: جمع جوجه‌ریزی همهٔ سالن‌های همین گله
+      const totalChicks = placements.reduce(
+        (sum, p) => sum + (Number(p.total_chicks_count) || 0),
+        0,
+      );
 
       const totalLoss = loss.reduce((a, b) => a + b, 0);
       const totalFeed = feed.reduce((a, b) => a + b, 0);
@@ -1315,6 +1358,8 @@ const getChartsData = async (req, res) => {
                 farmName: flockRow.customer?.farm_name || "نامشخص",
                 placementDate: flockRow.placement_date,
                 isActive: flockRow.status === "active",
+                // ✅ برای FCR تجمعی در نمودار (دان ÷ وزن زنده)
+                totalChicks,
               },
               data: {
                 weighting,
@@ -1420,6 +1465,8 @@ const getChartsData = async (req, res) => {
           farmName: flock.CustomerPersonalInfo?.farm_name || "نامشخص",
           placementDate: flock.placement_date,
           isActive: flock.is_active,
+          // ✅ برای FCR تجمعی در نمودار (دان ÷ وزن زنده)
+          totalChicks: Number(flock.total_chicks_count) || 0,
         },
         data: {
           weighting: weightingData,

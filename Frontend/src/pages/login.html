@@ -468,6 +468,35 @@
             border-radius: 6px;
         }
 
+        /* ✅ لودر جای کپچا — تا آماده‌شدن تصویر همان‌جا می‌چرخد
+           (SVG پیش‌فرض ۵ کاراکتری: (5×42+26)=236 در 72 ⇒ در ارتفاع 40px ≈ 131px) */
+        .captcha-loader {
+            display: none;
+            width: 131px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .captcha-loader::after {
+            content: "";
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--c-e2e8e4, #e2e8e4);
+            border-top-color: var(--primary, #2c7a6e);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .captcha-box.is-loading .captcha-loader {
+            display: flex;
+        }
+
+        /* تصویر قدیمی مخفی می‌شود تا عرض لودر و تصویر با هم جمع نشود */
+        .captcha-box.is-loading #captchaImage {
+            display: none;
+        }
+
         .captcha-refresh {
             border: none;
             background: transparent;
@@ -483,6 +512,16 @@
             transform: rotate(90deg);
             transition: transform 0.2s ease;
         }
+
+        .captcha-refresh:disabled {
+            opacity: 0.55;
+            cursor: default;
+        }
+
+        .captcha-refresh:disabled:hover {
+            color: var(--primary, #2c7a6e);
+            transform: none;
+        }
     </style>
 </head>
 
@@ -492,9 +531,9 @@
 
     <div class="login-container">
         <div class="login-logo">
-            <img src="/assets/images/skb-logo.png" alt="ستاره کیان بیرجند">
-            <h1>ورود به سِکاد</h1>
-            <p>سامانه مدیریت اطلاعات، خدمات و ارتباطات با مشتریان</p>
+            <img id="loginLogo" src="/assets/images/skb-logo.png" alt="ستاره کیان بیرجند">
+            <h1 id="loginTitle">ورود به سِکاد</h1>
+            <p id="loginSubtitle">سامانه مدیریت اطلاعات، خدمات و ارتباطات با مشتریان</p>
         </div>
 
         <form class="login-form" id="loginForm" autocomplete="off">
@@ -522,7 +561,8 @@
             <div class="form-group captcha-group" id="captchaGroup">
                 <input type="text" class="form-control" id="captchaAnswer" placeholder="کد امنیتی تصویر"
                     autocomplete="off" maxlength="8">
-                <div class="captcha-box">
+                <div class="captcha-box" id="captchaBox" aria-busy="false">
+                    <span class="captcha-loader" id="captchaLoader" aria-hidden="true"></span>
                     <img id="captchaImage" alt="کد امنیتی" title="برای تصویر جدید کلیک کنید">
                     <button type="button" class="captcha-refresh" id="captchaRefresh" title="تصویر جدید">
                         <i class="fas fa-sync-alt"></i>
@@ -582,14 +622,16 @@
         <div class="login-footer">
             <p>
                 <i class="fas fa-copyright"></i>
-                کلیه حقوق متعلق به واحد تحقیق و توسعه کارخانه ستاره کیان بیرجند است.
+                <span id="loginCopyright">کلیه حقوق متعلق به واحد تحقیق و توسعه کارخانه ستاره کیان بیرجند است.</span>
             </p>
             <p style="margin-top: 4px;">
-                <!-- ✅ فاز ۱۳.۶ — ثبت‌نام عمومی مشتری (سرور تعیین می‌کند باز است یا نه) -->
-                <a href="/register"><i class="fas fa-user-plus"></i> ثبت‌نام مشتری</a> •
-                <a href="/about">درباره ما</a> •
-                <a href="/help">راهنما</a> •
-                <a href="/contact">تماس با ما</a>
+                <!-- ✅ فاز ۱۳.۶ — ثبت‌نام عمومی مشتری (سرور تعیین می‌کند باز است یا نه)
+                     ✅ فاز ۱۴.۰ — برچسب/نمایش این لینک و متن لینک‌های سریع از
+                     «محتوای سایت» خوانده می‌شود؛ پیش‌فرض همان متن زیر است. -->
+                <span id="loginRegisterItem"><a href="/register"><i class="fas fa-user-plus"></i>
+                        <span id="loginRegisterLabel">ثبت‌نام مشتری</span></a> •</span>
+                <span id="loginQuickLinks"><a href="/about">درباره ما</a> • <a href="/help">راهنما</a> •
+                    <a href="/contact">تماس با ما</a></span>
             </p>
         </div>
     </div>
@@ -616,6 +658,10 @@
     <script type="module" src="/core/utils/string.utils.js"></script>
     <script type="module" src="/core/utils/dom.utils.js"></script>
 
+    <!-- ✅ فاز ۱۴.۰ — محتوای مدیریت‌شدهٔ صفحهٔ ورود (page.login)
+         بی‌صدا: اگر API نبود یا خطا داد، همین متن‌های بالا می‌مانند. -->
+    <script type="module" src="/features/login/login-page.service.js"></script>
+
     <!-- ✅ Login Script (بدون module - چون از window استفاده می‌کنه) -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -630,6 +676,8 @@
             const captchaImage = document.getElementById('captchaImage');
             const captchaAnswer = document.getElementById('captchaAnswer');
             const captchaRefresh = document.getElementById('captchaRefresh');
+            // ✅ کادر کپچا — کلاس is-loading لودر را جای تصویر نشان می‌دهد
+            const captchaBox = document.querySelector('.captcha-box');
 
             // ===== مرحلهٔ ۲ (کد پیامکی) — فاز ۱۳.۱ =====
             const otpForm = document.getElementById('otpForm');
@@ -653,6 +701,7 @@
             // ✅ وضعیت کپچا (از سرور خوانده می‌شود)
             let captchaId = null;
             let captchaEnabled = false;
+            let captchaLoading = false;
 
             // ============================================================
             // ✅ «نشست منقضی شد» — به‌جای پرت‌شدن بی‌صدا به صفحهٔ ورود
@@ -707,7 +756,28 @@
                 }
             }
 
+            // ============================================================
+            // ✅ لودر کپچا — جای تصویر تا آماده‌شدن آن
+            //    تا رویداد load تصویر، حلقه در جای کپچا می‌چرخد و دکمهٔ
+            //    تازه‌سازی غیرفعال است (بدون درخواست هم‌زمان).
+            // ============================================================
+            function setCaptchaLoading(loading) {
+                captchaLoading = Boolean(loading);
+                if (captchaBox) {
+                    captchaBox.classList.toggle('is-loading', captchaLoading);
+                    captchaBox.setAttribute('aria-busy', captchaLoading ? 'true' : 'false');
+                }
+                captchaRefresh.disabled = captchaLoading;
+            }
+
             async function loadCaptcha(clearMessage = true) {
+                // ⛔ یک درخواست در هر لحظه (کلیک تکراری روی تصویر/تازه‌سازی)
+                if (captchaLoading) return;
+
+                // ✅ جای کپچا از همان ابتدا با لودر پر می‌شود (بدون پرش چیدمان)
+                setCaptchaLoading(true);
+                captchaGroup.style.display = 'flex';
+
                 try {
                     const response = await fetch('/api/captcha', {
                         headers: { Accept: 'application/json' },
@@ -729,6 +799,7 @@
                         captchaId = null;
                         captchaGroup.style.display = 'none';
                         captchaAnswer.removeAttribute('required');
+                        setCaptchaLoading(false);
                     }
 
                     captchaAnswer.value = '';
@@ -749,6 +820,7 @@
                     captchaEnabled = false;
                     captchaGroup.style.display = 'none';
                     captchaAnswer.removeAttribute('required');
+                    setCaptchaLoading(false);
                 }
 
                 if (clearMessage) showMessage('');
@@ -762,6 +834,9 @@
 
             captchaRefresh.addEventListener('click', () => loadCaptcha());
             captchaImage.addEventListener('click', () => loadCaptcha());
+            // ✅ لودر تا لحظهٔ آماده‌شدن واقعی تصویر (load) یا خطای آن می‌چرخد
+            captchaImage.addEventListener('load', () => setCaptchaLoading(false));
+            captchaImage.addEventListener('error', () => setCaptchaLoading(false));
             captchaAnswer.addEventListener('input', () => showMessage(''));
 
             togglePassword.addEventListener('click', function () {
@@ -890,6 +965,11 @@
 
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
+
+                if (captchaLoading) {
+                    showMessage('کد امنیتی در حال بارگذاری است؛ چند لحظه صبر کنید', 'warning');
+                    return;
+                }
 
                 const user = username.value.trim();
                 const pass = password.value;

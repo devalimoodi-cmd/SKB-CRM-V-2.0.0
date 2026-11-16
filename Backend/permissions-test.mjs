@@ -49,7 +49,10 @@ check(
   // ⚠️ موج ۱۳.۲۱: چهار کلید منوی حذف‌شده (requests/requests.new/
   //    requests.list/weekly.create) − دو کلید تازه (menu.tickets +
   //    customer.portal.tickets) ⇒ ۲۲۷ − ۴ + ۲ = ۲۲۵ کلید؛ ۱۸ گروه
-  catalog.TOTAL_PERMISSIONS === 225 && catalog.PERMISSION_GROUPS.length === 18,
+  // ✅ فاز ۱۴.۰: ۳ کلید «محتوای سایت» (view/edit + منوی admin.menu.content)
+  //    و یک گروه تازه («پنل مدیریت — محتوای سایت»)
+  //    ⇒ ۲۲۵ + ۳ = ۲۲۸ کلید و ۱۸ + ۱ = ۱۹ گروه
+  catalog.TOTAL_PERMISSIONS === 228 && catalog.PERMISSION_GROUPS.length === 19,
   `keys=${catalog.TOTAL_PERMISSIONS} groups=${catalog.PERMISSION_GROUPS.length}`,
 );
 

@@ -365,6 +365,12 @@ router.get(
 );
 
 router.get(
+  "/completions/preview",
+  ...chainFor("PORTAL_COMPLETION_PREVIEW"),
+  portalCompletionController.getMyCompletionPreview,
+);
+
+router.get(
   "/completions/:id",
   ...chainFor("PORTAL_COMPLETION_DETAIL"),
   portalCompletionController.getMyCompletion,

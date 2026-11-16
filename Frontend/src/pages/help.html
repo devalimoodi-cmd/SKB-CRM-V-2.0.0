@@ -23,18 +23,45 @@
     <header id="main-header"></header>
 
     <main class="info-page">
+        <!-- ✅ موج ۱۳.۲۵ — راه بازگشت به پورتال (توضیح در pages/about.html) -->
+        <a class="info-back" href="/portal" data-permission="customer.portal.view">
+            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            <span>بازگشت به پورتال</span>
+        </a>
+
+        <!-- ✅ موج ۱۳.۲۶ — نوار جابه‌جایی سه صفحهٔ اطلاعاتی (توضیح در about.html) -->
+        <nav class="info-tabs" aria-label="صفحه‌های اطلاعاتی">
+            <a class="info-tab" href="/about">
+                <i class="fas fa-building-columns" aria-hidden="true"></i>
+                <span>درباره ما</span>
+            </a>
+            <a class="info-tab is-active" href="/help" aria-current="page">
+                <i class="fas fa-circle-question" aria-hidden="true"></i>
+                <span>راهنما</span>
+            </a>
+            <a class="info-tab" href="/contact">
+                <i class="fas fa-headset" aria-hidden="true"></i>
+                <span>تماس با ما</span>
+            </a>
+        </nav>
+
         <section class="info-hero">
             <img src="/assets/images/skb-logo.png" alt="لوگوی ستاره کیان بیرجند">
             <div>
-                <h1>راهنمای سامانه</h1>
-                <p>آشنایی سریع با گردش کار، نقش‌ها و پاسخ پرسش‌های رایج کاربران</p>
+                <h1 id="helpTitle">راهنمای سامانه</h1>
+                <p id="helpSubtitle">آشنایی سریع با گردش کار، نقش‌ها و پاسخ پرسش‌های رایج کاربران</p>
             </div>
         </section>
 
         <section class="info-grid">
             <article class="info-card" style="grid-column: 1 / -1;">
                 <h3><i class="fas fa-route"></i> گردش کار اصلی</h3>
-                <ol style="padding-right:18px; color:var(--text-slate, #475569); font-size:13.5px; line-height:2.2;">
+
+                <!-- ✅ موج ۱۴.۰ (فاز ۴) — بند مقدمهٔ مدیریت‌شده (`page.help.intro`)
+                     پیش‌فرض `hidden` است (پیش‌فرضِ این فیلد در بک‌اند خالی است)
+                     ⇒ با DB خالی کارت «گردش کار» دقیقاً مثل قبل است. -->
+                <p id="helpIntro" hidden></p>
+                <ol class="info-steps">
                     <li>ورود به سامانه (نام کاربری و رمز عبور + کد امنیتی تصویری)</li>
                     <li>مشاهدهٔ داشبورد و انتخاب مشتری/گله از لیست تسک‌ها</li>
                     <li>ثبت اطلاعات هفتگی: خوراک، وزن، تلفات، خاموشی، بیماری/واکسن/دارو و پیشنهادات</li>
@@ -57,7 +84,10 @@
 
             <article class="info-card">
                 <h3><i class="fas fa-circle-question"></i> پرسش‌های رایج</h3>
-                <ul class="info-list">
+                <!-- ✅ موج ۱۴.۰ (فاز ۴) — `id` برای جای‌گذاری پرسش‌های مدیریت‌شده
+                     (`page.help.faqs`). اگر فهرست سرور خالی باشد، همین شش
+                     مورد ثابتِ زیر دست‌نخورده می‌مانند. -->
+                <ul class="info-list" id="helpFaqs">
                     <li>چاپ گزارش: در هر گزارش دکمهٔ «چاپ» را بزنید؛ پنجرهٔ چاپ خودکار باز می‌شود.</li>
                     <li>حجم آپلود: هر فایل تا ۵۰۰ مگابایت (ویدیو) و ۱۵ مگابایت (سایر) مجاز است.</li>
                     <li>نسخهٔ جدید نمایش داده نمی‌شود؟ صفحه را رفرش کنید؛ نسخهٔ فایل‌ها خودکار به‌روز می‌شود.</li>
@@ -74,10 +104,26 @@
                     نرم‌افزار تماس بگیرید. برای پیگیری سریع‌تر، نام کاربری و صفحه‌ای که خطا
                     رخ داده را ذکر کنید.
                 </p>
+
+                <!-- ✅ موج ۱۴.۰ (فاز ۴) — بند «راه تماس» (`page.help.contactHint`)
+                     پیش‌فرض `hidden` (پیش‌فرض فیلد خالی است) ⇒ بدون داده دیده نمی‌شود. -->
+                <p id="helpContactHint" hidden></p>
                 <a class="btn-primary-info" href="/contact" style="text-decoration:none;">
                     <i class="fas fa-envelope-open-text"></i> رفتن به تماس با ما
                 </a>
             </article>
+        </section>
+
+        <!-- ✅ موج ۱۳.۲۶ — پیوندهای درون‌برنامه‌ای (همان سه صفحهٔ PWA) -->
+        <section class="info-cta" aria-label="صفحه‌های مرتبط">
+            <a class="info-cta__link" href="/about">
+                <i class="fas fa-building-columns" aria-hidden="true"></i>
+                <span>دربارهٔ شرکت و نرم‌افزار</span>
+            </a>
+            <a class="info-cta__link" href="/contact">
+                <i class="fas fa-headset" aria-hidden="true"></i>
+                <span>تماس با ما و ارسال نظر</span>
+            </a>
         </section>
     </main>
 

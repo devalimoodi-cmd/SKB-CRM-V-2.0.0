@@ -28,7 +28,13 @@ const WeeklyVaccine = require("../models/WeeklyVaccine");
 const Medicine = require("../models/Medicine");
 const Vaccine = require("../models/Vaccine");
 const Hall = require("../models/Hall");
+const Flock = require("../models/Flock");
+const ChickPlacement = require("../models/ChickPlacement");
 const view = require("./portalCompletionView");
+const {
+  buildHallDetail,
+  aggregateHallDetails,
+} = require("./flockCompletionCalc");
 
 // خطای سرویس با status — همان شکل portalRequestService
 const serviceError = (code, status = 500, message = null) => {
@@ -199,7 +205,66 @@ const completionReportFor = async ({ customerId, completionId }) => {
   });
 };
 
+// ============================================================
+// ۳) پیش‌نمایش پایان دورهٔ یک گلهٔ خودم (برای فرم درخواست)
+// ============================================================
+const completionPreviewFor = async ({ customerId, flockId }) => {
+  if (!customerId) throw serviceError("unlinked", 403);
+  const flock = await Flock.findOne({
+    where: { id: flockId, customer_id: customerId },
+  });
+  if (!flock) {
+    throw serviceError("flock_not_found", 404, "گله یافت نشد");
+  }
+
+  const placements = await ChickPlacement.findAll({
+    where: { flock_id: flock.id, customer_id: customerId },
+    order: [["placement_date", "ASC"]],
+  });
+
+  const details = [];
+  for (const placement of placements) {
+    const weeks = await WeeklyManagement.findAll({
+      where: {
+        chick_placement_id: placement.id,
+        customer_id: customerId,
+      },
+      attributes: view.WEEK_ATTRIBUTES,
+    });
+    details.push(buildHallDetail(placement, weeks));
+  }
+
+  const hallIds = details.map((row) => row.hall_id).filter(Boolean);
+  const halls = hallIds.length
+    ? await Hall.findAll({
+        where: { id: hallIds, customer_id: customerId },
+        attributes: ["id", "hall_name"],
+      })
+    : [];
+  const hallNameById = new Map(
+    halls.map((row) => {
+      const plain = plainOf(row);
+      return [Number(plain.id), plain.hall_name || ""];
+    }),
+  );
+
+  return {
+    flock: {
+      id: Number(flock.id),
+      flock_number: flock.flock_number,
+      placement_date: flock.placement_date || null,
+      status: flock.status || null,
+    },
+    summary: aggregateHallDetails(details),
+    halls: details.map((row) => ({
+      ...row,
+      hall_name: hallNameById.get(Number(row.hall_id)) || `سالن ${row.hall_id}`,
+    })),
+  };
+};
+
 module.exports = {
   listCompletionsFor,
   completionReportFor,
+  completionPreviewFor,
 };

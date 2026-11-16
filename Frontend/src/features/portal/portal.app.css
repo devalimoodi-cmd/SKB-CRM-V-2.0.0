@@ -1,0 +1,739 @@
+/* ============================================================
+   features/portal/portal.app.css
+   ✅ بازطراحی پورتال — پوستهٔ مستقل اپلیکیشن
+   ------------------------------------------------------------
+   • هدر/فوتر سایت حذف شده‌اند؛ فقط App Bar کوچک، محتوا و
+     Bottom Nav می‌مانند.
+   • موبایل: Bottom Nav + Drawer.
+   • دسکتاپ (≥1024): Bottom Nav پنهان و همان منو به Side Rail
+     تبدیل می‌شود تا فضای عمودی بیشتری آزاد بماند.
+   • فقط محتوای اصلی اسکرول می‌شود؛ body قفل است.
+   • همهٔ رنگ‌ها از توکن‌های global.css (سازگار با تم تاریک).
+   ============================================================ */
+
+/* ===== ۱) قفل اسکرول بدنه ===== */
+html:has(body[data-layout="app"]),
+body[data-layout="app"] {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body[data-layout="app"] {
+  background: var(--bg-body);
+}
+
+/* صفحهٔ «دسترسی بسته» در همان پوسته ولی بدون App Bar */
+body[data-layout="app"] #portalDenied.portal-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  min-height: 100dvh;
+}
+
+/* ===== ۲) اسکلت اپ ===== */
+.portal-page.portal-app {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  height: 100dvh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--bg-body);
+}
+
+/* ===== ۳) App Bar ===== */
+.portal-appbar {
+  position: relative;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 12px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+  box-shadow: 0 2px 10px rgba(var(--ink-rgb, 15, 23, 42), 0.05);
+}
+
+.portal-appbar__menu,
+.portal-appbar__icon,
+.portal-appbar__avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text-dark);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.portal-appbar__menu:hover,
+.portal-appbar__icon:hover,
+.portal-appbar__avatar:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.portal-appbar__menu {
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: transparent;
+}
+
+.portal-appbar__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.portal-appbar__eyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.portal-appbar__title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.portal-appbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.portal-appbar__avatar {
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-color: transparent;
+}
+
+/* ===== ۴) ناحیهٔ اسکرول ===== */
+.portal-app__content {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+}
+
+.portal-app__content:focus-within {
+  outline: none;
+}
+
+
+/* ===== ۵) Bottom Navigation ===== */
+.portal-bottomnav {
+  position: relative;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 2px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-light);
+  box-shadow: 0 -4px 16px rgba(var(--ink-rgb, 15, 23, 42), 0.06);
+}
+
+.portal-bottomnav[hidden] {
+  display: none;
+}
+
+.portal-bottomnav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 4px 2px;
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-gray);
+  text-decoration: none;
+  border-radius: 12px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.portal-bottomnav__item i {
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.portal-bottomnav__item:hover {
+  background: var(--bg-surface-2);
+  color: var(--primary);
+}
+
+.portal-bottomnav__item.is-active,
+.portal-bottomnav__item[aria-current="page"] {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.portal-bottomnav__item[hidden] {
+  display: none;
+}
+
+/* ===== ۶) Drawer موبایل ===== */
+.portal-nav {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  pointer-events: none;
+}
+
+.portal-nav[hidden] {
+  display: none;
+}
+
+.portal-nav__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(var(--ink-rgb, 15, 23, 42), 0.48);
+  backdrop-filter: blur(2px);
+  pointer-events: auto;
+}
+
+.portal-nav__backdrop[hidden] {
+  display: none;
+}
+
+.portal-nav__panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(86vw, 380px);
+  height: 100%;
+  margin: 0;
+  padding: max(14px, env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border-inline-end: 1px solid var(--border-light);
+  box-shadow: 12px 0 32px rgba(var(--ink-rgb, 15, 23, 42), 0.16);
+  transform: translateX(105%);
+  transition: transform 0.22s ease;
+  pointer-events: auto;
+}
+
+.portal-nav__panel.is-open {
+  transform: translateX(0);
+}
+
+.portal-nav__drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 4px 12px;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 8px;
+}
+
+.portal-nav__drawer-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.portal-nav__drawer-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: 14px;
+}
+
+.portal-nav__drawer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.portal-nav__drawer-meta strong,
+.portal-nav__drawer-meta small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portal-nav__drawer-meta strong {
+  font-size: 0.9rem;
+  color: var(--text-dark);
+}
+
+.portal-nav__drawer-meta small {
+  font-size: 0.72rem;
+  color: var(--text-gray);
+}
+
+.portal-nav__drawer-close {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  color: var(--text-gray);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.portal-nav__drawer-close:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* فهرست Drawer: فقط زیرمنوی منوی فعال باز می‌ماند (کوتاه و مرتب) */
+.portal-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.portal-nav__item + .portal-nav__item {
+  margin-top: 0;
+}
+
+.portal-nav__link {
+  min-height: 46px;
+  border-radius: 12px;
+}
+
+.portal-nav__sub {
+  display: none;
+  margin: 2px 0 6px;
+  padding-inline-start: 28px;
+}
+
+.portal-nav__item.is-open > .portal-nav__sub {
+  display: block;
+}
+
+.portal-nav__sublink {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 7px 9px;
+  font-size: 0.8rem;
+  color: var(--text-gray);
+  text-decoration: none;
+  border-radius: 9px;
+}
+
+.portal-nav__sublink:hover,
+.portal-nav__sublink.is-active,
+.portal-nav__sublink[aria-current="page"] {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.portal-nav__hint {
+  margin: auto 0 8px;
+  padding: 10px 12px;
+  font-size: 0.72rem;
+  line-height: 1.8;
+  color: var(--text-gray);
+  background: var(--bg-surface-2);
+  border: 1px dashed var(--border-light);
+  border-radius: 12px;
+}
+
+.portal-nav__actions {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+.portal-nav__action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  text-align: start;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.portal-nav__action:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.portal-nav__action--danger {
+  color: var(--danger);
+}
+
+.portal-nav__action--danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ===== ۷) صفحهٔ خانه ===== */
+.portal-home {
+  display: grid;
+  gap: 12px;
+}
+
+.portal-hero--home {
+  padding: 14px;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.portal-hero--home .portal-hero__name {
+  font-size: 1.1rem;
+}
+
+.portal-hero--home .portal-hero__farm {
+  font-size: 0.82rem;
+}
+
+/* ✅ یک ردیف پنج‌تایی و فشرده — specificity بالاتر از
+   `.portal-page .portal-kpis` در portal.responsive.css */
+.portal-page .portal-kpis[hidden] {
+  display: none !important;
+}
+
+.portal-page .portal-kpis--home {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 0;
+}
+
+.portal-page .portal-kpis--home .portal-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 4px;
+  text-align: center;
+  border-radius: 11px;
+}
+
+.portal-page .portal-kpis--home .portal-kpi__icon {
+  grid-area: auto;
+  width: 26px;
+  height: 26px;
+  margin-bottom: 1px;
+  font-size: 0.76rem;
+  border-radius: 8px;
+}
+
+.portal-page .portal-kpis--home .portal-kpi__value {
+  grid-area: auto;
+  font-size: 0.98rem;
+  line-height: 1.15;
+}
+
+.portal-page .portal-kpis--home .portal-kpi__label {
+  grid-area: auto;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.61rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portal-page .portal-kpis--home .portal-kpi__meta {
+  display: none;
+}
+
+/* ===== ۷.۱) مشخصات مشتری در Drawer ===== */
+.portal-nav__profile-block {
+  margin: 0 0 8px;
+}
+
+.portal-hero--drawer {
+  padding: 11px 10px;
+  gap: 8px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.portal-hero--drawer .portal-hero__brand {
+  width: 36px;
+  height: 36px;
+}
+
+.portal-hero--drawer .portal-hero__name {
+  font-size: 1rem;
+}
+
+.portal-hero--drawer .portal-hero__farm {
+  font-size: 0.76rem;
+}
+
+.portal-hero--drawer .portal-hero__meta {
+  gap: 4px 8px;
+  font-size: 0.69rem;
+}
+
+/* ===== ۷.۲) آخرین فعالیت‌ها در Drawer ===== */
+.portal-nav__recent-block {
+  margin-top: 8px;
+  padding: 0 10px 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+}
+
+.portal-nav__recent-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 2px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+  list-style: none;
+}
+
+.portal-nav__recent-summary::-webkit-details-marker {
+  display: none;
+}
+
+.portal-nav__recent-summary::after {
+  content: "‹";
+  margin-inline-start: auto;
+  color: var(--primary);
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+.portal-nav__recent-block[open] .portal-nav__recent-summary::after {
+  transform: rotate(-90deg);
+}
+
+.portal-nav__recent-summary i {
+  color: var(--primary);
+}
+
+.portal-home-recent__grid {
+  display: grid;
+  gap: 8px;
+}
+
+.portal-nav__recent-block .portal-home-recent__grid {
+  grid-template-columns: 1fr;
+}
+
+.portal-nav__recent-block .portal-card {
+  border-radius: 10px;
+}
+
+.portal-nav__recent-block .portal-card__head {
+  padding: 8px 10px;
+  font-size: 0.78rem;
+}
+
+.portal-nav__recent-block .portal-list {
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.portal-nav__recent-block .portal-row {
+  padding: 7px 10px;
+}
+
+.portal-app .portal-install {
+  margin-bottom: 10px;
+}
+
+
+/* ===== ۸) دسکتاپ: Side Rail به‌جای Bottom Nav ===== */
+@media (min-width: 1024px) {
+  .portal-page.portal-app {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .portal-bottomnav {
+    display: none;
+  }
+
+  .portal-app__content {
+    padding: 16px 18px 24px;
+  }
+
+  .portal-shell {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    margin-top: 0;
+    width: min(100%, 1320px);
+    margin-inline: auto;
+  }
+
+  .portal-nav {
+    position: sticky;
+    top: 0;
+    inset: auto;
+    z-index: 1;
+    display: block;
+    order: 0;
+    margin: 0;
+    min-width: 0;
+    visibility: visible;
+    overflow: visible;
+    pointer-events: auto;
+  }
+
+  .portal-nav__backdrop {
+    display: none !important;
+  }
+
+  .portal-nav__panel {
+    position: static;
+    z-index: auto;
+    width: auto;
+    height: auto;
+    max-height: calc(100dvh - 96px);
+    margin: 0;
+    padding: 10px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    transform: none;
+    visibility: visible;
+  }
+
+  .portal-nav__drawer-close {
+    display: none;
+  }
+
+  .portal-main {
+    min-width: 0;
+  }
+
+  .portal-page .portal-kpis--home {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .portal-home-recent__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* ===== ۹) موبایل کوچک ===== */
+@media (max-width: 380px) {
+  .portal-appbar__eyebrow {
+    display: none;
+  }
+
+  .portal-bottomnav__item {
+    font-size: 0.6rem;
+  }
+
+  .portal-bottomnav__item i {
+    font-size: 0.98rem;
+  }
+
+  /* پنج KPI همچنان کنار هم می‌مانند؛ فقط فشرده‌تر */
+  .portal-page .portal-kpis--home {
+    gap: 4px;
+  }
+
+  .portal-page .portal-kpis--home .portal-kpi {
+    padding: 6px 2px;
+  }
+
+  .portal-page .portal-kpis--home .portal-kpi__icon {
+    width: 22px;
+    height: 22px;
+    font-size: 0.66rem;
+  }
+
+  .portal-page .portal-kpis--home .portal-kpi__value {
+    font-size: 0.86rem;
+  }
+
+  .portal-page .portal-kpis--home .portal-kpi__label {
+    font-size: 0.54rem;
+  }
+
+}
+
+/* ===== ۱۰) کاهش حرکت / چاپ ===== */
+@media (prefers-reduced-motion: reduce) {
+  .portal-nav__panel,
+  .portal-bottomnav__item,
+  .portal-appbar__menu {
+    transition: none !important;
+  }
+}
+
+@media print {
+  body[data-layout="app"] {
+    height: auto;
+    overflow: visible;
+  }
+
+  .portal-appbar,
+  .portal-bottomnav,
+  .portal-nav,
+  .portal-install {
+    display: none !important;
+  }
+
+  .portal-page.portal-app,
+  .portal-app__content {
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+}

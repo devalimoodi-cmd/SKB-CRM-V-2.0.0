@@ -60,9 +60,8 @@ const typeLabelOf = (type) => {
 // ============================================================
 // ۲) فهرست سفید ستون‌ها
 // ------------------------------------------------------------
-//  ⚠️ DB_ATTRIBUTES همان چیزی است که سرویس از Sequelize می‌خواند؛
-//     LIST/DETAIL کلیدهای خروجی HTTP هستند. تفاوت‌شان عمدی است:
-//     notes/completed_by/اقتصاد حتی از DB خوانده هم نمی‌شوند.
+//  ⚠️ بر اساس تصمیم محصول، فیلدهای اقتصادی و notes در فرم/گزارش
+//     پایان دورهٔ مشتری مجازند؛ هویت کارشناس و customer_id ممنوع‌اند.
 // ============================================================
 const DB_ATTRIBUTES = [
   "id",
@@ -98,6 +97,22 @@ const DB_ATTRIBUTES = [
   "survival_percent",
   "system_fcr",
   "system_survival_percent",
+  // ✅ اقتصادی — انتخاب «تمام فیلدهای کارشناس»
+  "price_per_kg",
+  "income_total",
+  "chick_cost",
+  "feed_cost",
+  "medication_cost",
+  "fuel_cost",
+  "labor_cost",
+  "other_cost",
+  "total_cost",
+  "net_profit",
+  "profit_percent",
+  "farmer_total_feed",
+  "farmer_total_weight",
+  "farmer_total_meat",
+  "notes",
 ];
 
 // کلیدهای «فهرست» (کارت‌های پنل پایان دوره)
@@ -139,6 +154,22 @@ const DETAIL_EXTRA_KEYS = [
   "final_week_number",
   "system_fcr",
   "system_survival_percent",
+  // ✅ اقتصادی و توضیحات — انتخاب صریح «تمام فیلدهای کارشناس»
+  "price_per_kg",
+  "income_total",
+  "chick_cost",
+  "feed_cost",
+  "medication_cost",
+  "fuel_cost",
+  "labor_cost",
+  "other_cost",
+  "total_cost",
+  "net_profit",
+  "profit_percent",
+  "farmer_total_feed",
+  "farmer_total_weight",
+  "farmer_total_meat",
+  "notes",
 ];
 
 const DETAIL_KEYS = [...LIST_KEYS, ...DETAIL_EXTRA_KEYS];
@@ -159,6 +190,7 @@ const HALL_DB_ATTRIBUTES = [
   "system_fcr",
   "sent_to_slaughter_count",
   "live_weight_kg",
+  "declared_feed_intake",
 ];
 
 // ستون‌های هفته‌ای که موتور روند لازم دارد (نه بیشتر)
@@ -196,7 +228,7 @@ const HALL_METRICS = [
   { key: "mortality_rate", label: "تلفات", unit: "٪", kind: "decimal", digits: 2 },
   { key: "final_avg_weight", label: "وزن نهایی", unit: "کیلوگرم", kind: "decimal", digits: 3 },
   { key: "total_feed_intake", label: "خوراک", unit: "کیلوگرم", kind: "decimal", digits: 2 },
-  { key: "system_fcr", label: "FCR", unit: "", kind: "decimal", digits: 2 },
+  { key: "system_fcr", label: "FCR", unit: "", kind: "decimal", digits: 3 },
   { key: "sent_to_slaughter_count", label: "ارسال به کشتار", unit: "قطعه", kind: "int" },
   { key: "live_weight_kg", label: "وزن زنده", unit: "کیلوگرم", kind: "decimal", digits: 2 },
 ];
@@ -294,6 +326,20 @@ const DECIMAL_OUT_KEYS = [
   "initial_avg_weight",
   "total_live_weight",
   "avg_live_weight",
+  "price_per_kg",
+  "income_total",
+  "chick_cost",
+  "feed_cost",
+  "medication_cost",
+  "fuel_cost",
+  "labor_cost",
+  "other_cost",
+  "total_cost",
+  "net_profit",
+  "profit_percent",
+  "farmer_total_feed",
+  "farmer_total_weight",
+  "farmer_total_meat",
 ];
 
 const DATE_OUT_KEYS = ["completion_date", "slaughter_date", "slaughter_end_date"];
@@ -372,6 +418,7 @@ const hallRowView = (row, hallNameById = {}) => {
     system_fcr: numberOrNull(pick(plain, "system_fcr")),
     sent_to_slaughter_count: intOrNull(pick(plain, "sent_to_slaughter_count")),
     live_weight_kg: numberOrNull(pick(plain, "live_weight_kg")),
+    declared_feed_intake: numberOrNull(pick(plain, "declared_feed_intake")),
     slaughter_age_days: intOrNull(pick(plain, "slaughter_age_days")),
     final_week_number: intOrNull(pick(plain, "final_week_number")),
   };

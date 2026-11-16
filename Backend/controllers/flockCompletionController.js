@@ -930,6 +930,7 @@ const getFlockCompletionPreview = async (req, res) => {
 };
 
 module.exports = {
+  finalizeFlockCompletion,
   completePeriods,
   completeFlockPeriods,
   getFlockCompletionPreview,

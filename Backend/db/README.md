@@ -245,6 +245,18 @@ GET /api/server-status
 - حذف یک نسخه، آیتم‌ها و رسیدهای دیدنش را **آبشاری** پاک می‌کند (`ON DELETE CASCADE`).
 - مایگریشن مربوطه idempotent است؛ اجرای دوباره روی سرور خطا نمی‌دهد.
 
+## جدول «محتوای پورتال» (`site_contents`) — فاز ۱۴.۰
+
+| جدول | کار |
+|---|---|
+| `site_contents` | یک ردیف برای هر سند محتوای قابل ویرایش: `key` (**یکتا**؛ `global.branding` · `global.header` · `global.footer` · `page.login` · `page.register` · `page.about` · `page.contact` · `page.help`)، `page` (برای خواندن صفحه‌ای)، `value` (JSONB اعتبارسنجی‌شده)، `is_active`، `schema_version`، `updated_by` |
+
+- **پیش‌فرض‌ها در کد می‌مانند** (`Backend/config/siteContentDefaults.js`): نبودِ ردیف یا `is_active=false` ⇒ همان متن امروزِ سایت. پس هیچ seed‌ای در مایگریشن نیست و اجرای دوباره هم بی‌خطر است.
+- فیلدهای مجاز هر سند در همان فایل (`FIELDS`) بسته است؛ `validateSiteContent` کلید/فیلد ناشناخته، تگ HTML، لینک `javascript:`/`data:`/`//host`، تصویر با `..` و آیکون غیر FontAwesome را رد می‌کند (۴۰۰ با فهرست خطاها).
+- اندپوینت‌ها: `GET /api/public/site-content(/:page)` (عمومی، ETag/304، کش ۵ دقیقه‌ای) و `GET/PUT/POST /api/site-content` (کارکنان؛ `site.content.view` / `site.content.edit`).
+- `npm run db:verify` وجود `site_contents` + ستون‌ها + ایندکس‌های `site_contents_key_unique` و `site_contents_page` را چک می‌کند.
+- حذف نداریم: «بازگشت به پیش‌فرض» یعنی `is_active=false` (سابقهٔ `updated_by`/`updated_at` می‌ماند).
+
 ## پس `db:sync` به چه کار می‌آید؟
 فقط برای **دیتابیس‌های خیلی قدیمی (legacy)** و به‌صورت یک‌باره، آن هم **بعد از بکاپ**:
 - اصلاح رکوردهایی که `created_by/updated_by` آن‌ها به کاربر ناموجود اشاره می‌کند

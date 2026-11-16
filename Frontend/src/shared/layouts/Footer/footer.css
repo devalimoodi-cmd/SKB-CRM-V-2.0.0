@@ -95,7 +95,7 @@
 
 .footer-social-icon:hover {
   background: var(--primary, #2c7a6e);
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
   border-color: var(--primary, #2c7a6e);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
@@ -108,6 +108,29 @@
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+/* ===== خط حقوقی (سال + کپی‌رایت) — فاز ۱۴.۰ / فاز ۵ ===== */
+.footer-legal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text-light, #94a3b8);
+}
+
+.footer-year {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-gray, #64748b);
+  direction: ltr;
+}
+
+.footer-copyright {
+  color: var(--text-gray, #64748b);
+  line-height: 1.6;
 }
 
 /* ===== انواع مختلف ===== */
@@ -131,7 +154,7 @@
 }
 
 .footer-dark .footer-link:hover {
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
 }
 
 .footer-dark .footer-link i {
@@ -139,7 +162,7 @@
 }
 
 .footer-dark .footer-link:hover i {
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
 }
 
 .footer-dark .footer-social-icon {
@@ -150,11 +173,17 @@
 
 .footer-dark .footer-social-icon:hover {
   background: var(--primary, #2c7a6e);
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
 }
 
 .footer-dark .footer-version {
   color: var(--text-gray, #64748b);
+}
+
+.footer-dark .footer-legal,
+.footer-dark .footer-year,
+.footer-dark .footer-copyright {
+  color: var(--text-light, #94a3b8);
 }
 
 /* ===== ریسپانسیو ===== */

@@ -46,8 +46,10 @@ import {
   renderFlocksTree,
   renderWeeksTree,
 } from "./portal.views.js";
+import { renderWeekPlan } from "./portal.weekplan.js";
 // ✅ ۱۳.۲۱ — پنل «ارسال تیکت» (متد/handler مستقل، هم‌الگوی بقیهٔ mixinها)
 import { applyPortalTickets } from "./portal.tickets.js";
+import { applyPortalCompletion } from "./portal.completion.js";
 // ✅ موج ۱۳.۱۷ — پوستهٔ ناوبری (منو/زیرمنو + hash routing + drawer موبایل)
 import { applyPortalShell } from "./portal.shell.js";
 // مسیر جاری برای هم‌راستاسازی URL پس از بارگذاری
@@ -136,6 +138,7 @@ class PortalService {
     this.detailOpen = false;
     this.activeTab = TAB_KEYS[0];
     this.sections = {};
+    this.weekPlanOptions = null;
     TAB_KEYS.forEach((key) => {
       this.sections[key] = {
         loaded: false,
@@ -154,6 +157,7 @@ class PortalService {
     this.initFarmTab();
     // ✅ ۱۳.۱۷: وضعیت چهار نمای تازه + وضعیت پوستهٔ ناوبری
     this.initViews();
+    this.initCompletionRequest();
     // ✅ ۱۳.۲۱: وضعیت پنل «ارسال تیکت» (فهرست/گفتگو/پیش‌نویس)
     this.initTickets();
     this.initShell();
@@ -194,9 +198,13 @@ class PortalService {
     this.bindInlineForm();
     // ✅ ۱۳.۱۷: رویدادهای چهار نمای تازه + پوستهٔ ناوبری (hash/drawer)
     this.bindViews();
+    this.bindCompletionRequest();
     // ✅ ۱۳.۲۱: رویدادهای پنل «ارسال تیکت» (فهرست/گفتگو/ارسال)
     this.bindTickets();
     this.bindShell();
+    // ✅ فاز ۵ — برندینگ پوسته در پس‌زمینه (await نمی‌شود؛ ظاهرِ
+    //    امروز فوراً ساخته می‌شود و بعد فقط لوگو/چیپ به‌روز می‌شوند).
+    this.hydrateBranding();
     await this.load();
   }
 
@@ -555,8 +563,20 @@ class PortalService {
     const weeks = this.el("portalWeeks");
     const visits = this.el("portalVisits");
 
+    // ✅ بازطراحی — نام مشتری/مزرعه در App Bar و Drawer
+    if (typeof this.paintAppShell === "function") {
+      this.paintAppShell(data.customer || {});
+    }
+
     if (hero) hero.innerHTML = renderHero(data.customer || {});
-    if (counters) counters.innerHTML = renderCounters(data.counters || {});
+    // ✅ فاز ۵ — اگر سند برندینگ قبل از داده رسیده باشد، همان‌جا اعمال شود
+    this.paintHeroBranding();
+    if (counters) {
+      counters.innerHTML = renderCounters(
+        data.counters || {},
+        data.latest?.weeks?.[0] || null,
+      );
+    }
     if (flocks) flocks.innerHTML = renderFlocks(data.latest?.flocks || []);
     if (weeks) weeks.innerHTML = renderWeeks(data.latest?.weeks || []);
     if (visits) visits.innerHTML = renderVisits(data.latest?.visits || []);
@@ -599,6 +619,9 @@ class PortalService {
     }
 
     if (!this.sections[key].loaded) this.loadSection(key);
+    if (key === "weeks" && typeof this.loadWeekTrend === "function") {
+      this.loadWeekTrend();
+    }
   }
 
   // تب‌ها فقط وقتی «پروندهٔ متصل» داریم معنا دارند
@@ -611,6 +634,9 @@ class PortalService {
     // ✅ ۱۳.۱۷: کل پوستهٔ ناوبری (سایدبار/drawer) هم پنهان می‌شود
     const nav = this.el("portalNav");
     if (nav) nav.hidden = !enabled;
+    // ✅ بازطراحی — Bottom Nav در حالت «بدون پرونده» پنهان می‌شود
+    const bottomNav = this.el("portalBottomNav");
+    if (bottomNav) bottomNav.hidden = !enabled;
     const panels = this.el("portalTabPanels");
     if (panels && !enabled) panels.hidden = true;
     if (!enabled) {
@@ -632,10 +658,22 @@ class PortalService {
     this.setSectionStatus(key, "loading");
 
     try {
-      const payload = await conf.fetch({ page, limit: SECTION_LIMIT });
+      const payload =
+        key === "weeks"
+          ? await portalApi.getWeeks({ all: 1, limit: 500 })
+          : await conf.fetch({ page, limit: SECTION_LIMIT });
       const data = (payload && payload.data) || {};
       const items = Array.isArray(data.items) ? data.items : [];
       const pagination = data.pagination || {};
+
+      // ✅ «مدیریت هفتگی»: خط زمانی خودکار از options + هفته‌های ثبت‌شده
+      if (key === "weeks") {
+        try {
+          this.weekPlanOptions = await this.farmOptionsCached();
+        } catch {
+          this.weekPlanOptions = this.weekPlanOptions || null;
+        }
+      }
 
       state.items = append ? [...state.items, ...items] : items;
       state.page = Number(pagination.page) || page;
@@ -668,6 +706,29 @@ class PortalService {
     const list = this.el(conf.listId);
     const pager = this.el(conf.pagerId);
 
+    if (key === "weeks") {
+      const options = this.weekPlanOptions || {};
+      if (list) {
+        list.innerHTML = renderWeekPlan(
+          {
+            flocks: options.flocks || [],
+            placements: options.placements || [],
+            halls: options.halls || [],
+            weeks: state.items || [],
+          },
+          {
+            canWrite:
+              typeof this.unitsCanWrite === "function"
+                ? this.unitsCanWrite()
+                : false,
+          },
+        );
+      }
+      if (pager) pager.innerHTML = "";
+      this.renderChart(state.items);
+      return;
+    }
+
     if (list) list.innerHTML = conf.render(state.items, this.sectionOptions(key));
     if (pager) {
       pager.innerHTML = renderPager(
@@ -675,9 +736,6 @@ class PortalService {
         key,
       );
     }
-
-    // ۱۳.۴: نمودار روند وزن فقط در تب «هفته‌های مدیریتی»
-    if (key === "weeks") this.renderChart(state.items);
   }
 
   // نمودار روند وزن: Chart.js اگر بارگذاری شده باشد، وگرنه SVG ۱۳.۴
@@ -767,6 +825,7 @@ applyPortalFarm(PortalService);
 // ✅ ۱۳.۱۷: نماهای خواندنی تازه، *بعد* از فارم سوار می‌شوند تا
 //    loadExtraTab این فایل بتواند نسخهٔ فارم را واگذار کند.
 applyPortalViews(PortalService);
+applyPortalCompletion(PortalService);
 
 // ✅ ۱۳.۲۱: پنل «ارسال تیکت» بعد از views سوار می‌شود تا
 //    loadExtraTab آن بتواند loadTicketsView را واگذار کند.

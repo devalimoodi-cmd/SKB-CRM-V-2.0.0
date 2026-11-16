@@ -197,6 +197,17 @@ class AppService {
   // ===== Layouts =====
 
   async initLayouts() {
+    // ✅ بازطراحی پورتال مشتری — صفحهٔ اپ‌مانند است و هدر/فوتر سایت ندارد.
+    //    (فقط پورتال؛ بقیهٔ صفحات دقیقاً مثل قبل.)
+    if (
+      typeof document !== "undefined" &&
+      document.body &&
+      document.body.dataset.layout === "app"
+    ) {
+      console.log("ℹ️ App layout: header/footer skipped");
+      return;
+    }
+
     // Header
     try {
       await headerService.init();
@@ -740,11 +751,17 @@ class AppService {
   async refresh() {
     console.log("🔄 Refreshing app...");
 
-    // رفرش هدر
-    try {
-      headerService.refresh();
-    } catch (error) {
-      console.warn("⚠️ Header refresh failed:", error);
+    // رفرش هدر (در پوستهٔ اپ پورتال، هدری وجود ندارد)
+    if (
+      typeof document === "undefined" ||
+      !document.body ||
+      document.body.dataset.layout !== "app"
+    ) {
+      try {
+        headerService.refresh();
+      } catch (error) {
+        console.warn("⚠️ Header refresh failed:", error);
+      }
     }
 
     // رفرش Feature فعلی

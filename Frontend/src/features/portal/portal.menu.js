@@ -179,9 +179,10 @@ export const PORTAL_MENUS = [
         id: "hygiene",
         label: "ضدعفونی دوره",
         route: "#/hatchery/hygiene",
-        panel: "soon",
+        panel: "hygiene",
         key: `${MENU}.hatchery.hygiene`,
-        contentKey: "",
+        // ✅ ۱۴.۱ — داده از /portal/farm/options (halls[].hygiene) می‌آید
+        contentKey: FARM,
       },
       // ✅ ۱۳.۱۹: پنل واقعی — GET /api/portal/completions
       {
@@ -222,7 +223,7 @@ export const PORTAL_MENUS = [
         panel: "weeks",
         key: `${MENU}.weekly.trend`,
         contentKey: WEEKS,
-        anchor: "portalChart",
+        anchor: "portalWeekTrendSection",
       },
     ],
   },

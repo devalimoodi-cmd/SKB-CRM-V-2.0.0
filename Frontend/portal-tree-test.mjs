@@ -519,7 +519,7 @@ check(
 
 // ✅ ۱۳.۲۳ — نگاشت «بخش ← گروه‌های فرم» یک منبع دارد و کامل است
 check(
-  "۱۳.۲۳ · نگاشت بخش ← گروه (۵ بخش، ۱۸ نوع، خانهٔ هر نوع یکتا)",
+  "۱۳.۲۳ · نگاشت بخش ← گروه (۶ بخش، ۱۹ نوع، خانهٔ هر نوع یکتا)",
   (() => {
     try {
       const rules = farmRulesMod;
@@ -530,7 +530,7 @@ check(
       const allGroups = rules.FARM_FORM_GROUPS.map((group) => group.key);
       const homes = rules.FARM_TYPE_KEYS.map((type) => rules.farmPanelOfType(type));
       return (
-        panels.length === 5 &&
+        panels.length === 6 &&
         panels.every((panel) => /^[a-z]+$/.test(panel)) &&
         allGroups.every((group) => covered.has(group)) &&
         homes.every((panel) => panels.includes(panel)) &&
@@ -538,9 +538,11 @@ check(
         homes.includes("halls") &&
         homes.includes("placements") &&
         homes.includes("weeks") &&
+        homes.includes("completion") &&
         rules.farmDefaultTypeOfPanel("units") === "unit_create" &&
         rules.farmDefaultTypeOfPanel("weeks") === "weekly_create" &&
         rules.farmTypeAllowedInPanel("weekly_create", "weeks") === true &&
+        rules.farmTypeAllowedInPanel("completion_submit", "completion") === true &&
         rules.farmTypeAllowedInPanel("unit_delete", "weeks") === false
       );
     } catch {

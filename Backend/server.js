@@ -72,6 +72,9 @@ const portalRoutes = require("./routes/portalRoutes");
 // ✅ موج ۱۳.۱۱: صف تأیید «درخواست‌های پورتال» — فقط کارکنان
 //    (کلید مجوز portal.requests.view / .review)
 const portalRequestRoutes = require("./routes/portalRequestRoutes");
+// ✅ فاز ۱۴.۰: «محتوای سایت» — نوشتن از پنل ادمین (کلید site.content.*)
+//    خواندن عمومی از /api/public/site-content انجام می‌شود.
+const siteContentRoutes = require("./routes/siteContentRoutes");
 const activityLog = require("./middleware/activityLog");
 const activityService = require("./services/activityService");
 // ✅ ورود دومرحله‌ای (فاز ۱۳.۱) — پاک‌سازی چالش‌های ورود
@@ -253,6 +256,8 @@ const CRITICAL_TABLES = [
   "user_sessions",
   // ✅ «ردّ فعالیت» (فاز ۱۲.۲)
   "activity_logs",
+  // ✅ «محتوای پورتال» (فاز ۱۴.۰) — برندینگ/هدر/فوتر/صفحه‌ها
+  "site_contents",
   "SequelizeMeta",
 ];
 
@@ -315,6 +320,13 @@ app.use("/api/captcha", captchaRoutes);
 // فقط کلیدهای غیرحساس مثل loader_style (لودر سیستمی)
 // ============================================
 app.use("/api/public", publicRoutes);
+
+// ============================================
+// ✅ «محتوای سایت» (فاز ۱۴.۰)
+//    نوشتن: /api/site-content (protect + authorize کارکنان + کلید مجوز)
+//    خواندن عمومی: /api/public/site-content (فقط سند فعال/پیش‌فرض)
+// ============================================
+app.use("/api/site-content", siteContentRoutes);
 
 // ============================================
 // ✅ «نظرات و پیشنهادات» (فقط کاربران لاگین‌شده)

@@ -1,0 +1,566 @@
+/* ============================================================
+   features/site-content/site-content.css
+   «محتوای سایت» در پنل مدیریت — فاز ۱۴.۰
+   ------------------------------------------------------------
+   همهٔ کلاس‌ها پیشوند sc_ دارند تا با admin-panel/portal-requests
+   تداخل نکنند. رنگ‌ها از توکن‌های global.css می‌آیند.
+   ============================================================ */
+
+.sc-card {
+  display: grid;
+  gap: 16px;
+  background: var(--bg-surface, #fff);
+  border: 1px solid var(--c-e8edf3, #e8edf3);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+/* ===== سرصفحهٔ بخش ===== */
+.sc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sc-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--text, #1f2937);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sc-sub {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--text-light, #64748b);
+  max-width: 680px;
+}
+
+.sc-head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ===== چیدمان دوستونه: فهرست سندها + ویرایشگر ===== */
+.sc-layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .sc-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sc-list {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  background: var(--bg-surface-2, #f8fafc);
+  border: 1px solid var(--c-e8edf3, #e8edf3);
+  border-radius: 12px;
+  padding: 12px 10px;
+}
+
+.sc-group {
+  display: grid;
+  gap: 6px;
+}
+
+.sc-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-light, #94a3b8);
+  padding: 2px 6px;
+}
+
+.sc-doc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: right;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text, #1f2937);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sc-doc:hover {
+  background: var(--bg-surface, #fff);
+}
+
+.sc-doc.is-active {
+  background: var(--bg-surface, #fff);
+  border-color: var(--primary, #2c7a6e);
+  box-shadow: inset -3px 0 0 var(--primary, #2c7a6e);
+}
+
+.sc-doc-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+/* ===== نشان وضعیت ===== */
+.sc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.sc-chip--saved {
+  background: rgba(var(--primary-rgb), 0.12);
+  color: var(--primary-dark, #035552);
+}
+
+.sc-chip--default {
+  background: var(--bg-surface-2, #f1f5f9);
+  color: var(--text-light, #64748b);
+  border: 1px solid var(--c-e8edf3, #e2e8f0);
+}
+
+/* ===== ویرایشگر ===== */
+.sc-editor {
+  min-width: 0;
+}
+
+.sc-editor.is-busy .sc-fields {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.sc-form {
+  display: grid;
+  gap: 14px;
+}
+
+.sc-form-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--c-e8edf3, #e8edf3);
+}
+
+.sc-doc-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--text, #1f2937);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-doc-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--text-light, #64748b);
+  max-width: 620px;
+}
+
+.sc-form-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sc-updated {
+  font-size: 11px;
+  color: var(--text-light, #94a3b8);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ===== اعلان‌ها ===== */
+.sc-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.8;
+  border-radius: 10px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+}
+
+.sc-alert--error {
+  background: var(--danger-soft, #fef2f2);
+  border-color: var(--danger-mist, #fecaca);
+  color: var(--danger-deep, #b91c1c);
+}
+
+.sc-alert--error::before {
+  content: "\f071";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+}
+
+.sc-alert--info {
+  background: rgba(var(--primary-rgb), 0.08);
+  border-color: rgba(var(--primary-rgb), 0.25);
+  color: var(--primary-dark, #035552);
+}
+
+/* ===== فیلدها ===== */
+.sc-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.sc-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sc-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text, #1f2937);
+}
+
+.sc-req {
+  color: var(--danger, #dc2626);
+}
+
+.sc-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.8;
+  padding: 8px 10px;
+  border: 1px solid var(--c-e8edf3, #e2e8f0);
+  border-radius: 10px;
+  background: var(--bg-surface, #fff);
+  color: var(--text, #1f2937);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sc-input:focus {
+  outline: none;
+  border-color: var(--primary, #2c7a6e);
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.12);
+}
+
+.sc-input:disabled {
+  background: var(--bg-surface-2, #f8fafc);
+  color: var(--text-light, #94a3b8);
+  cursor: not-allowed;
+}
+
+.sc-input--ltr {
+  direction: ltr;
+  text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.sc-textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.sc-select {
+  cursor: pointer;
+}
+
+.sc-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--text-light, #94a3b8);
+}
+
+.sc-counter {
+  font-weight: 700;
+  color: var(--primary, #2c7a6e);
+}
+
+.sc-field.is-invalid .sc-input {
+  border-color: var(--danger, #dc2626);
+  box-shadow: 0 0 0 3px rgba(var(--danger-rgb), 0.12);
+}
+
+/* ===== سوییچ (فیلد بولین) ===== */
+.sc-field--switch {
+  gap: 4px;
+}
+
+.sc-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text, #1f2937);
+}
+
+.sc-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.sc-switch-box {
+  width: 38px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--c-e8edf3, #e2e8f0);
+  position: relative;
+  flex: 0 0 auto;
+  transition: background 0.15s ease;
+}
+
+.sc-switch-box::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease;
+}
+
+.sc-switch input:checked + .sc-switch-box {
+  background: var(--primary, #2c7a6e);
+}
+
+.sc-switch input:checked + .sc-switch-box::after {
+  transform: translateX(-18px);
+}
+
+.sc-switch input:focus-visible + .sc-switch-box {
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.2);
+}
+
+.sc-switch input:disabled + .sc-switch-box {
+  opacity: 0.5;
+}
+
+
+/* ===== تصویر (لوگو) ===== */
+.sc-asset {
+  display: grid;
+  gap: 6px;
+}
+
+.sc-asset-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-asset-row .sc-input {
+  flex: 1 1 260px;
+  width: auto;
+}
+
+.sc-asset-preview {
+  width: 64px;
+  height: 40px;
+  object-fit: contain;
+  border: 1px solid var(--c-e8edf3, #e8edf3);
+  border-radius: 8px;
+  background: var(--bg-surface-2, #f8fafc);
+  padding: 2px;
+}
+
+.sc-upload input[type="file"] {
+  display: none;
+}
+
+.sc-upload-status {
+  font-weight: 700;
+}
+
+/* ===== فهرست آبجکت‌ها ===== */
+.sc-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sc-list-items {
+  display: grid;
+  gap: 10px;
+}
+
+.sc-list-item {
+  border: 1px solid var(--c-e8edf3, #e8edf3);
+  border-radius: 12px;
+  background: var(--bg-surface-2, #f8fafc);
+  padding: 10px 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.sc-list-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-list-index {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-light, #94a3b8);
+}
+
+.sc-list-item-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.sc-list-empty {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-light, #94a3b8);
+  padding: 10px;
+  border: 1px dashed var(--c-e8edf3, #e2e8f0);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.sc-list-cap {
+  font-weight: 700;
+}
+
+/* ===== دکمه‌ها ===== */
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--c-e8edf3, #e2e8f0);
+  background: var(--bg-surface, #fff);
+  color: var(--text, #1f2937);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sc-btn:hover:not(:disabled) {
+  border-color: var(--primary, #2c7a6e);
+  color: var(--primary, #2c7a6e);
+}
+
+.sc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sc-btn--primary {
+  background: var(--primary, #2c7a6e);
+  border-color: var(--primary, #2c7a6e);
+  color: #fff;
+}
+
+.sc-btn--primary:hover:not(:disabled) {
+  background: var(--primary-dark, #035552);
+  color: #fff;
+}
+
+.sc-btn--ghost {
+  background: transparent;
+  border-style: dashed;
+}
+
+.sc-btn--danger-ghost {
+  background: transparent;
+  border-color: var(--danger-mist, #fecaca);
+  color: var(--danger-deep, #b91c1c);
+}
+
+.sc-btn--danger-ghost:hover:not(:disabled) {
+  background: var(--danger-soft, #fef2f2);
+  border-color: var(--danger-brd, #fca5a5);
+  color: var(--danger-deep, #b91c1c);
+}
+
+.sc-btn--icon {
+  padding: 5px 8px;
+}
+
+/* ===== پاورقی فرم ===== */
+.sc-form-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px dashed var(--c-e8edf3, #e8edf3);
+}
+
+.sc-foot-hint {
+  font-size: 11px;
+  color: var(--text-light, #94a3b8);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ===== حالت‌های جایگزین ===== */
+.sc-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 26px 12px;
+  text-align: center;
+  color: var(--text-light, #94a3b8);
+  font-size: 12px;
+  border-radius: 12px;
+}
+
+.sc-placeholder i {
+  font-size: 22px;
+}
+
+.sc-placeholder p {
+  margin: 0;
+  line-height: 1.9;
+}
+
+.sc-placeholder--error {
+  color: var(--danger-deep, #b91c1c);
+  background: var(--danger-soft, #fef2f2);
+  border: 1px solid var(--danger-mist, #fecaca);
+}

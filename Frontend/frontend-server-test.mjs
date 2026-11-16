@@ -202,6 +202,64 @@ const run = async () => {
     !/node_modules[^"]+\.js\?v=/.test(contactHtml),
   );
 
+  // ===== ✅ موج ۱۳.۲۵.۱ — نصب‌پذیری PWA روی هر صفحه‌ای که کاربر باز می‌کند =====
+  // Chrome نصب‌پذیری را برای «سند جاری» می‌سنجد؛ اگر خود صفحه
+  // `rel="manifest"` نداشته باشد `beforeinstallprompt` صادر نمی‌شود.
+  // پس ریشهٔ سایت (`/`) و صفحه‌های عمومی هم باید manifest و ثبت
+  // service worker داشته باشند (server.js تزریق می‌کند).
+  const pwaPaths = [
+    ["/", "داشبورد (ریشه)"],
+    ["/help", "راهنما"],
+    ["/register", "ثبت‌نام"],
+    ["/about", "درباره ما"],
+  ];
+  for (const [path, label] of pwaPaths) {
+    const res = await waitFor(`${base}${path}`);
+    const body = await res.text();
+    check(
+      `PWA · ${label} (${path}): rel="manifest" تزریق شده (شرط نصب‌پذیری)`,
+      res.status === 200 &&
+        /<link\b[^>]*rel="manifest"[^>]*href="\/manifest\.webmanifest"/.test(body),
+      `status=${res.status} count=${(body.match(/rel="manifest"/g) || []).length}`,
+    );
+    check(
+      `PWA · ${label} (${path}): ثبت service worker (pwa.service.js یا ثبت درون‌خطی)`,
+      /core\/services\/pwa\.service\.js/.test(body) ||
+        /serviceWorker\.register/.test(body),
+    );
+    check(
+      `PWA · ${label} (${path}): theme-color + آیکون اپل‌تاک`,
+      /<meta\b[^>]*name="theme-color"/.test(body) &&
+        /<link\b[^>]*rel="apple-touch-icon"/.test(body),
+    );
+    check(
+      `PWA · ${label} (${path}): تزریق تکراری نیست (هر تگ یک‌بار)`,
+      (body.match(/rel="manifest"/g) || []).length === 1 &&
+        (body.match(/name="theme-color"/g) || []).length === 1,
+    );
+  }
+
+  // پورتال ثبت درون‌خطی خودش را دارد ⇒ نباید اسکریپت تکراری بگیرد
+  const portalPwa = await waitFor(`${base}/portal`);
+  const portalPwaHtml = await portalPwa.text();
+  check(
+    "PWA · پورتال: ثبت درون‌خطی SW حفظ شده و pwa.service.js تکراری تزریق نشده",
+    portalPwa.status === 200 &&
+      /serviceWorker\.register\('\/sw\.js'/.test(portalPwaHtml) &&
+      !/core\/services\/pwa\.service\.js/.test(portalPwaHtml),
+  );
+
+  // پنل ادمین عمداً از تزریق مستثناست (نصب اپ روی پنل ادمین معنا ندارد)
+  const adminPwa = await waitFor(`${base}/admin`);
+  const adminPwaHtml = await adminPwa.text();
+  check(
+    "PWA · پنل ادمین: از تزریق مستثناست (نه manifest، نه اسکریپت PWA)",
+    adminPwa.status === 200 &&
+      !/rel="manifest"/.test(adminPwaHtml) &&
+      !/core\/services\/pwa\.service\.js/.test(adminPwaHtml),
+    `status=${adminPwa.status}`,
+  );
+
   // ===== ✅ لودر سیستمی (تزریق سمت سرور — بدون بک‌اند → پیش‌فرض classic) =====
   const dashLoader = await waitFor(`${base}/`);
   const dashLoaderHtml = await dashLoader.text();

@@ -72,6 +72,12 @@ export const FARM_FORM_GROUPS = [
     icon: "fa-calendar-days",
     types: ["weekly_create", "weekly_update", "weekly_delete"],
   },
+  {
+    key: "completion",
+    label: "پایان دوره",
+    icon: "fa-flag-checkered",
+    types: ["completion_submit"],
+  },
 ];
 
 // ============================================================
@@ -96,6 +102,7 @@ export const FARM_REQUEST_TYPES = [
   { key: "weekly_create", label: "ثبت اطلاعات هفتگی", icon: "fa-calendar-plus", target: "chick_placement_id" },
   { key: "weekly_update", label: "ویرایش اطلاعات هفتگی", icon: "fa-calendar-check", target: "weekly_id" },
   { key: "weekly_delete", label: "حذف اطلاعات هفتگی", icon: "fa-calendar-xmark", target: "weekly_id", destructive: true },
+  { key: "completion_submit", label: "ثبت پایان دوره", icon: "fa-flag-checkered", target: "flock_id" },
 ];
 
 export const FARM_TYPE_KEYS = FARM_REQUEST_TYPES.map((item) => item.key);
@@ -137,6 +144,8 @@ export const FARM_PANEL_GROUPS = {
   placements: ["placement"],
   weeks: ["weekly"],
   flocks: ["weekly"],
+  // ✅ فرم اختصاصی پایان دوره؛ از farmPayload عمومی استفاده نمی‌کند
+  completion: ["completion"],
 };
 
 // نوع پیش‌فرض دکمهٔ «درخواست تازه» هر بخش (اولین انتخاب طبیعی کاربر)
@@ -146,6 +155,7 @@ export const FARM_PANEL_DEFAULT_TYPE = {
   placements: "placement_create",
   weeks: "weekly_create",
   flocks: "weekly_create",
+  completion: "completion_submit",
 };
 
 export const FARM_PANEL_KEYS = Object.keys(FARM_PANEL_GROUPS);
@@ -161,6 +171,7 @@ export const FARM_GROUP_HOME_PANEL = {
   hall_details: "halls",
   placement: "placements",
   weekly: "weeks",
+  completion: "completion",
 };
 
 // گروه‌های مجاز یک بخش (آرایهٔ تازه؛ دست‌کاری خروجی روی منبع اثر ندارد)
@@ -242,6 +253,13 @@ const placementSelect = (label = "دوره (جوجه‌ریزی)", extra = {}) =
   required: true,
   ...extra,
 });
+const hallMulti = (extra = {}) => ({
+  key: "extra_halls",
+  label: "سالن‌های دیگر این گله",
+  type: "hall_multi",
+  wide: true,
+  ...extra,
+});
 // توضیح آزاد مشتری برای کارشناس (همیشه آخرین فیلد)
 const noteField = () => memo("note", "توضیح برای کارشناس");
 
@@ -266,22 +284,29 @@ const WEEKLY_FIELDS = () => [
     min: 1,
     max: 60,
     step: 1,
-    hint: "با انتخاب دوره خودکار پر می‌شود",
+    readOnly: true,
+    hint: "از خط زمانی گله تعیین می‌شود",
   }),
-  date("week_start_date", "شروع هفته", { required: true }),
-  date("week_end_date", "پایان هفته", { required: true }),
-  num("flock_age_days", "سن گله (روز)", { required: true, min: 0, step: 1 }),
+  date("week_start_date", "شروع هفته", { required: true, readOnly: true }),
+  date("week_end_date", "پایان هفته", { required: true, readOnly: true }),
+  num("flock_age_days", "سن گله (روز)", {
+    required: true,
+    min: 0,
+    step: 1,
+    readOnly: true,
+  }),
   num("weekly_mortality", "تلفات هفته (قطعه)", {
     required: true,
     min: 0,
     step: 1,
   }),
-  num("weekly_weight", "وزن هفته (گرم)", {
+  num("weekly_weight", "وزن هفته (کیلوگرم)", {
     required: true,
-    min: 0,
+    min: 0.05,
+    max: 10,
     step: "any",
   }),
-  num("daily_feed_intake", "دان روزانه (گرم)", { min: 0, step: "any" }),
+  num("daily_feed_intake", "دان روزانه (کیلوگرم)", { min: 0, step: "any" }),
   num("weekly_feed_intake", "دان هفتگی (کیلوگرم)", {
     min: 0,
     step: "any",
@@ -292,7 +317,6 @@ const WEEKLY_FIELDS = () => [
   multi("vaccine_ids", "واکسن‌ها", "vaccines"),
   multi("medicine_ids", "داروها", "medicines"),
   multi("feed_type_ids", "نوع خوراک", "feed_types"),
-  multi("suggestion_ids", "پیشنهادها", "suggestion_types"),
   memo("additional_notes", "توضیحات هفته", { maxLength: 1000, rows: 3 }),
 ];
 
@@ -426,6 +450,7 @@ export const FARM_FORM_SPEC = {
   placement_create: [
     unitSelect(),
     hallSelect(),
+    hallMulti(),
     date("placement_date", "تاریخ جوجه‌ریزی", { required: true }),
     dict("chick_source_id", "مبدأ جوجه", "chick_sources", { required: true }),
     dict("breed_id", "نژاد", "breeds", { required: true }),
@@ -520,6 +545,9 @@ export const FARM_FORM_SPEC = {
     { key: "weekly_id", label: "هفته", type: "week", required: true },
     noteField(),
   ],
+  // فرم پایان دوره در portal.completion.js رندر می‌شود؛ این مشخصات فقط
+  // برای شناسایی نوع/برچسب و payload سرور لازم است.
+  completion_submit: [],
 };
 
 // ============================================================
@@ -649,6 +677,23 @@ export const farmPayload = (type, input = {}) => {
   farmPayloadFieldsOf(key).forEach((field) => {
     if (!Object.prototype.hasOwnProperty.call(source, field.key)) return;
     const raw = source[field.key];
+
+    if (field.type === "hall_multi") {
+      const rows = Array.isArray(raw) ? raw : [];
+      const seen = new Set();
+      const extra = [];
+      rows.slice(0, FARM_MAX_LIST_ITEMS).forEach((row) => {
+        const hallId = toNumeric(row && row.hall_id);
+        const count = toNumeric(row && row.total_chicks_count);
+        if (!Number.isInteger(hallId) || hallId <= 0) return;
+        if (!Number.isInteger(count) || count <= 0) return;
+        if (seen.has(hallId)) return;
+        seen.add(hallId);
+        extra.push({ hall_id: hallId, total_chicks_count: count });
+      });
+      if (extra.length) payload.extra_halls = extra;
+      return;
+    }
 
     if (field.type === "items") {
       const rows = Array.isArray(raw) ? raw : [];

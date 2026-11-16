@@ -413,14 +413,35 @@ class PermissionService {
           else {
             el.classList.remove("is-disabled");
             el.removeAttribute("disabled");
+            // ✅ موج ۱۳.۲۵ — بازگرداندن <a> به حالت عادی
+            if (String(el.tagName || "").toUpperCase() === "A") {
+              el.removeAttribute("aria-disabled");
+              el.removeAttribute("tabindex");
+              if (el.dataset && el.dataset.permHrefSaved) {
+                el.setAttribute("href", el.dataset.permHrefSaved);
+                delete el.dataset.permHrefSaved;
+              }
+            }
           }
           return;
         }
 
         if (mode === "hide") el.style.display = "none";
         else {
+          // ⚠️ موج ۱۳.۲۵ — `disabled` روی <a> هیچ اثری ندارد (فقط دکمه/
+          //    فیلد). پیش‌تر لینکِ «غیرفعال» کاملاً کلیک‌پذیر می‌ماند.
+          //    اکنون aria-disabled + حذف href + tabindex=-1 (بازگردانی
+          //    در شاخهٔ allowed) — کاربر با کیبورد هم از آن رد نمی‌شود.
           el.classList.add("is-disabled");
           el.setAttribute("disabled", "disabled");
+          if (String(el.tagName || "").toUpperCase() === "A") {
+            el.setAttribute("aria-disabled", "true");
+            el.setAttribute("tabindex", "-1");
+            if (el.dataset && !el.dataset.permHrefSaved) {
+              el.dataset.permHrefSaved = el.getAttribute("href") || "";
+            }
+            el.removeAttribute("href");
+          }
         }
         if (fallback) fallback.style.display = "";
       });

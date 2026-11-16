@@ -40,12 +40,39 @@ body:has(> .portal-page) {
   overflow-wrap: anywhere;
 }
 
-/* سلول‌های جدول در موبایل متن را نشکنند (کارت‌شدن جای nowrap) */
-@media (max-width: 639px) {
+/* سلول‌های جدول در موبایل متن را نشکنند (کارت‌شدن جای nowrap)
+   موج ۱۳.۲۵: هم‌تراز با نقطهٔ شکست کارتی (۷۶۸) */
+@media (max-width: 768px) {
   .portal-page table.portal-table:not([data-cards="1"]) td,
-  .portal-page table.portal-table:not([data-cards="1"]) th {
+  .portal-page table.portal-table:not([data-cards="1"]) th,
+  .portal-page table.portal-farm__items:not([data-cards="1"]) td,
+  .portal-page table.portal-farm__items:not([data-cards="1"]) th {
     white-space: normal;
   }
+}
+
+/* ===== ۱.۵) جدول‌های اسکرول‌شونده: سرستون چسبان + لمس روان =====
+   موج ۱۳.۲۵ — در بازهٔ ۷۶۹ تا ۱۲۰۰px جدول کارت نمی‌شود و فقط داخل
+   نگه‌دارنده اسکرول می‌خورد؛ این بلوک همان تجربه را قابل‌فهم می‌کند. */
+.portal-page .portal-dash__table-wrap,
+.portal-page .portal-views__table-wrap {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain; /* سوییپ افقی صفحه را عقب نبرد */
+  scrollbar-width: thin;
+}
+
+.portal-page .portal-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-surface-2, #f8fafc);
+}
+
+/* اعداد جدول یک‌عرض بمانند تا ستون‌ها نلرزند */
+.portal-page .portal-table td,
+.portal-page .portal-farm__items td {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ===== ۲) سرصفحهٔ کارت‌ها: عنوان + توضیح کوتاه، بدون سرریز ===== */
@@ -122,7 +149,39 @@ body:has(> .portal-page) {
   }
 }
 
-/* ===== ۸) احترام به کاهش حرکت ===== */
+/* ===== ۹) دسترس‌پذیری — پرش به محتوا و حلقهٔ فوکوس ===== */
+/* لینک پرش تا زمانی که فوکوس نگیرد دیده نمی‌شود؛ با Tab اول صفحه
+   ظاهر می‌شود (WCAG 2.4.1). */
+.portal-skip {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: -200px;
+  z-index: 2000;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--c-fff, #fff);
+  background: var(--primary, #2c7a6e);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.portal-skip:focus,
+.portal-skip:focus-visible {
+  top: 8px;
+  color: var(--c-fff, #fff);
+  text-decoration: none;
+}
+
+/* مقصد پرش (tabindex="-1") باید نشانگر فوکوس داشته باشد */
+.portal-page .portal-main:focus {
+  outline: 2px solid var(--primary, #2c7a6e);
+  outline-offset: 2px;
+}
+
+/* ===== ۱۰) احترام به کاهش حرکت ===== */
 @media (prefers-reduced-motion: reduce) {
   .portal-page *,
   .portal-page *::before,

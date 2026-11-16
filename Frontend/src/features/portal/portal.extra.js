@@ -36,11 +36,25 @@ import {
   mountDashboardLiveCharts,
   mountStandardsLiveChart,
   renderDashboardLiveCharts,
+  renderStandardsControls,
   renderStandardsLiveChart,
 } from "./portal.charts.js";
+// ✅ موج ۱۴.۱ — نمودار روند چندگله/چندسالنه (همان اندپوینت هفته‌ها)
+import {
+  mountTrendLiveChart,
+  renderTrendControls,
+  renderTrendLiveChart,
+} from "./portal.trend.js";
 // ✅ ۱۳.۲۳ — جدول مقایسهٔ گله‌ها هم باید در موبایل کارتی شود
 import { decorateTables } from "./portal.table.js";
 import { notificationService } from "../../core/services/notification.service.js";
+// ✅ فاز ۱۴.۰ (فاز ۵) — برندینگ مدیریت‌شده روی پوستهٔ پورتال
+//  ⚠️ همان سرویس/کش مشترک هدر و فوتر؛ درخواست اضافه ساخته نمی‌شود.
+import {
+  safeAsset,
+  siteContentService,
+} from "../../core/services/site-content.service.js";
+import { initPortalDatepickers, readPortalDate } from "./portal.datepicker.js";
 
 // ============================================================
 // پیکربندی دو تب تازه — کلید = مقدار data-portal-tab در HTML
@@ -72,6 +86,21 @@ const PORTAL_INSTALL_ID = "portalInstall";
 const PORTAL_INSTALL_ACTION_ID = "portalInstallAction";
 const PORTAL_INSTALL_HINT_ID = "portalInstallHint";
 const INSTALL_DISMISS_KEY = "skb_portal_install_dismissed";
+// ✅ موج ۱۳.۲۵.۱ — «بستن» دیگر برای همیشه نیست؛ یک هفته بعد دوباره پیشنهاد می‌شود.
+//    (باگ واقعی: یک بار بستن ⇒ هیچ نصب‌افزاری برای همیشه روی آن گوشی)
+const INSTALL_DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+// ✅ موج ۱۳.۲۵.۲ — روی گوشی، پرمپت نصب دیده می‌شد ولی با زدن دکمه هیچ
+//    اتفاقی نمی‌افتاد و هیچ پیامی هم نبود. دو علت:
+//      ۱) اگر مرورگر پرمپت را نشان ندهد، `userChoice` هرگز resolve
+//         نمی‌شود ⇒ `await` بی‌پایان ⇒ دکمه «بی‌اثر». ⇒ سقف ۴ ثانیه.
+//      ۲) آدرس `localhost` روی گوشی: SW و رویداد نصب کار می‌کنند ولی
+//         نصب اندروید (WebAPK) از سرویس Google Play ساخته می‌شود و
+//         به localhost گوشی دسترسی ندارد ⇒ نصب شکست می‌خورد.
+//         پس به‌جای سکوت، راهنمای دستی/HTTPS نشان می‌دهیم.
+const INSTALL_PROMPT_TIMEOUT_MS = 4000;
+const INSTALL_LOCAL_HOSTS = ["localhost", "127.0.0.1", "::1", "[::1]"];
+const INSTALL_HINT_DEFAULT = "در Safari: دکمهٔ اشتراک‌گذاری ← «افزودن به صفحهٔ اصلی»";
 
 // قالب موبایل ایران (هم‌قاعده با سرور: ۱۱ رقم و شروع ۰۹)
 const MOBILE_PATTERN = /^09\d{9}$/;
@@ -92,7 +121,37 @@ export const portalExtraMixin = {
   initExtra() {
     this.extra = {
       profile: { loaded: false, loading: false, profile: null, canEdit: false },
-      dashboard: { loaded: false, loading: false, charts: null, analysis: null },
+      dashboard: {
+        loaded: false,
+        loading: false,
+        charts: null,
+        analysis: null,
+        // ✅ انتخاب چندگله‌ای نمودار استاندارد نژاد
+        standardFlocks: [],
+        standardBand: false,
+        // ✅ نمودار روند چندگله/چندسالنه
+        trend: {
+          loaded: false,
+          loading: false,
+          weeks: [],
+          indicator: "weight",
+          flockKeys: [],
+          fromWeek: "",
+          toWeek: "",
+        },
+        // ✅ نمودار روند داخل «مدیریت هفتگی» (مستقل از داشبورد)
+        weekTrend: {
+          loaded: false,
+          loading: false,
+          weeks: [],
+          indicator: "weight",
+          flockKeys: [],
+          fromWeek: "",
+          toWeek: "",
+        },
+      },
+      // ✅ پنل «ضدعفونی دوره» (فقط وضعیت فعلی هر سالن)
+      hygiene: { loaded: false, loading: false, options: null },
     };
     this.profileEditing = false;
     this.mobileStage = null; // null | "request" | "confirm"
@@ -105,7 +164,55 @@ export const portalExtraMixin = {
     // ✅ موج ۱۳.۹ — وضعیت نصب‌پذیری (PWA)
     this.installEvent = null;
     this.installBound = false;
+    // ✅ فاز ۱۴.۰ (فاز ۵) — سند برندینگ (در نبود شبکه: null ⇒ ظاهر امروز)
+    this.siteBranding = null;
     this.initInstallPrompt();
+  },
+
+  // ============================================================
+  //  ✅ فاز ۱۴.۰ (فاز ۵) — برندینگ مدیریت‌شده در پوستهٔ پورتال
+  // ------------------------------------------------------------
+  //  🔁 «رندر اول، محتوا بعد»: هیرو با لوگو/چیپ امروز ساخته می‌شود و
+  //     اگر سند `global.branding` رسید، فقط همان دو عنصر بازنویسی
+  //     می‌شوند (بدون re-render فهرست‌ها/کارت‌ها).
+  //  🔒 تصویر فقط با `safeAsset` (آینهٔ قاعدهٔ سرور) و alt با متن
+  //     امن؛ هیچ درپوش خام `innerHTML` ساخته نمی‌شود.
+  // ============================================================
+  async hydrateBranding() {
+    let snapshot = null;
+    try {
+      snapshot = await siteContentService.load();
+    } catch {
+      snapshot = null;
+    }
+
+    const content = snapshot && snapshot.content;
+    const branding = content ? content["global.branding"] : null;
+    this.siteBranding =
+      branding && typeof branding === "object" ? branding : null;
+    this.paintHeroBranding();
+  },
+
+  paintHeroBranding() {
+    const hero = this.el("portalHero");
+    if (!hero || typeof hero.querySelector !== "function") return;
+
+    const branding = this.siteBranding || {};
+
+    const logo = hero.querySelector(".portal-hero__logo");
+    if (logo) {
+      const src = safeAsset(branding.logoUrl);
+      if (src) logo.src = src;
+      logo.alt = String(branding.logoAlt || "").trim();
+    }
+
+    const eyebrow = hero.querySelector(".portal-hero__eyebrow-text");
+    const shortName = String(branding.companyShortName || "").trim();
+    if (eyebrow && shortName) {
+      eyebrow.textContent = `پورتال مشتری · ${shortName}`;
+    }
+
+    return null;
   },
 
   // گیت UI برای «ویرایش پروفایل» — منبع اول: پاسخ سرور (features)
@@ -190,11 +297,117 @@ export const portalExtraMixin = {
       });
       dashboardBody.addEventListener("change", (event) => {
         const select = event.target.closest("[data-dashboard-flock]");
-        if (!select) return null;
-        // ✅ انتخاب دستی => پیش‌فرض خودکار دیگر اعمال نمی‌شود
-        this.dashboardUserPicked = true;
-        this.dashboardSelection = { flockGroupId: select.value || "" };
-        return this.applyDashboardSelection();
+        if (select) {
+          // ✅ انتخاب دستی => پیش‌فرض خودکار دیگر اعمال نمی‌شود
+          this.dashboardUserPicked = true;
+          this.dashboardSelection = { flockGroupId: select.value || "" };
+          return this.applyDashboardSelection();
+        }
+
+        const state = this.extra.dashboard;
+
+        // ✅ انتخاب چندگله‌ای «استاندارد نژاد»
+        const standardFlock = event.target.closest("[data-standards-flock]");
+        if (standardFlock) {
+          const id = Number(standardFlock.getAttribute("data-standards-flock"));
+          const current = new Set(
+            state.standardFlocks.length
+              ? state.standardFlocks
+              : (state.analysis && state.analysis.flocks && state.analysis.flocks.length
+                  ? [state.analysis.flocks[0].flock && state.analysis.flocks[0].flock.id]
+                  : []
+                ).filter(Boolean),
+          );
+          if (standardFlock.checked) {
+            if (current.size >= 5) {
+              standardFlock.checked = false;
+              return null;
+            }
+            current.add(id);
+          } else {
+            current.delete(id);
+          }
+          state.standardFlocks = [...current].slice(0, 5);
+          return this.renderStandardsBlock();
+        }
+
+        const standardBand = event.target.closest("[data-standards-band]");
+        if (standardBand) {
+          state.standardBand = Boolean(standardBand.checked);
+          return this.renderStandardsBlock();
+        }
+
+        // ✅ نمودار روند مدیریت هفتگی (scope جدا؛ کنترل‌های همان portal.trend)
+        const weekTrendScope = event.target.closest("[data-week-trend-controls]");
+        if (weekTrendScope) {
+          const weekTrend = state.weekTrend;
+          const indicator = event.target.closest("[data-trend-indicator]");
+          if (indicator) {
+            weekTrend.indicator = indicator.value || "weight";
+            return this.renderWeekTrend();
+          }
+          const flock = event.target.closest("[data-trend-flock]");
+          if (flock) {
+            const key = String(flock.getAttribute("data-trend-flock") || "");
+            const current = new Set(weekTrend.flockKeys);
+            if (flock.checked) {
+              if (current.size >= 5) {
+                flock.checked = false;
+                return null;
+              }
+              current.add(key);
+            } else {
+              current.delete(key);
+            }
+            weekTrend.flockKeys = [...current].slice(0, 5);
+            return this.renderWeekTrend();
+          }
+          const from = event.target.closest("[data-trend-from]");
+          if (from) {
+            weekTrend.fromWeek = from.value || "";
+            return this.renderWeekTrend();
+          }
+          const to = event.target.closest("[data-trend-to]");
+          if (to) {
+            weekTrend.toWeek = to.value || "";
+            return this.renderWeekTrend();
+          }
+        }
+
+        // ✅ نمودار روند: شاخص / گله‌ها / بازهٔ هفته
+        const trend = state.trend;
+        const trendIndicator = event.target.closest("[data-trend-indicator]");
+        if (trendIndicator) {
+          trend.indicator = trendIndicator.value || "weight";
+          return this.renderDashboardTrend();
+        }
+        const trendFlock = event.target.closest("[data-trend-flock]");
+        if (trendFlock) {
+          const key = String(trendFlock.getAttribute("data-trend-flock") || "");
+          const current = new Set(trend.flockKeys);
+          if (trendFlock.checked) {
+            if (current.size >= 5) {
+              trendFlock.checked = false;
+              return null;
+            }
+            current.add(key);
+          } else {
+            current.delete(key);
+          }
+          trend.flockKeys = [...current].slice(0, 5);
+          return this.renderDashboardTrend();
+        }
+        const trendFrom = event.target.closest("[data-trend-from]");
+        if (trendFrom) {
+          trend.fromWeek = trendFrom.value || "";
+          return this.renderDashboardTrend();
+        }
+        const trendTo = event.target.closest("[data-trend-to]");
+        if (trendTo) {
+          trend.toWeek = trendTo.value || "";
+          return this.renderDashboardTrend();
+        }
+        return null;
       });
     }
   },
@@ -225,10 +438,14 @@ export const portalExtraMixin = {
     return Boolean(window.matchMedia("(display-mode: standalone)").matches);
   },
 
-  // کاربر قبلاً نوار را بسته است؟
+  // کاربر اخیراً نوار را بسته است؟
+  // ✅ ۱۳.۲۵.۱ — مقدار «"1"» قدیمی (قبل از این موج) منقضی تلقی می‌شود تا
+  //    گوشی‌هایی که یک‌بار بستن را زده‌اند از بن‌بست «هرگز نصب نکن» خارج شوند.
   installDismissed() {
     try {
-      return window.localStorage.getItem(INSTALL_DISMISS_KEY) === "1";
+      const stamp = Number(window.localStorage.getItem(INSTALL_DISMISS_KEY) || 0);
+      if (!Number.isFinite(stamp) || stamp <= 0) return false;
+      return Date.now() - stamp < INSTALL_DISMISS_TTL_MS;
     } catch (error) {
       return void error;
     }
@@ -281,8 +498,13 @@ export const portalExtraMixin = {
     const hintOnly = options.hintOnly === true;
     const hint = this.el(PORTAL_INSTALL_HINT_ID);
     const action = this.el(PORTAL_INSTALL_ACTION_ID);
+    // ✅ ۱۳.۲۵.۲ — متن پیش‌فرض راهنما بازگردانده می‌شود (شاید قبلاً
+    //    با گام‌های «راهنمای دستی» جایگزین شده باشد).
+    if (hint) {
+      hint.textContent = INSTALL_HINT_DEFAULT;
+      hint.hidden = !hintOnly;
+    }
     // در iOS دکمهٔ نصب کار نمی‌کند ⇒ فقط راهنما
-    if (hint) hint.hidden = !hintOnly;
     if (action) action.hidden = hintOnly;
     box.hidden = false;
   },
@@ -293,16 +515,22 @@ export const portalExtraMixin = {
   },
 
   // کلیک روی «نصب اپلیکیشن»
+  // ✅ ۱۳.۲۵.۲ — نتیجهٔ userChoice خوانده می‌شود:
+  //    accepted ⇒ نوار می‌رود؛ dismissed/timeout/error ⇒ نوار می‌ماند و
+  //    راهنمای دستی (گام‌های اندروید/iOS و هشدار localhost) نشان داده می‌شود.
   // 🔒 رویداد ذخیره‌شده یک‌بارمصرف است (محدودیت مرورگر) ⇒ پاک می‌شود.
   async promptInstall() {
     const installEvent = this.installEvent;
-    if (!installEvent || typeof installEvent.prompt !== "function") return;
-    this.installEvent = null;
+    if (!installEvent || typeof installEvent.prompt !== "function") {
+      // رویداد در دسترس نیست (مثلاً پس از یک‌بار مصرف) ⇒ راهنمای دستی
+      this.showInstallHint("unavailable");
+      return;
+    }
+
+    let outcome = "error";
     try {
       installEvent.prompt();
-      if (installEvent.userChoice && typeof installEvent.userChoice.then === "function") {
-        await installEvent.userChoice;
-      }
+      outcome = await this.readInstallOutcome(installEvent);
     } catch (error) {
       notificationService.notifyOnce({
         key: "portal-install-error",
@@ -310,16 +538,89 @@ export const portalExtraMixin = {
         type: "error",
         cooldownMs: 15000,
       });
+      outcome = "error";
     }
-    this.hideInstallBox();
+
+    this.installEvent = null;
+    console.info(`[PWA] portal install outcome: ${outcome}`);
+
+    if (outcome === "accepted") {
+      this.hideInstallBox();
+      return;
+    }
+    this.showInstallHint(outcome);
   },
 
-  // «بستن» ⇒ تا پایان عمر همین مرورگر دیگر نمایش نده
+  // نتیجهٔ userChoice با سقف زمانی.
+  // 🔒 اگر مرورگر پرمپت را نشان ندهد، Promise هرگز resolve نمی‌شود و
+  //    دکمه برای همیشه «هیچ کاری نمی‌کند»؛ سقف زمانی این سکوت را می‌شکند.
+  readInstallOutcome(installEvent, timeoutMs = INSTALL_PROMPT_TIMEOUT_MS) {
+    const choice = installEvent && installEvent.userChoice;
+    if (!choice || typeof choice.then !== "function") return Promise.resolve("dismissed");
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        resolve(value);
+      };
+      const timer = setTimeout(() => finish("timeout"), timeoutMs);
+      choice.then(
+        (result) => {
+          clearTimeout(timer);
+          finish((result && result.outcome) || "dismissed");
+        },
+        () => {
+          clearTimeout(timer);
+          finish("error");
+        },
+      );
+    });
+  },
+
+  // راهنمای دستی نصب (به‌جای «هیچ اتفاقی نیفتاد»)
+  showInstallHint(outcome) {
+    const box = this.el(PORTAL_INSTALL_ID);
+    const hint = this.el(PORTAL_INSTALL_HINT_ID);
+    const action = this.el(PORTAL_INSTALL_ACTION_ID);
+    if (!box || !hint) return;
+
+    const host = String(window.location && window.location.hostname).toLowerCase();
+    const isLocal = INSTALL_LOCAL_HOSTS.includes(host);
+    const isMobile = /android|iphone|ipad|ipod|mobile/i.test(window.navigator.userAgent || "");
+
+    const steps = [];
+    if (isLocal && isMobile) {
+      steps.push(
+        "آدرس localhost روی گوشی نصب‌شدنی نیست؛ همین سایت را با یک آدرس HTTPS (مثل تونل cloudflared) باز کنید.",
+      );
+    }
+    if (outcome === "timeout" || outcome === "error") {
+      steps.push("مرورگر پرمپت نصب را نشان نداد؛ یک‌بار صفحه را تازه کنید.");
+    }
+    steps.push("اندروید (Chrome): منوی ⋮ ← «نصب برنامه» یا «افزودن به صفحهٔ اصلی».");
+    steps.push("آیفون (Safari): دکمهٔ اشتراک‌گذاری ← «Add to Home Screen».");
+
+    hint.textContent = "";
+    steps.forEach((text) => {
+      const line = document.createElement("span");
+      line.className = "portal-install__step";
+      line.textContent = text;
+      hint.appendChild(line);
+    });
+
+    hint.hidden = false;
+    if (action) action.hidden = true;
+    box.hidden = false;
+    console.info(`[PWA] portal install hint shown (${outcome})`);
+  },
+
+  // «بستن» ⇒ یک هفته نمایش خودکار را خاموش کن (نه برای همیشه — ۱۳.۲۵.۱)
   dismissInstall() {
     this.installEvent = null;
     this.hideInstallBox();
     try {
-      window.localStorage.setItem(INSTALL_DISMISS_KEY, "1");
+      window.localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now()));
     } catch (error) {
       return void error;
     }
@@ -402,6 +703,9 @@ export const portalExtraMixin = {
         renderMobileChangePanel(state.profile, { stage: this.mobileStage }),
       );
     }
+
+    // ✅ تقویم شمسی برای «تاریخ تولد» و هر تاریخ دیگری در پروفایل
+    initPortalDatepickers(body);
   },
 
   showProfileEditor() {
@@ -424,7 +728,10 @@ export const portalExtraMixin = {
     Array.from(body.querySelectorAll("[data-profile-field]")).forEach((input) => {
       const field = input.getAttribute("data-profile-field");
       if (!field) return;
-      patch[field] = String(input.value ?? "").trim();
+      patch[field] =
+        field === "date_of_birth"
+          ? readPortalDate(input)
+          : String(input.value ?? "").trim();
     });
     return patch;
   },
@@ -744,12 +1051,8 @@ export const portalExtraMixin = {
           await portalApi.getDashboardAnalysis({ scope: "all" }),
         );
         state.analysis = analysis || {};
-        // ✅ ۱۳.۲۳ — Chart.js تعاملی؛ خالی‌بودن ⇒ همان SVG ۱۳.۸
-        destroyChartsIn(standardsBox);
-        const liveStandards = renderStandardsLiveChart(state.analysis, allowed);
-        standardsBox.innerHTML =
-          liveStandards || renderStandardsChart(state.analysis, { charts: allowed });
-        if (liveStandards) mountStandardsLiveChart(state.analysis, allowed);
+        // ✅ ۱۴.۱ — انتخاب چندگله‌ای + بازهٔ اختیاری حداقل/حداکثر
+        this.renderStandardsBlock();
       } catch (error) {
         standardsBox.innerHTML = renderNotice(
           "دریافت استاندارد نژاد ناموفق بود",
@@ -759,6 +1062,205 @@ export const portalExtraMixin = {
       }
     } else if (standardsBox) {
       standardsBox.innerHTML = "";
+    }
+
+    // ✅ ۱۴.۱ — نمودار روند شاخص‌ها (مستقل از انتخاب داشبورد؛ یک‌بار)
+    this.loadDashboardTrend();
+
+    // ✅ بازطراحی — خانه با نمودارها باز شود (یک‌بار، نه با هر تغییر گله)
+    this.scrollHomeToChartsOnce();
+  },
+
+  scrollHomeToChartsOnce() {
+    if (this._homeChartScrolled) return false;
+    if (this.activeRoute !== "#/dashboard") return false;
+    const target = this.el("portalDashboardCharts");
+    if (!target) return false;
+    this._homeChartScrolled = true;
+    if (typeof window !== "undefined" && window.setTimeout) {
+      window.setTimeout(() => {
+        if (typeof target.scrollIntoView === "function") {
+          try {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          } catch (error) {
+            return void error;
+          }
+        }
+      }, 80);
+    }
+    return true;
+  },
+
+  // ============================================================
+  // ✅ ۱۴.۱ — «مقایسه با استاندارد نژاد» با انتخاب چندگله + بازه
+  // ------------------------------------------------------------
+  //  🔒 داده همان پاسخ /dashboard/analysis است؛ فقط نمایش فیلتر می‌شود.
+  // ============================================================
+  renderStandardsBlock() {
+    const box = this.el("portalDashboardStandards");
+    if (!box) return;
+    const state = this.extra.dashboard;
+    const allowed = (state.options && state.options.charts) || {};
+    destroyChartsIn(box);
+    const controls = renderStandardsControls(state.analysis || {}, {
+      selectedIds: state.standardFlocks,
+      showBand: state.standardBand,
+    });
+    const options = {
+      selectedIds: state.standardFlocks,
+      showBand: state.standardBand,
+    };
+    const live = renderStandardsLiveChart(state.analysis || {}, allowed, options);
+    const fallback = live
+      ? ""
+      : renderStandardsChart(state.analysis || {}, { charts: allowed });
+    box.innerHTML = `${controls}${live || fallback}`;
+    if (live) mountStandardsLiveChart(state.analysis || {}, allowed, options);
+  },
+
+  // ============================================================
+  // ✅ ۱۴.۱ — نمودار روند چندگله/چندسالنه
+  // ------------------------------------------------------------
+  //  فقط اگر کلید customer.portal.weeks باز باشد درخواست می‌رود؛
+  //  داده از همان GET /portal/weeks?all=1 (تا ۵۰۰ ردیف) می‌آید.
+  // ============================================================
+  async loadDashboardTrend() {
+    const trend = this.extra.dashboard && this.extra.dashboard.trend;
+    if (!trend || trend.loading || trend.loaded) return null;
+    const section = this.el("portalTrendSection");
+    if (!section) return null;
+
+    if (!this.canPermission("customer.portal.weeks")) {
+      trend.loaded = true;
+      section.innerHTML = "";
+      return null;
+    }
+
+    trend.loading = true;
+    const status = this.el("portalTrendStatus");
+    if (status) {
+      status.innerHTML = `<span class="portal-tab__loading"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> در حال دریافت روند…</span>`;
+    }
+
+    try {
+      const data = payloadDataOf(await portalApi.getWeeks({ all: 1, limit: 500 }));
+      trend.weeks = Array.isArray(data.items) ? data.items : [];
+      trend.loaded = true;
+      this.renderDashboardTrend();
+    } catch (error) {
+      trend.loaded = true;
+      const box = this.el("portalTrendChart");
+      if (box) {
+        box.innerHTML = renderNotice(
+          "دریافت روند شاخص‌ها ناموفق بود",
+          this.errorMessageOf(error),
+          "error",
+        );
+      }
+    } finally {
+      trend.loading = false;
+      if (status) status.innerHTML = "";
+    }
+    return trend.weeks;
+  },
+
+  renderDashboardTrend() {
+    const trend = this.extra.dashboard && this.extra.dashboard.trend;
+    const controlsBox = this.el("portalTrendControls");
+    const chartBox = this.el("portalTrendChart");
+    if (!trend || !controlsBox || !chartBox) return;
+    if (!Array.isArray(trend.weeks) || trend.weeks.length === 0) {
+      controlsBox.innerHTML = "";
+      chartBox.innerHTML = `<p class="portal-chart__empty">هنوز هفتهٔ مدیریتی ثبت نشده است.</p>`;
+      return;
+    }
+
+    controlsBox.innerHTML = renderTrendControls(trend.weeks, trend);
+    destroyChartsIn(chartBox);
+    const live = renderTrendLiveChart(trend.weeks, trend);
+    chartBox.innerHTML = live || `<p class="portal-chart__empty">برای این انتخاب داده‌ای وجود ندارد.</p>`;
+    if (live) mountTrendLiveChart(trend.weeks, trend);
+  },
+
+  // ============================================================
+  // ✅ نمودار روند در «مدیریت هفتگی» — همان موتور، scope جدا
+  // ============================================================
+  async loadWeekTrend() {
+    const trend = this.extra.dashboard && this.extra.dashboard.weekTrend;
+    const section = this.el("portalWeekTrendSection");
+    if (!trend || !section) return null;
+    if (trend.loading) return null;
+    if (trend.loaded) {
+      this.renderWeekTrend();
+      return trend.weeks;
+    }
+
+    if (!this.canPermission("customer.portal.weeks")) {
+      trend.loaded = true;
+      section.innerHTML = "";
+      return null;
+    }
+
+    trend.loading = true;
+    const status = this.el("portalWeekTrendStatus");
+    if (status) {
+      status.innerHTML = `<span class="portal-tab__loading"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> در حال دریافت روند…</span>`;
+    }
+    try {
+      const data = payloadDataOf(await portalApi.getWeeks({ all: 1, limit: 500 }));
+      trend.weeks = Array.isArray(data.items) ? data.items : [];
+      trend.loaded = true;
+      this.renderWeekTrend();
+    } catch (error) {
+      trend.loaded = true;
+      const box = this.el("portalWeekTrendChart");
+      if (box) {
+        box.innerHTML = renderNotice(
+          "دریافت روند مدیریت هفتگی ناموفق بود",
+          this.errorMessageOf(error),
+          "error",
+        );
+      }
+    } finally {
+      trend.loading = false;
+      if (status) status.innerHTML = "";
+    }
+    return trend.weeks;
+  },
+
+  renderWeekTrend() {
+    const trend = this.extra.dashboard && this.extra.dashboard.weekTrend;
+    const controlsBox = this.el("portalWeekTrendControls");
+    const chartBox = this.el("portalWeekTrendChart");
+    if (!trend || !controlsBox || !chartBox) return;
+    if (!Array.isArray(trend.weeks) || trend.weeks.length === 0) {
+      controlsBox.innerHTML = "";
+      chartBox.innerHTML = `<p class="portal-chart__empty">هنوز هفتهٔ مدیریتی ثبت نشده است.</p>`;
+      return;
+    }
+
+    // همان کنترل‌های portal.trend؛ فقط scope آن‌ها را جدا می‌کنیم تا
+    // رویدادهای داشبورد و مدیریت هفتگی با هم تداخل نداشته باشند.
+    controlsBox.innerHTML = renderTrendControls(trend.weeks, trend).replace(
+      '<div class="portal-chart__filters" data-trend-controls>',
+      '<div class="portal-chart__filters" data-trend-controls data-week-trend-controls>',
+    );
+    // اگر Chart.js قالب را بدون مقدار خالی ساخت، همین نشانه را اضافه کن
+    if (!controlsBox.querySelector("[data-week-trend-controls]")) {
+      const first = controlsBox.firstElementChild;
+      if (first) first.setAttribute("data-week-trend-controls", "");
+    }
+
+    destroyChartsIn(chartBox);
+    const live = renderTrendLiveChart(
+      trend.weeks,
+      trend,
+      "portalWeekTrendChartCanvas",
+    );
+    chartBox.innerHTML =
+      live || `<p class="portal-chart__empty">برای این انتخاب داده‌ای وجود ندارد.</p>`;
+    if (live) {
+      mountTrendLiveChart(trend.weeks, trend, "portalWeekTrendChartCanvas");
     }
   },
 

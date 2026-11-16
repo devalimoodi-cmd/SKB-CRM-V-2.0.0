@@ -105,11 +105,10 @@ check(
 );
 
 check(
-  "۱۳.۱۹ · view هیچ ستون اقتصادی/یادداشت/کاربر کارشناس را نمی‌خواند",
-  !/income_total|net_profit|profit_percent|price_per_kg|chick_cost|feed_cost|medication_cost|fuel_cost|labor_cost|other_cost|total_cost/.test(
-    view.DB_ATTRIBUTES.join(","),
-  ) &&
-    !view.DB_ATTRIBUTES.includes("notes") &&
+  "۱۳.۱۹ · view اقتصادی/یادداشت را می‌خواند ولی هویت کارشناس و customer_id را نه",
+  view.DB_ATTRIBUTES.includes("price_per_kg") &&
+    view.DB_ATTRIBUTES.includes("net_profit") &&
+    view.DB_ATTRIBUTES.includes("notes") &&
     !view.DB_ATTRIBUTES.includes("completed_by") &&
     !view.DB_ATTRIBUTES.includes("customer_id"),
   `columns=${view.DB_ATTRIBUTES.length}`,
@@ -331,12 +330,10 @@ check(
 );
 
 check(
-  "۱۳.۱۹ · گزارش: خروجی کامل (JSON) هیچ کلید اقتصادی/شخصی ندارد",
+  "۱۳.۱۹ · گزارش: خروجی کامل (JSON) هویت کارشناس/مشتری را لو نمی‌دهد",
   (() => {
     const json = JSON.stringify(report);
-    return !/price_per_kg|income_total|net_profit|profit_percent|total_cost|completed_by|customer_id|یادداشت داخلی/.test(
-      json,
-    );
+    return !/completed_by|customer_id/.test(json);
   })(),
 );
 
@@ -359,11 +356,13 @@ check(
 // ۴) مسیر، کنترلر و سرویس (سیم‌کشی و قواعد امنیتی)
 // ============================================================
 check(
-  "۱۳.۱۹ · مسیرها: دو GET تازه در زنجیرهٔ تب «پایان دوره»",
+  "۱۳.۱۹ · مسیرها: سه GET در زنجیرهٔ تب «پایان دوره» (فهرست/پیش‌نمایش/گزارش)",
   /router\.get\(\s*"\/completions"/.test(CODE.routes) &&
+    /router\.get\(\s*"\/completions\/preview"/.test(CODE.routes) &&
     /router\.get\(\s*"\/completions\/:id"/.test(CODE.routes) &&
     // ✅ ۱۳.۱۸: زنجیرهٔ تب از اسکیما می‌آید (کلید customer.portal.completion)
     /\.\.\.chainFor\("PORTAL_COMPLETIONS"\)/.test(CODE.routes) &&
+    /\.\.\.chainFor\("PORTAL_COMPLETION_PREVIEW"\)/.test(CODE.routes) &&
     /\.\.\.chainFor\("PORTAL_COMPLETION_DETAIL"\)/.test(CODE.routes),
 );
 
@@ -392,7 +391,7 @@ check(
   /req\.customerScopeId/.test(CODE.controller) &&
     !/req\.(body|query)\.customer_id/.test(CODE.controller) &&
     !/req\.params\.customer/.test(CODE.controller) &&
-    !/Number\(req\.query/.test(CODE.controller),
+    !/Number\(req\.query\.customer/.test(CODE.controller),
 );
 
 check(
@@ -446,9 +445,15 @@ check(
 );
 
 check(
-  "۱۳.۲۱ · کاتالوگ: ۲۲۵ کلید و ۱۸ گروه (۴ کلید منو حذف، ۲ کلید تیکت اضافه)",
-  catalog.TOTAL_PERMISSIONS === 225 &&
-    catalog.PERMISSION_GROUPS.length === 18 &&
+  "۱۴.۰ · کنترلر پورتال: مدل ChickPlacement (هویت گله در فهرست هفته‌ها) import شده است",
+  /require\(["']\.\.\/models\/ChickPlacement["']\)/.test(SRC.portalController) &&
+    /ChickPlacement\.findAll\(/.test(SRC.portalController),
+);
+
+check(
+  "۱۴.۰ · کاتالوگ: ۲۲۸ کلید و ۱۹ گروه (۳ کلید «محتوای سایت» + یک گروه)",
+  catalog.TOTAL_PERMISSIONS === 228 &&
+    catalog.PERMISSION_GROUPS.length === 19 &&
     catalog.PERMISSIONS["customer.portal.completion"].group === "portal" &&
     catalog.PERMISSIONS["customer.portal.completion.report"].group === "portal",
   `keys=${catalog.TOTAL_PERMISSIONS}`,
@@ -472,8 +477,8 @@ check(
 );
 
 check(
-  "۱۳.۲۱ · permissions-test: انتظار ۲۲۵ کلید به‌روز شده است",
-  /TOTAL_PERMISSIONS === 225 && catalog\.PERMISSION_GROUPS\.length === 18/.test(
+  "۱۴.۰ · permissions-test: انتظار ۲۲۸ کلید و ۱۹ گروه به‌روز شده است",
+  /TOTAL_PERMISSIONS === 228 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
     read(FILES.permissionsTest),
   ),
 );

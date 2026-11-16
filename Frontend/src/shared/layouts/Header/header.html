@@ -60,8 +60,13 @@
             </div>
         </div>
 
-        <!-- ===== بخش وسط (ناوبری) ===== -->
-        <div class="header-wrapper_center">
+        <!-- ===== بخش وسط (ناوبری) =====
+             ✅ موج ۱۳.۲۵ — `data-permission-any`: اگر کاربر هیچ‌یک از این
+             چهار مجوز را نداشته باشد، کل نوار ناوبری (و ردیف دومِ خالیِ
+             هدر در موبایل) پنهان می‌شود. پیش‌تر فقط آیتم‌ها یکی‌یکی
+             مخفی می‌شدند و یک نوار خالی با padding باقی می‌ماند. -->
+        <div class="header-wrapper_center"
+             data-permission-any="dashboard.view,customers.list.view,admin.panel.access,customer.portal.view">
             <nav class="header-nav" id="headerNav">
                 <a href="/" class="header-nav-item" data-page="dashboard"
                    data-permission="dashboard.view">
@@ -70,6 +75,13 @@
                 <a href="/customers" class="header-nav-item" data-page="register"
                    data-permission="customers.list.view">
                     <i class="fas fa-user-plus"></i><span>ثبت نام</span>
+                </a>
+                <!-- ✅ موج ۱۳.۲۵ — ورودی پورتال مشتری
+                     ⚠️ تا ۱۳.۲۴ هیچ ناوبری‌ای به /portal لینک نمی‌داد و
+                     مشتری برای ورود به پورتال آدرس را دستی می‌زد. -->
+                <a href="/portal" class="header-nav-item" data-page="portal"
+                   data-permission="customer.portal.view">
+                    <i class="fas fa-user-circle"></i><span>پورتال</span>
                 </a>
                 <a href="/admin" class="header-nav-item" data-page="admin"
                    data-permission="admin.panel.access">

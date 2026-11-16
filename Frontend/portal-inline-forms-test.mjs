@@ -155,8 +155,9 @@ check(
 // ۴) نگاشت «بخش ← گروه» (اجرای واقعی، نه grep)
 // ============================================================
 check(
-  "۱۳.۲۳ · پنج بخش و پوشش کامل پنج گروه",
-  rules.FARM_PANEL_KEYS.join(",") === "units,halls,placements,weeks,flocks" &&
+  "۱۳.۲۳ · شش بخش و پوشش کامل شش گروه",
+  rules.FARM_PANEL_KEYS.join(",") ===
+    "units,halls,placements,weeks,flocks,completion" &&
     rules.FARM_FORM_GROUPS.every((group) =>
       rules.FARM_PANEL_KEYS.some((panel) =>
         rules.farmGroupsOfPanel(panel).includes(group.key),
@@ -174,6 +175,7 @@ check(
     rules.farmDefaultTypeOfPanel("placements") === "placement_create" &&
     rules.farmDefaultTypeOfPanel("weeks") === "weekly_create" &&
     rules.farmDefaultTypeOfPanel("flocks") === "weekly_create" &&
+    rules.farmDefaultTypeOfPanel("completion") === "completion_submit" &&
     rules.farmDefaultTypeOfPanel("hack") === rules.FARM_DEFAULT_TYPE,
 );
 
@@ -185,6 +187,8 @@ check(
     rules.farmTypeAllowedInPanel("hall_physical_save", "units") === false &&
     rules.farmTypeAllowedInPanel("weekly_update", "weeks") === true &&
     rules.farmTypeAllowedInPanel("weekly_update", "units") === false &&
+    rules.farmTypeAllowedInPanel("completion_submit", "completion") === true &&
+    rules.farmTypeAllowedInPanel("completion_submit", "weeks") === false &&
     rules.farmTypeAllowedInPanel("nope", "units") === false &&
     rules.farmGroupsOfPanel("hack").length === 0 &&
     rules.farmGroupsOfPanel("halls").join(",") === "hall,hall_details",

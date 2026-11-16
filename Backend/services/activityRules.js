@@ -97,6 +97,8 @@ const ENTITY_TITLES = {
   releases: "تغییرات جدید",
   permissions: "سطوح دسترسی",
   settings: "تنظیمات",
+  // ✅ فاز ۱۴.۰ — محتوای پورتال (برندینگ/هدر/فوتر/صفحه‌ها)
+  "site-content": "محتوای سایت",
   dictionary: "دیکشنری",
   "breed-standards": "استاندارد وزنی",
   sms: "پیامک",

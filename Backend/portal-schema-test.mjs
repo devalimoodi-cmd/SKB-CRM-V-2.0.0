@@ -201,10 +201,15 @@ check(
 );
 
 const soonPanels = panels.filter((panel) => panel.status === "soon");
+const hygienePanel = schema.panelById("hygiene");
 
 check(
-  "۱۳.۱۸ · تنها یک پنل «به‌زودی» است و هیچ کلید محتوایی ندارد",
-  soonPanels.length === 1 && soonPanels[0].content.keys.length === 0,
+  "۱۴.۱ · «ضدعفونی دوره» پنل live با کلید محتواست و هیچ پنل soon نمانده",
+  soonPanels.length === 0 &&
+    Boolean(hygienePanel) &&
+    hygienePanel.status === "live" &&
+    hygienePanel.content.keys.includes(schema.KEYS.FARM) &&
+    !schema.panelById("soon"),
   soonPanels.map((panel) => panel.id).join(", "),
 );
 
@@ -230,9 +235,9 @@ const ALLOWED_SOURCES = ["params", "query", "body"];
 const ALLOWED_STORES = ["ownedRow", "ownedFlock", "ownedFlockById"];
 
 check(
-  "۱۳.۱۸ · اسکیما ۲۹ اندپوینت دارد (۲۲ خواندن + ۷ نوشتن)",
-  endpoints.length === 29 &&
-    schema.PORTAL_TOTALS.reads === 22 &&
+  "۱۳.۱۸ · اسکیما ۳۰ اندپوینت دارد (۲۳ خواندن + ۷ نوشتن)",
+  endpoints.length === 30 &&
+    schema.PORTAL_TOTALS.reads === 23 &&
     schema.PORTAL_TOTALS.writes === 7,
   `${endpoints.length} / ${schema.PORTAL_TOTALS.reads}+${schema.PORTAL_TOTALS.writes}`,
 );
@@ -530,9 +535,6 @@ check(
 // ۵) فیلدهای «هرگز» + فهرست سفید
 // ============================================================
 const CRITICAL_FORBIDDEN = [
-  "price_per_kg",
-  "net_profit",
-  "notes",
   "completed_by",
   "customer_id",
 ];
@@ -545,7 +547,7 @@ check(
 );
 
 check(
-  "۱۳.۱۸ · پنج فیلد حیاتی (اقتصاد/یادداشت/کارشناس/مشتری) در فهرست ممنوع‌اند",
+  "۱۳.۱۸ · هویت کارشناس و شناسهٔ مشتری در فهرست ممنوع‌اند",
   CRITICAL_FORBIDDEN.every((key) => schema.FORBIDDEN_FIELDS.includes(key)),
   CRITICAL_FORBIDDEN.filter((key) => !schema.FORBIDDEN_FIELDS.includes(key)).join(", "),
 );

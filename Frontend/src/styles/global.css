@@ -1832,3 +1832,151 @@ html[data-theme="dark"] {
   --c-e11d48-s: #931a35;
 }
 /* @@WAVE7-TOKENS-END@@ */
+
+/* ============================================================
+   ✅ موج ۱۳.۲۵ — «غیرفعال» در سطح مشترک
+   ------------------------------------------------------------
+   `permission.service` در حالت data-permission-mode="disable" کلاس
+   `is-disabled` می‌گذاشت، ولی قاعدهٔ آن **فقط** در admin-panel.css
+   بود ⇒ در پورتال/داشبورد/پروفایل عنصرِ غیرفعال هیچ نشانه‌ای نداشت
+   و برای <a> حتی کلیک‌پذیر می‌ماند (سرویس حالا href را برمی‌دارد و
+   aria-disabled می‌گذارد).
+   ⚠️ عمداً `pointer-events:none` سراسری نداریم تا tooltipِ «دلیل
+   غیرفعالی» (مثل نوار تأیید خودکار ثبت‌نام) از بین نرود.
+   ============================================================ */
+.is-disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+a.is-disabled,
+a[aria-disabled="true"] {
+  color: var(--text-muted, #64748b);
+  text-decoration: none;
+  pointer-events: none;
+}
+
+/* ============================================================
+   ✅ موج ۱۳.۲۵.۱ — چیپ شناور «نصب اپلیکیشن»
+   ------------------------------------------------------------
+   صفحه‌هایی که UI نصب اختصاصی ندارند (همه‌چیز جز پورتال) این
+   چیپ را از `core/services/pwa.service.js` می‌گیرند. بدون آن،
+   `preventDefault` روی `beforeinstallprompt` یعنی «هیچ راهی برای
+   نصب» — باگی که روی `/` و `/login` واقعاً رخ می‌داد.
+   🔒 z-index بین هدر چسبان (۱۰۰۰) و مودال‌ها (۹۹۹۹) است تا
+   روی محتوا دیده شود ولی روی دیالوگ‌ها نیاید.
+   ============================================================ */
+.skb-install-chip {
+  position: fixed;
+  inset-inline-start: 1rem;
+  inset-block-end: 1rem;
+  z-index: 1090;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+  font-family: inherit;
+}
+
+.skb-install-chip__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary, #2c7a6e);
+  color: var(--text-inverse, #ffffff);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skb-install-chip__action:hover,
+.skb-install-chip__action:focus-visible {
+  background: var(--primary-dark, #035552);
+}
+
+.skb-install-chip__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-gray, #64748b);
+  font-family: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.skb-install-chip__close:hover,
+.skb-install-chip__close:focus-visible {
+  background: var(--bg-muted, #eef2f6);
+  color: var(--text-dark, #1e293b);
+}
+
+/* ============================================================
+   ✅ موج ۱۳.۲۵.۲ — راهنمای دستی نصب داخل چیپ
+   ------------------------------------------------------------
+   اگر پرمپت «dismissed/timeout» شود، یا کاربر با آدرس `localhost`
+   روی گوشی باشد (نصب WebAPK از سرویس Google Play ممکن نیست)،
+   چیپ از «قرص» به «کارت راهنما» تبدیل می‌شود. بدون این بلوک کاربر
+   فکر می‌کرد دکمهٔ نصب خراب است (باگ واقعی گزارش‌شده).
+   ============================================================ */
+.skb-install-chip.is-blocked {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  max-width: min(92vw, 26rem);
+  border-radius: 16px;
+}
+
+.skb-install-chip__help {
+  order: 2;
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.35rem 0.6rem 0.1rem;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--text-gray, #475569);
+  text-align: start;
+}
+
+/* display:flex بر ویژگی hidden غلبه می‌کند ⇒ قاعدهٔ صریح */
+.skb-install-chip__help[hidden] {
+  display: none;
+}
+
+.skb-install-chip__step {
+  display: block;
+}
+
+@media (max-width: 480px) {
+  .skb-install-chip {
+    inset-inline-start: 0.75rem;
+    inset-block-end: 0.75rem;
+  }
+
+  .skb-install-chip__action {
+    font-size: 0.85rem;
+  }
+}
+
+@media print {
+  .skb-install-chip {
+    display: none;
+  }
+}

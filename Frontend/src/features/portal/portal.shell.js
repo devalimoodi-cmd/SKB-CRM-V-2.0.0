@@ -41,6 +41,27 @@ export const portalShellMixin = {
     this.activeRoute = "";
     this.routeEntry = null;
     this._shellBound = false;
+    this._appBound = false;
+  },
+
+  // ===== پوستهٔ اپ: نام کاربر/مزرعه در App Bar و Drawer =====
+  paintAppShell(customer = {}) {
+    const fullName =
+      customer.full_name ||
+      customer.fullName ||
+      customer.name ||
+      [customer.first_name, customer.last_name].filter(Boolean).join(" ") ||
+      "پورتال مشتری";
+    const farmName =
+      customer.farm_name || customer.farmName || customer.farm || "پروندهٔ مشتری";
+
+    const safeText = (id, value) => {
+      const node = this.el(id);
+      if (node) node.textContent = String(value || "");
+    };
+    safeText("portalAppName", fullName);
+    safeText("portalDrawerName", fullName);
+    safeText("portalDrawerFarm", farmName);
   },
 
   allRoutes() {
@@ -126,6 +147,15 @@ export const portalShellMixin = {
       item.hidden = !anyVisible;
     });
 
+    // ✅ Bottom Nav: فقط تب‌های مجاز دیده شوند؛ اگر هیچ‌کدام نبود، خود نوار پنهان شود
+    const bottomNav = this.el("portalBottomNav");
+    if (bottomNav) {
+      const visibleBottom = Array.from(
+        bottomNav.querySelectorAll("[data-portal-route]"),
+      ).some((node) => !node.hidden);
+      bottomNav.hidden = visibleBottom === false;
+    }
+
     if (nav) nav.hidden = visibleLinks === 0;
 
     const notice = this.el("portalTabsNotice");
@@ -151,7 +181,16 @@ export const portalShellMixin = {
     this.routeEntry = entry;
 
     this.all("[data-portal-route]").forEach((node) => {
-      const isActive = node.getAttribute("data-portal-route") === route;
+      const nodeRoute = node.getAttribute("data-portal-route");
+      const nodeEntry = PORTAL_ROUTES[nodeRoute];
+      // لینک‌های Bottom Nav به ریشهٔ همان منو اشاره می‌کنند؛ اگر کاربر در
+      // زیرمسیر (مثلاً #/weekly/trend) باشد، همان تب باید فعال بماند.
+      const sameMenu =
+        Boolean(entry && nodeEntry) &&
+        entry.menuId === nodeEntry.menuId &&
+        node.closest &&
+        Boolean(node.closest("#portalBottomNav"));
+      const isActive = nodeRoute === route || sameMenu;
       node.classList.toggle("is-active", isActive);
       if (isActive) node.setAttribute("aria-current", "page");
       else node.removeAttribute("aria-current");
@@ -227,10 +266,20 @@ export const portalShellMixin = {
     const id = (entry && (entry.anchor || entry.focus)) || "";
     const scroll = () => {
       const target = id ? this.el(id) : null;
-      const node = target || this.el("portalMain");
-      if (!node || typeof node.scrollIntoView !== "function") return;
+      const scroller = this.el("portalContent");
+      if (!target) {
+        if (scroller && typeof scroller.scrollTo === "function") {
+          try {
+            scroller.scrollTo({ top: 0, behavior: "smooth" });
+          } catch (error) {
+            scroller.scrollTop = 0;
+          }
+        }
+        return;
+      }
+      if (typeof target.scrollIntoView !== "function") return;
       try {
-        node.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (error) {
         return void error;
       }
@@ -244,6 +293,7 @@ export const portalShellMixin = {
 
   // ===== drawer موبایل =====
   setNavOpen(open) {
+    const wasOpen = this.navOpen;
     this.navOpen = Boolean(open);
     const panel = this.el("portalNavPanel");
     const backdrop = this.el("portalNavBackdrop");
@@ -256,7 +306,46 @@ export const portalShellMixin = {
     if (typeof document !== "undefined" && document.body) {
       document.body.classList.toggle("portal-nav-open", this.navOpen);
     }
+
+    // ✅ موج ۱۳.۲۵ — مدیریت فوکوس drawer
+    //  باز شدن: فوکوس روی اولین لینک منو (وگرنه خود پنل)
+    //  بستن: فوکوس به دکمهٔ همبرگری برمی‌گردد (کاربر کیبورد گم نمی‌شود)
+    if (this.navOpen && !wasOpen) this.focusNavPanel();
+    else if (!this.navOpen && wasOpen) this.restoreNavFocus();
+
     return this.navOpen;
+  },
+
+  // عناصر قابل‌فوکوس داخل drawer (فقط لینک/دکمهٔ فعال)
+  navFocusables() {
+    const panel = this.el("portalNavPanel");
+    if (!panel || typeof panel.querySelectorAll !== "function") return [];
+    return Array.from(panel.querySelectorAll("a[href], button:not([disabled])"));
+  },
+
+  focusNavPanel() {
+    const items = this.navFocusables();
+    const target = items[0] || this.el("portalNavPanel");
+    if (target && typeof target.focus === "function") {
+      try {
+        target.focus();
+      } catch (error) {
+        return void error;
+      }
+    }
+    return null;
+  },
+
+  restoreNavFocus() {
+    const toggle = this.el("portalNavToggle");
+    if (toggle && typeof toggle.focus === "function") {
+      try {
+        toggle.focus();
+      } catch (error) {
+        return void error;
+      }
+    }
+    return null;
   },
 
   openNav() {
@@ -271,17 +360,102 @@ export const portalShellMixin = {
     return this.setNavOpen(!this.navOpen);
   },
 
+  // ===== App Bar: تم، پروفایل و خروج =====
+  bindAppShell() {
+    if (this._appBound) return;
+    if (typeof document === "undefined" || !document.addEventListener) return;
+    this._appBound = true;
+
+    // ✅ تم از themeService (همان تک‌منبع حقیقت سراسری)
+    const themeService =
+      typeof window !== "undefined" ? window.themeService : null;
+    try {
+      if (themeService?.init) themeService.init();
+    } catch (error) {
+      console.info("ℹ️ portal theme init skipped", error?.message || error);
+    }
+
+    const paintThemeIcon = () => {
+      const isDark =
+        typeof document !== "undefined" &&
+        document.documentElement.getAttribute("data-theme") === "dark";
+      this.all("#portalThemeToggle i, #portalThemeToggleDrawer i").forEach((icon) => {
+        icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
+      });
+      const drawerIcon = this.el("portalThemeToggleDrawer")?.querySelector("i");
+      if (drawerIcon) drawerIcon.className = "fas fa-circle-half-stroke";
+    };
+
+    const toggleTheme = () => {
+      const isDark =
+        typeof document !== "undefined" &&
+        document.documentElement.getAttribute("data-theme") === "dark";
+      if (themeService?.setTheme) themeService.setTheme(isDark ? "light" : "dark");
+      paintThemeIcon();
+      return null;
+    };
+
+    const themeBtn = this.el("portalThemeToggle");
+    if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
+    const drawerThemeBtn = this.el("portalThemeToggleDrawer");
+    if (drawerThemeBtn) drawerThemeBtn.addEventListener("click", toggleTheme);
+    paintThemeIcon();
+
+    // پروفایل: مستقیم به تب «پروندهٔ من» می‌رود و Drawer را می‌بندد.
+    const profileBtn = this.el("portalDrawerProfile");
+    if (profileBtn) {
+      profileBtn.addEventListener("click", () => {
+        this.closeNav();
+        this.goToRoute("#/profile/me");
+      });
+    }
+
+    const logoutBtn = this.el("portalLogout");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        const auth = typeof window !== "undefined" ? window.authService : null;
+        if (auth?.logout) auth.logout("/login");
+      });
+    }
+  },
+
   // ===== اتصال رویدادها (یک‌بار) =====
   bindShell() {
     if (this._shellBound) return;
     if (typeof document === "undefined" || !document.addEventListener) return;
     this._shellBound = true;
 
+    this.bindAppShell();
+
     const toggle = this.el("portalNavToggle");
     if (toggle) toggle.addEventListener("click", () => this.toggleNav());
 
+    const closeBtn = this.el("portalNavClose");
+    if (closeBtn) closeBtn.addEventListener("click", () => this.closeNav());
+
     const backdrop = this.el("portalNavBackdrop");
     if (backdrop) backdrop.addEventListener("click", () => this.closeNav());
+
+    const bottomNav = this.el("portalBottomNav");
+    if (bottomNav) {
+      bottomNav.addEventListener("click", (event) => {
+        const link = event.target.closest("[data-portal-route]");
+        if (!link) return null;
+        event.preventDefault();
+        return this.goToRoute(link.getAttribute("data-portal-route"));
+      });
+    }
+
+    // لینک‌های اقدام سریع/کارت‌های داشبورد هم همان router را صدا بزنند
+    const main = this.el("portalMain");
+    if (main) {
+      main.addEventListener("click", (event) => {
+        const link = event.target.closest("[data-portal-route]");
+        if (!link) return null;
+        event.preventDefault();
+        return this.goToRoute(link.getAttribute("data-portal-route"));
+      });
+    }
 
     const list = this.el("portalTabs");
     if (list) {
@@ -297,6 +471,35 @@ export const portalShellMixin = {
     }
 
     document.addEventListener("keydown", (event) => {
+      // ✅ موج ۱۳.۲۵ — تلهٔ فوکوس drawer
+      //  بدون این، Tab از آخرین لینک منو به لینک‌های پشتِ backdrop
+      //  می‌رفت (کاربر کیبورد/صفحه‌خوان در صفحه گم می‌شد).
+      if (event.key === "Tab" && this.navOpen) {
+        const items = this.navFocusables();
+        if (!items.length) return null;
+
+        const first = items[0];
+        const last = items[items.length - 1];
+        const active = typeof document !== "undefined" ? document.activeElement : null;
+        const toggle = this.el("portalNavToggle");
+
+        if (!event.shiftKey && active === last && typeof first.focus === "function") {
+          event.preventDefault();
+          first.focus();
+          return null;
+        }
+        if (
+          event.shiftKey &&
+          (active === first || active === toggle) &&
+          typeof last.focus === "function"
+        ) {
+          event.preventDefault();
+          last.focus();
+          return null;
+        }
+        return null;
+      }
+
       if (event.key !== "Escape" && event.key !== "Esc") return null;
       if (!this.navOpen) return null;
       event.preventDefault();

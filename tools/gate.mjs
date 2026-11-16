@@ -66,11 +66,16 @@ const STEPS = [
   'test:portal-tree',
   'test:portal-inline',
   'test:portal-charts',
+  'test:portal-css',
+  'test:portal-polish',
+  'test:portal-ui',
+  'test:portal-app',
   'test:portal-tickets',
   'test:registration',
   'test:api-base',
   'test:pwa',
   'test:cors-config',
+  'test:site-content',
   'audit:size', 'audit:dead-exports', 'audit:surface', 'audit:big-methods',
 ];
 

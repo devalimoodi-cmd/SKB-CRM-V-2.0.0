@@ -24,15 +24,17 @@
 
     <main class="reg-shell">
         <section class="reg-card">
-            <!-- ===== سربرگ: لوگوی شرکت + عنوان ===== -->
+            <!-- ===== سربرگ: لوگوی شرکت + عنوان =====
+                 ✅ فاز ۱۴.۰ — متن/لوگوی این بخش از «محتوای سایت»
+                 (page.register) می‌آید؛ پیش‌فرض همان متن زیر است. -->
             <header class="reg-header">
                 <a class="reg-brand" href="/login" title="ستاره کیان بیرجند">
-                    <img src="/assets/images/skb-logo.png" alt="کارخانه ستاره کیان بیرجند">
+                    <img id="regLogo" src="/assets/images/skb-logo.png" alt="کارخانه ستاره کیان بیرجند">
                 </a>
-                <h1 class="reg-title">ثبت‌نام مشتری در سِکاد</h1>
+                <h1 class="reg-title" id="regTitle">ثبت‌نام مشتری در سِکاد</h1>
                 <p class="reg-subtitle">
-                    سامانه مدیریت اطلاعات، خدمات و ارتباطات با مشتریان<br>
-                    <span class="reg-subtitle-extra">
+                    <span id="regSubtitle">سامانه مدیریت اطلاعات، خدمات و ارتباطات با مشتریان</span><br>
+                    <span class="reg-subtitle-extra" id="regSubtitleExtra">
                         پس از ثبت درخواست، کارشناسان ما اطلاعات شما را بررسی می‌کنند و
                         پس از تأیید می‌توانید وارد پورتال مشتری شوید.
                     </span>
@@ -46,8 +48,8 @@
             <div id="regClosed" class="reg-state reg-closed" hidden>
                 <i class="fas fa-lock"></i>
                 <p>
-                    ثبت‌نام عمومی در حال حاضر غیرفعال است.<br>
-                    برای دریافت حساب کاربری با پشتیبانی تماس بگیرید.
+                    <span id="regClosedText">ثبت‌نام عمومی در حال حاضر غیرفعال است.<br>
+                        برای دریافت حساب کاربری با پشتیبانی تماس بگیرید.</span>
                 </p>
                 <a class="reg-state-link" href="/login">بازگشت به صفحهٔ ورود</a>
             </div>
@@ -260,11 +262,12 @@
                         </div>
                     </div>
 
-                    <!-- ✅ موج ۱۳.۷.۳ — اگر «تأیید خودکار» روشن باشد، این یادداشت دیده می‌شود -->
+                    <!-- ✅ موج ۱۳.۷.۳ — اگر «تأیید خودکار» روشن باشد، این یادداشت دیده می‌شود
+                         ✅ فاز ۱۴.۰ — متن آن از محتوای سایت (page.register.autoApproveNote) -->
                     <p class="reg-auto-note" id="regAutoApproveNote" hidden>
                         <i class="fas fa-bolt"></i>
-                        ثبت‌نام این سامانه خودکار تأیید می‌شود؛ پس از ارسال، حساب شما بی‌درنگ فعال
-                        و ورود با همین نام کاربری و رمز ممکن است.
+                        <span id="regAutoApproveText">ثبت‌نام این سامانه خودکار تأیید می‌شود؛ پس از ارسال، حساب شما بی‌درنگ فعال
+                            و ورود با همین نام کاربری و رمز ممکن است.</span>
                     </p>
 
                     <button type="submit" class="reg-submit" id="regSubmitBtn">
@@ -294,7 +297,7 @@
                     <a href="/help"><i class="fas fa-circle-question"></i> راهنما</a> •
                     <a href="/contact"><i class="fas fa-headset"></i> تماس با ما</a>
                 </p>
-                <p class="reg-copyright">
+                <p class="reg-copyright" id="regCopyright">
                     کلیه حقوق متعلق به واحد تحقیق و توسعه کارخانه ستاره کیان بیرجند است.
                 </p>
             </div>

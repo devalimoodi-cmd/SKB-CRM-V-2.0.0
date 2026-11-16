@@ -10,7 +10,11 @@
 //  ❌ این فایل هیچ دکمهٔ «ایجاد/ویرایش/حذف» تولید نمی‌کند؛
 //     پورتال ۱۳.۲ فقط خواندنی است.
 // ============================================================
-import { escapeHtml, toPersianNumber } from "../../core/utils/string.utils.js";
+import {
+  escapeHtml,
+  formatNumberFa,
+  toPersianNumber,
+} from "../../core/utils/string.utils.js";
 import { convertGregorianToPersian } from "../../core/utils/date.utils.js";
 
 // ===== برچسب فارسی وضعیت‌ها (هم‌راستا با بک‌اند) =====
@@ -35,12 +39,15 @@ export const jalaliDate = (value) => {
   return jalali || "—";
 };
 
-// عدد با ارقام فارسی (null ⇒ «—»)
-export const faNumber = (value) => {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return "—";
-  return toPersianNumber(parsed);
-};
+// عدد با ارقام فارسی و جداکنندهٔ هزارگان (null ⇒ «—»)
+//  موج ۱۳.۲۵ — از `formatNumberFa` مرکزی استفاده می‌کند تا همهٔ
+//  رندررهای پورتال یک شکل عدد نشان دهند («۱٬۲۳۴» نه «1234»).
+export const faNumber = (value, options = {}) => formatNumberFa(value, options);
+
+// ✅ FCR — یک قالب واحد در سراسر پورتال (هم‌راستا با کارت‌های کارشناس):
+//    حداکثر ۳ رقم اعشار، ممیز فارسی و بدون جداکنندهٔ هزارگان.
+export const formatFcrFa = (value) =>
+  formatNumberFa(value, { digits: 3, group: false });
 
 export const statusLabel = (status) =>
   STATUS_LABELS[text(status).trim()] || text(status) || "—";
@@ -49,50 +56,71 @@ export const statusLabel = (status) =>
 // value === null ⇒ «این بخش برای این حساب بسته است» ⇒ کارت رندر نمی‌شود
 const countOrZero = (value) => (value === null || value === undefined ? 0 : value);
 
-export const counterCards = (counters = {}) => [
-  {
-    key: "halls",
-    label: "سالن‌ها",
-    value: counters.active_halls === null ? null : countOrZero(counters.active_halls),
-    total: counters.halls === null ? null : countOrZero(counters.halls),
-    icon: "fa-warehouse",
-  },
-  {
-    key: "flocks",
-    label: "گله‌های فعال",
-    value: counters.active_flocks === null ? null : countOrZero(counters.active_flocks),
-    total: null,
-    icon: "fa-egg",
-  },
-  {
-    key: "weeks",
-    label: "هفته‌های ثبت‌شده",
-    value: counters.weeks_recorded === null ? null : countOrZero(counters.weeks_recorded),
-    total: null,
-    icon: "fa-chart-line",
-  },
-  {
-    key: "visits",
-    label: "بازدیدهای خوانده‌نشده",
-    value: counters.unread_visits === null ? null : countOrZero(counters.unread_visits),
-    total: null,
-    icon: "fa-clipboard-list",
-  },
-];
+export const counterCards = (counters = {}, latestWeek = null) => {
+  // ✅ یک ردیف KPI واحد: ۴ شمارندهٔ پایه + «آخرین هفته» (بدون تکرار
+  // کارت‌های خلاصهٔ تحلیلی که قبلاً یک ردیف دوم می‌ساخت).
+  const latestWeekNumber = latestWeek ? Number(latestWeek.week_number) : null;
+  const latestWeekValue = Number.isFinite(latestWeekNumber)
+    ? latestWeekNumber
+    : null;
 
-export const renderCounters = (counters = {}) =>
-  counterCards(counters)
+  return [
+    {
+      key: "halls",
+      label: "سالن‌ها",
+      value: counters.active_halls === null ? null : countOrZero(counters.active_halls),
+      total: counters.halls === null ? null : countOrZero(counters.halls),
+      icon: "fa-warehouse",
+    },
+    {
+      key: "flocks",
+      label: "گلهٔ فعال",
+      value: counters.active_flocks === null ? null : countOrZero(counters.active_flocks),
+      total: null,
+      icon: "fa-egg",
+    },
+    {
+      key: "weeks",
+      label: "هفته‌ها",
+      value: counters.weeks_recorded === null ? null : countOrZero(counters.weeks_recorded),
+      total: null,
+      icon: "fa-chart-line",
+    },
+    {
+      key: "visits",
+      label: "بازدیدها",
+      value: counters.unread_visits === null ? null : countOrZero(counters.unread_visits),
+      total: null,
+      icon: "fa-clipboard-list",
+    },
+    {
+      key: "latest_week",
+      label: "آخرین هفته",
+      // اگر داده‌ای نباشد، کارت حذف نمی‌شود؛ در ردیف پنج‌تایی با «—» می‌ماند.
+      value: latestWeekValue === null ? "—" : latestWeekValue,
+      total: null,
+      meta: latestWeek?.week_start_date ? jalaliDate(latestWeek.week_start_date) : "",
+      icon: "fa-flag-checkered",
+    },
+  ];
+};
+
+export const renderCounters = (counters = {}, latestWeek = null) =>
+  counterCards(counters, latestWeek)
     .filter((card) => card.value !== null)
     .map(
       (card) => `
       <article class="portal-kpi" data-kpi="${escapeHtml(card.key)}">
+        <span class="portal-kpi__accent" aria-hidden="true"></span>
         <i class="fas ${escapeHtml(card.icon)} portal-kpi__icon" aria-hidden="true"></i>
         <div class="portal-kpi__value">${faNumber(card.value)}</div>
         <div class="portal-kpi__label">${escapeHtml(card.label)}</div>
         ${
-          card.total === null
-            ? ""
-            : `<div class="portal-kpi__meta">از ${faNumber(card.total)} سالن</div>`
+          card.total !== null && card.total !== undefined
+            ? `<div class="portal-kpi__meta">از ${faNumber(card.total)} سالن</div>`
+            : card.meta
+              ? `<div class="portal-kpi__meta">${escapeHtml(card.meta)}</div>`
+              : ""
         }
       </article>`,
     )
@@ -107,14 +135,18 @@ export const renderHero = (customer = {}) => {
     .join(" — ");
 
   return `
+    <div class="portal-hero__brand" aria-hidden="true">
+      <img class="portal-hero__logo" src="/assets/images/skb-logo.png" alt="">
+    </div>
     <div class="portal-hero__title">
+      <span class="portal-hero__eyebrow"><i class="fas fa-seedling" aria-hidden="true"></i><span class="portal-hero__eyebrow-text">پورتال مشتری</span></span>
       <h1 class="portal-hero__name">${escapeHtml(text(customer.full_name) || "مشتری گرامی")}</h1>
       ${farm ? `<p class="portal-hero__farm">${escapeHtml(farm)}</p>` : ""}
     </div>
     <div class="portal-hero__meta">
       ${code ? `<span><i class="fas fa-hashtag"></i>کد مشتری: ${faNumber(code)}</span>` : ""}
       ${place ? `<span><i class="fas fa-location-dot"></i>${escapeHtml(place)}</span>` : ""}
-      <span><i class="fas fa-circle-check"></i>${escapeHtml(statusLabel(customer.status))}</span>
+      <span class="portal-hero__status"><i class="fas fa-circle-check"></i>${escapeHtml(statusLabel(customer.status))}</span>
     </div>`;
 };
 
@@ -134,13 +166,13 @@ export const DOCUMENT_KIND_ICONS = {
   other: "fa-paperclip",
 };
 
-// حجم خوانا (هم‌قاعده با سرور)
+// حجم خوانا (هم‌قاعده با سرور) — اعشار فارسی «٫» (موج ۱۳.۲۵)
 export const formatFileSize = (bytes) => {
   const value = Number(bytes) || 0;
   if (value <= 0) return "۰";
   const kb = value / 1024;
-  if (kb < 1024) return `${toPersianNumber(Math.max(1, Math.round(kb)))} کیلوبایت`;
-  return `${toPersianNumber((kb / 1024).toFixed(1))} مگابایت`;
+  if (kb < 1024) return `${formatNumberFa(Math.max(1, Math.round(kb)))} کیلوبایت`;
+  return `${formatNumberFa(kb / 1024, { digits: 1, group: false })} مگابایت`;
 };
 
 // نوار سهمیه: «۳ از ۱۰ مدرک · ۴.۲ از ۲۵ مگابایت»
@@ -229,8 +261,11 @@ export const renderNotice = (title, message, type = "info") => `
 
 
 // ===== فهرست‌های کوتاه (۳ ردیف آخر از سرور) =====
-const emptyRow = (message) =>
-  `<li class="portal-empty">${escapeHtml(message)}</li>`;
+const emptyRow = (message) => `
+  <li class="portal-empty">
+    <span class="portal-empty__icon" aria-hidden="true"><i class="fas fa-inbox"></i></span>
+    <span>${escapeHtml(message)}</span>
+  </li>`;
 
 export const renderFlocks = (list = []) => {
   if (!Array.isArray(list) || list.length === 0) {
@@ -258,7 +293,7 @@ export const renderWeeks = (list = []) => {
       <li class="portal-row">
         <span class="portal-row__title">هفتهٔ ${faNumber(row.week_number ?? 0)}</span>
         <span class="portal-row__sub">${jalaliDate(row.week_start_date)} تا ${jalaliDate(row.week_end_date)}</span>
-        <span class="portal-row__sub">وزن: ${faNumber(row.weekly_weight)} گرم · تلفات: ${faNumber(row.weekly_mortality)}</span>
+        <span class="portal-row__sub">وزن: ${faNumber(row.weekly_weight, { digits: 3, group: false })} کیلوگرم · تلفات: ${faNumber(row.weekly_mortality)}</span>
       </li>`,
     )
     .join("");
@@ -343,7 +378,7 @@ const weekRow = (row) => `
     </span>
     <span class="portal-row__sub">${jalaliDate(row.week_start_date)} تا ${jalaliDate(row.week_end_date)}</span>
     <span class="portal-row__sub">
-      سن: ${faNumber(row.flock_age_days)} روز · وزن: ${faNumber(row.weekly_weight)} گرم ·
+      سن: ${faNumber(row.flock_age_days)} روز · وزن: ${faNumber(row.weekly_weight, { digits: 3, group: false })} کیلوگرم ·
       تلفات: ${faNumber(row.weekly_mortality)} · دان: ${faNumber(row.weekly_feed_intake)} کیلو
     </span>
     ${detailButton("week", row.id)}
@@ -449,7 +484,7 @@ export const renderWeekDetail = (week = {}) => {
     </div>
     ${detailRow("بازهٔ هفته", `${jalaliDate(week.week_start_date)} تا ${jalaliDate(week.week_end_date)}`)}
     ${detailRow("سن گله", `${faNumber(week.flock_age_days)} روز`)}
-    ${detailRow("وزن هفتگی", `${faNumber(week.weekly_weight)} گرم`)}
+    ${detailRow("وزن هفتگی", `${faNumber(week.weekly_weight, { digits: 3, group: false })} کیلوگرم`)}
     ${detailRow("تلفات", faNumber(week.weekly_mortality))}
     ${detailRow("مصرف دان", `${faNumber(week.weekly_feed_intake)} کیلو`)}
     <div class="portal-detail__groups">
@@ -466,13 +501,13 @@ export const renderWeekDetail = (week = {}) => {
     </div>`;
 };
 
-// اندازهٔ خوانای فایل (بایت ⇒ کیلو/مگا)
+// اندازهٔ خوانای فایل (بایت ⇒ کیلو/مگا) — اعشار فارسی «٫» (موج ۱۳.۲۵)
 const readableSize = (bytes) => {
   const size = Number(bytes);
   if (!Number.isFinite(size) || size <= 0) return "";
-  if (size < 1024) return `${toPersianNumber(size)} بایت`;
-  if (size < 1024 * 1024) return `${toPersianNumber(Math.round(size / 1024))} کیلوبایت`;
-  return `${toPersianNumber((size / (1024 * 1024)).toFixed(1))} مگابایت`;
+  if (size < 1024) return `${formatNumberFa(size)} بایت`;
+  if (size < 1024 * 1024) return `${formatNumberFa(Math.round(size / 1024))} کیلوبایت`;
+  return `${formatNumberFa(size / (1024 * 1024), { digits: 1, group: false })} مگابایت`;
 };
 
 
@@ -590,13 +625,13 @@ export const renderWeeklyChart = (items = []) => {
   const dots = points
     .map(
       (point) =>
-        `<circle class="portal-chart__dot" cx="${point.cx}" cy="${point.cy}" r="3"><title>هفتهٔ ${escapeHtml(faNumber(point.week))}: ${escapeHtml(faNumber(point.weight))} گرم</title></circle>`,
+        `<circle class="portal-chart__dot" cx="${point.cx}" cy="${point.cy}" r="3"><title>هفتهٔ ${escapeHtml(faNumber(point.week))}: ${escapeHtml(faNumber(point.weight, { digits: 3, group: false }))} کیلوگرم</title></circle>`,
     )
     .join("");
 
   return `
     <div class="portal-chart__head">
-      <span class="portal-chart__title">روند وزن هفتگی (گرم)</span>
+      <span class="portal-chart__title">روند وزن هفتگی (کیلوگرم)</span>
       <span class="portal-chart__range">${faNumber(minY)} تا ${faNumber(maxY)}</span>
     </div>
     <svg class="portal-chart__svg" viewBox="0 0 ${W} ${H}" role="img"
@@ -737,14 +772,23 @@ const profileInput = (field, profile, { disabled = false } = {}) => {
       </label>`;
   }
 
-  const type = field === "email" ? "email" : field === "date_of_birth" ? "date" : "text";
+  const type = field === "email" ? "email" : "text";
   const numeric = ["national_code", "postal_code", "messaging_number"].includes(field);
+  const isBirthDate = field === "date_of_birth";
+  const shown = isBirthDate
+    ? value
+      ? jalaliDate(value) === "—"
+        ? value
+        : jalaliDate(value)
+      : ""
+    : value;
   return `
     <label class="portal-field">
       <span class="portal-field__label">${escapeHtml(label)}</span>
       <input class="portal-field__input" type="${type}"
         ${numeric ? 'inputmode="numeric" autocomplete="off"' : ""}
-        value="${escapeHtml(value)}" ${common}>
+        ${isBirthDate ? `data-portal-date data-date-iso="${escapeHtml(value)}" placeholder="۱۴۰۴/۰۱/۰۱" inputmode="numeric" autocomplete="off"` : ""}
+        value="${escapeHtml(shown)}" ${common}>
     </label>`;
 };
 
@@ -892,6 +936,7 @@ export const renderDashboardSummary = (summary = {}) => {
     .map(
       (card) => `
       <article class="portal-kpi" data-kpi="${escapeHtml(card.key)}">
+        <span class="portal-kpi__accent" aria-hidden="true"></span>
         <i class="fas ${escapeHtml(card.icon)} portal-kpi__icon" aria-hidden="true"></i>
         <div class="portal-kpi__value">${faNumber(card.value)}</div>
         <div class="portal-kpi__label">${escapeHtml(card.label)}</div>
@@ -901,7 +946,7 @@ export const renderDashboardSummary = (summary = {}) => {
 
   const extras = [
     summary.avg_weekly_weight !== undefined
-      ? `میانگین وزن هفتگی: ${faNumber(summary.avg_weekly_weight)} گرم`
+      ? `میانگین وزن هفتگی: ${faNumber(summary.avg_weekly_weight, { digits: 3, group: false })} کیلوگرم`
       : null,
     summary.total_mortality !== undefined
       ? `مجموع تلفات: ${faNumber(summary.total_mortality)}`
@@ -1043,17 +1088,27 @@ const gainSeriesFrom = (flocks = []) =>
     return { name: flockSeriesName(row.flockInfo || {}), values: gains };
   });
 
-// FCR تقریبی هفتگی: دان مصرفی ÷ (وزن زنده ÷ ۱۰۰۰)
-// ⚠️ برچسب صریح «تقریبی» — عدد قطعی FCR به «تعداد جوجه» نیاز دارد.
+// FCR تجمعی هفتگی: دان تجمعی ÷ (وزن زنده × جوجهٔ زنده)
+//  ✅ اکنون «تعداد جوجه» و «تلفات تجمعی» هم در فرمول می‌آیند؛ پیش از این
+//     دان هفتگی بر وزن یک جوجه تقسیم می‌شد و عدد ~تعداد جوجه بزرگ‌تر بود.
+//  ⚠️ اگر سرور totalChicks نداشته باشد (کلاینت/دادهٔ قدیمی)، صفر می‌ماند
+//     تا عدد گمراه‌کنندهٔ قبلی نمایش داده نشود.
 const fcrSeriesFrom = (flocks = []) =>
   flocks.map((row) => {
     const feed = Array.isArray(row.data && row.data.feed) ? row.data.feed : [];
     const weights = Array.isArray(row.data && row.data.weighting) ? row.data.weighting : [];
+    const loss = Array.isArray(row.data && row.data.loss) ? row.data.loss : [];
+    const totalChicks = Number(row.flockInfo && row.flockInfo.totalChicks) || 0;
+    let cumulativeFeed = 0;
+    let cumulativeLoss = 0;
     const values = feed.map((value, index) => {
-      const weightKg = (Number(weights[index]) || 0) / 1000;
-      if (weightKg <= 0) return 0;
-      const ratio = Number(value) / weightKg;
-      return Number.isFinite(ratio) ? Number(ratio.toFixed(2)) : 0;
+      cumulativeFeed += Number(value) || 0;
+      cumulativeLoss += Number(loss[index]) || 0;
+      const weightKg = Number(weights[index]) || 0;
+      const liveBirds = Math.max(0, totalChicks - cumulativeLoss);
+      if (weightKg <= 0 || liveBirds <= 0) return 0;
+      const ratio = cumulativeFeed / (weightKg * liveBirds);
+      return Number.isFinite(ratio) ? Number(ratio.toFixed(3)) : 0;
     });
     return { name: flockSeriesName(row.flockInfo || {}), values };
   });
@@ -1101,8 +1156,8 @@ export const renderDashboardTable = (data = {}, opts = {}) => {
             <th>گله / سالن</th>
             <th>جوجه‌ریزی</th>
             <th>هفته</th>
-            <th>میانگین وزن</th>
-            <th>بیشترین وزن</th>
+            <th>میانگین وزن (کیلوگرم)</th>
+            <th>بیشترین وزن (کیلوگرم)</th>
             <th>تلفات</th>
             <th>دان (کیلو)</th>
           </tr>
@@ -1131,16 +1186,16 @@ export const renderDashboardCharts = (data = {}, opts = {}) => {
   if (charts.weight !== false) {
     blocks.push(
       dashboardLineChart(seriesFrom(flocks, "weighting"), {
-        title: "وزن هفتگی (گرم)",
-        unit: "گرم",
+        title: "وزن هفتگی (کیلوگرم)",
+        unit: "کیلوگرم",
       }),
     );
   }
   if (charts.gain) {
     blocks.push(
       dashboardLineChart(gainSeriesFrom(flocks), {
-        title: "افزایش وزن هفتگی (گرم)",
-        unit: "گرم",
+        title: "افزایش وزن هفتگی (کیلوگرم)",
+        unit: "کیلوگرم",
       }),
     );
   }
@@ -1157,7 +1212,7 @@ export const renderDashboardCharts = (data = {}, opts = {}) => {
   if (charts.fcr) {
     blocks.push(
       dashboardBarChart(fcrSeriesFrom(flocks), {
-        title: "ضریب تبدیل غذایی — تقریبی",
+        title: "ضریب تبدیل غذایی تجمعی",
       }),
     );
   }
@@ -1172,6 +1227,111 @@ export const renderDashboardCharts = (data = {}, opts = {}) => {
       .slice(1)
       .map((html, index) => `<div class="portal-chart" data-dash-extra="${index + 1}">${html}</div>`)
       .join("")}`;
+};
+
+// ============================================================
+// ✅ فعال‌سازی «ضدعفونی دوره» — فقط وضعیت فعلی هر سالن
+// ------------------------------------------------------------
+//  🔒 منبع داده همان پاسخ /farm/options است (halls[].hygiene)؛
+//     هیچ تاریخچه/درخواست تازه‌ای ساخته نمی‌شود. تاریخچهٔ دوره‌به‌دوره
+//     در DB نیست، پس فقط آخرین شستشو/ضدعفونی ثبت‌شده نمایش می‌یابد.
+// ============================================================
+const HYGIENE_STATUS = {
+  active: { label: "در دورهٔ جاری ثبت شده", tone: "info" },
+  before: { label: "پیش از آغاز دورهٔ جاری", tone: "muted" },
+  missing: { label: "ضدعفونی ثبت نشده", tone: "muted" },
+  no_cycle: { label: "دورهٔ فعالی ندارد", tone: "muted" },
+};
+
+export const renderHygieneView = (options = {}) => {
+  const halls = Array.isArray(options.halls) ? options.halls : [];
+  const placements = Array.isArray(options.placements) ? options.placements : [];
+
+  if (!halls.length) {
+    return `<p class="portal-notice portal-notice--info" role="status">
+      <i class="fas fa-circle-info" aria-hidden="true"></i>
+      <span>هنوز سالنی برای پروندهٔ شما ثبت نشده است.</span>
+    </p>`;
+  }
+
+  // آخرین دورهٔ فعال هر سالن (یک دورهٔ فعال در هر سالن، مطابق مدل سرور)
+  const activePlacementByHall = new Map();
+  placements
+    .filter((row) => row && row.is_active)
+    .forEach((row) => {
+      const hallId = Number(row.hall_id);
+      if (hallId && !activePlacementByHall.has(hallId)) {
+        activePlacementByHall.set(hallId, row);
+      }
+    });
+
+  const rows = halls
+    .map((hall) => {
+      const hygiene = hall.hygiene && typeof hall.hygiene === "object" ? hall.hygiene : {};
+      const placement = activePlacementByHall.get(Number(hall.id)) || null;
+      const lastWash = hygiene.last_wash_date || null;
+      const lastDisinfect = hygiene.last_disinfect_date || null;
+      const placementDate = placement && placement.placement_date ? placement.placement_date : null;
+
+      let statusKey = "missing";
+      if (!placement) statusKey = "no_cycle";
+      else if (lastDisinfect && placementDate && String(lastDisinfect) >= String(placementDate)) {
+        statusKey = "active";
+      } else if (lastDisinfect) {
+        statusKey = "before";
+      }
+      const status = HYGIENE_STATUS[statusKey] || HYGIENE_STATUS.missing;
+
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(text(hall.hall_name) || "سالن")}</strong>
+            ${
+              placement
+                ? `<div class="portal-detail__muted">دورهٔ جاری: گلهٔ ${faNumber(
+                    placement.flock_number,
+                  )} · ${jalaliDate(placementDate)}</div>`
+                : `<div class="portal-detail__muted">دورهٔ فعال ثبت نشده</div>`
+            }
+          </td>
+          <td>${lastWash ? jalaliDate(lastWash) : "—"}</td>
+          <td>${lastDisinfect ? jalaliDate(lastDisinfect) : "—"}</td>
+          <td>${hygiene.disinfectant_type ? escapeHtml(String(hygiene.disinfectant_type)) : "—"}</td>
+          <td>
+            <span class="portal-chip portal-chip--${status.tone}">${escapeHtml(status.label)}</span>
+            ${hygiene.description ? `<div class="portal-detail__muted">${escapeHtml(String(hygiene.description))}</div>` : ""}
+          </td>
+        </tr>`;
+    })
+    .join("");
+
+  return `
+    <div class="portal-hygiene">
+      <div class="portal-notice portal-notice--info" role="status">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        <div>
+          <div class="portal-notice__title">آخرین وضعیت بهداشت هر سالن</div>
+          <div class="portal-notice__text">
+            سامانه فقط «آخرین وضعیت ثبت‌شده»ٔ هر سالن را نگه می‌دارد؛ سابقهٔ دوره‌به‌دوره در پورتال نمایش داده نمی‌شود.
+            برای سابقهٔ قبلی با کارشناس خود تماس بگیرید.
+          </div>
+        </div>
+      </div>
+      <div class="portal-dash__table-wrap">
+        <table class="portal-table">
+          <thead>
+            <tr>
+              <th>سالن / دورهٔ جاری</th>
+              <th>آخرین شستشو</th>
+              <th>آخرین ضدعفونی</th>
+              <th>نوع ضدعفونی‌کننده</th>
+              <th>وضعیت</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
 };
 
 // مقایسه با استاندارد نژاد — از /dashboard/analysis (وزن واقعی vs هدف)
@@ -1204,8 +1364,8 @@ export const renderStandardsChart = (analysis = {}, opts = {}) => {
   ];
 
   return dashboardLineChart(series, {
-    title: `مقایسه با استاندارد ${text(flock.flock && flock.flock.breedName) || "نژاد"} (گرم)`,
-    unit: "گرم",
+    title: `مقایسه با استاندارد ${text(flock.flock && flock.flock.breedName) || "نژاد"} (کیلوگرم)`,
+    unit: "کیلوگرم",
   });
 };
 
@@ -1220,7 +1380,7 @@ export const buildDashboardCsv = (data = {}) => {
     "گله/سالن",
     "جوجه‌ریزی",
     "هفته",
-    "وزن (گرم)",
+    "وزن (کیلوگرم)",
     "تلفات",
     "دان (کیلوگرم)",
   ];

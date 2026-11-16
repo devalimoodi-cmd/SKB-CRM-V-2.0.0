@@ -22,10 +22,14 @@
 // ============================================================
 import { portalApi } from "./portal.api.js";
 import {
+  faNumber,
+  formatFcrFa,
+  jalaliDate,
   renderNotice,
   renderEmpty,
   renderFlockList,
   renderWeekList,
+  renderHygieneView,
 } from "./portal.renderer.js";
 import {
   PAYLOAD_LABEL,
@@ -85,13 +89,15 @@ export const VIEW_TABS = {
     statusId: "portalPlacementsStatus",
     requires: "customer.portal.farm",
   },
-  soon: {
+  // ✅ موج ۱۴.۱ — «ضدعفونی دوره» از «به‌زودی» بیرون آمد.
+  //    داده از GET /portal/farm/options (halls[].hygiene) می‌آید و
+  //    فقط آخرین وضعیت ثبت‌شدهٔ هر سالن نمایش داده می‌شود.
+  hygiene: {
     permission: "customer.portal.menu.hatchery.hygiene",
-    permissionAny: ["customer.portal.menu.hatchery.hygiene"],
-    title: "به‌زودی",
-    bodyId: "portalSoonBody",
-    statusId: "",
-    requires: "",
+    title: "ضدعفونی دوره",
+    bodyId: "portalHygieneBody",
+    statusId: "portalHygieneStatus",
+    requires: "customer.portal.farm",
   },
   // ✅ ۱۳.۱۹ — «پایان دوره»: فهرست دوره‌های بسته‌شده + شاخص‌های نهایی
   completion: {
@@ -116,17 +122,6 @@ export const VIEW_TABS = {
   },
   // ✅ ۱۳.۲۱ — «ارسال تیکت» (منطق و رندر در portal.tickets.js)
   tickets: TICKETS_TAB,
-};
-
-// متن «به‌زودی» — به تفکیک مسیر (صادقانه: چه چیزی نیست و چرا)
-// ✅ ۱۳.۱۹: «پایان دوره» و «گزارش نهایی دوره» پنل واقعی گرفتند و از
-//    این فهرست بیرون رفتند؛ فقط «ضدعفونی دوره» ماند (بدون جدول تاریخچه).
-export const SOON_VIEWS = {
-  "#/hatchery/hygiene": {
-    title: "ضدعفونی دوره",
-    lead: "تاریخچهٔ ضدعفونی هر دوره در پورتال نمایش داده نمی‌شود.",
-    text: "در پایگاه داده فقط «وضعیت فعلی» بهداشت هر سالن نگه‌داری می‌شود، نه سابقهٔ دوره‌به‌دوره؛ بنابراین نمودار تاریخچه ساخته نمی‌شود و دادهٔ ساختگی هم نشان نمی‌دهیم. وضعیت فعلی هر سالن را از «مزرعهٔ من → بهداشت» ببینید و سابقهٔ قبلی را از کارشناس خود بخواهید.",
-  },
 };
 
 // برچسب فارسی فیلدها — تنها منبع: portal.payload.js
@@ -156,18 +151,24 @@ const esc = (value) =>
 
 const payloadDataOf = (payload) => (payload && payload.data ? payload.data : {});
 
-// عدد خوانا (اعداد لاتین با جداکننده)
+// عدد خوانا — ارقام فارسی + جداکنندهٔ هزارگان (موج ۱۳.۲۵)
+//  ⚠️ قبلاً `toLocaleString("en-US")` بود ⇒ در دل متن فارسی «1,234»
+//  دیده می‌شد و با بقیهٔ صفحه (ارقام فارسی) ناهمگون بود.
+//  قرارداد خروجی این تابع: رشتهٔ خالی برای مقدار نامعتبر (چون بعضی
+//  فراخوان‌ها `num(x) || esc(raw)` می‌نویسند).
 const num = (value) => {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return "";
-  return parsed.toLocaleString("en-US");
+  const out = faNumber(value);
+  return out === "—" ? "" : out;
 };
 
-// تاریخ ISO → رشتهٔ کوتاه (بدون وابستگی به datepicker)
+// تاریخ ISO → تاریخ شمسی کوتاه («۱۴۰۴/۰۸/۱۲»)
+//  ⚠️ قبلاً ISO خام («2025-03-01») در دل متن فارسی چاپ می‌شد.
+//  اگر ورودی ISO نباشد، همان مقدار پاک‌شده برمی‌گردد (بدون شکستن).
 const dateOf = (value) => {
   const raw = String(value ?? "").trim();
   if (!raw) return "";
-  return raw.length >= 10 ? raw.slice(0, 10) : raw;
+  const jalali = jalaliDate(raw);
+  return jalali === "—" ? raw.slice(0, 10) : jalali;
 };
 
 // بله/خیر برای فیلدهای boolean
@@ -628,22 +629,6 @@ export const renderPlacementsView = ({
 };
 
 // ============================================================
-// ۴) «به‌زودی» — بدون هیچ درخواست/دادهٔ ساختگی
-// ============================================================
-export const renderSoonView = (route) => {
-  const conf = SOON_VIEWS[route] || {
-    title: "به‌زودی",
-    lead: "این بخش هنوز در پورتال فعال نشده است.",
-    text: "دادهٔ این بخش پس از افزودن مسیر رسمی پورتال (با همان کنترل دسترسی) نمایش داده می‌شود.",
-  };
-  return `<div class="portal-views__soon" data-view-soon="${esc(route)}">
-    <p><strong>${esc(conf.title)}</strong></p>
-    <p>${esc(conf.lead)}</p>
-    <p>${esc(conf.text)}</p>
-  </div>`;
-};
-
-// ============================================================
 // ۵) «پایان دوره» — فهرست دوره‌های بسته‌شده (✅ ۱۳.۱۹)
 // ------------------------------------------------------------
 //  🔑 برچسب/یکای هر شاخص از پاسخ سرور (meta.metrics) می‌آید ⇒ این
@@ -654,6 +639,9 @@ const metricText = (metric, value) => {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return esc(value);
   if (metric && metric.kind === "int") return num(Math.round(parsed));
+  if (metric && /(^|_)fcr$/.test(String(metric.key || ""))) {
+    return formatFcrFa(parsed);
+  }
   const digits =
     metric && Number.isInteger(metric.digits) ? metric.digits : 2;
   return num(Number(parsed.toFixed(digits)));
@@ -948,7 +936,9 @@ const compareRow = (label, computed, stored, digits = 2) => {
   const text = (value) =>
     value === null || value === undefined || value === ""
       ? "—"
-      : num(Number(Number(value).toFixed(digits)));
+      : label.includes("ضریب تبدیل")
+        ? formatFcrFa(value)
+        : num(Number(Number(value).toFixed(digits)));
   return `<tr>
     <th scope="row">${esc(label)}</th>
     <td>${text(computed)}</td>
@@ -1261,6 +1251,7 @@ export const portalViewsMixin = {
               accId: accNode
                 ? String(accNode.getAttribute("data-acc-id") || "").trim()
                 : "",
+              weekNumber: action.getAttribute("data-farm-week-number") || "",
               origin: action,
             },
           );
@@ -1280,6 +1271,24 @@ export const portalViewsMixin = {
     bindFarmActions(this.el(VIEW_TABS.units.bodyId));
     bindFarmActions(this.el(VIEW_TABS.halls.bodyId));
     bindFarmActions(this.el(VIEW_TABS.placements.bodyId));
+    // ✅ دکمه‌های «ثبت/ویرایش هفته» در خط زمانی مدیریت هفتگی
+    bindFarmActions(this.el("portalWeeksList"));
+
+    // ✅ فیلتر گله در خط زمانی مدیریت هفتگی (فقط نمایش؛ هیچ درخواستی ندارد)
+    const weeksList = this.el("portalWeeksList");
+    if (weeksList) {
+      weeksList.addEventListener("change", (event) => {
+        const target = event.target;
+        if (!target || !target.matches || !target.matches("[data-week-flock-filter]")) {
+          return null;
+        }
+        const selected = String(target.value || "").trim();
+        Array.from(weeksList.querySelectorAll("[data-week-flock-group]")).forEach((node) => {
+          node.hidden = Boolean(selected) && node.getAttribute("data-week-flock-group") !== selected;
+        });
+        return null;
+      });
+    }
 
     // ✅ ۱۳.۲۱ — دادهٔ هر سالن فقط با «باز شدن» همان <details> گرفته
     //  می‌شود (همان درس ۱۳.۱۷: صفر درخواست برای سالن بسته).
@@ -1377,7 +1386,7 @@ export const portalViewsMixin = {
     if (key === "completion") return this.loadCompletionView();
     if (key === "finalReport") return this.loadFinalReportView();
     if (key === "tickets") return this.loadTicketsView();
-    if (key === "soon") return this.loadSoonView();
+    if (key === "hygiene") return this.loadHygieneView();
     // مدارک/پروفایل/داشبورد ⇒ همان منطق لایه‌های قبلی
     return portalFarmMixin.loadExtraTab.call(this, key);
   },
@@ -1742,6 +1751,9 @@ export const portalViewsMixin = {
       state.loaded = true;
       this.setExtraStatus("completion", "ready");
       this.renderCompletion();
+      if (typeof this.loadCompletionRequestForm === "function") {
+        this.loadCompletionRequestForm();
+      }
     } catch (error) {
       state.loaded = true;
       this.setExtraStatus("completion", "error", viewErrorMessage(error));
@@ -1778,20 +1790,43 @@ export const portalViewsMixin = {
     decorateTables(body);
   },
 
-  // ===== ۴) «به‌زودی» (بدون درخواست) =====
-  loadSoonView() {
-    const entry = this.routeEntry || null;
-    return this.renderSoon(entry && entry.route ? entry.route : "");
+  // ===== ۴) «ضدعفونی دوره» — آخرین وضعیت هر سالن (✅ ۱۴.۱) =====
+  //  🔒 منبع: همان GET /portal/farm/options (halls[].hygiene)؛ هیچ
+  //     درخواست/مسیر تازه‌ای ساخته نمی‌شود و تاریخچه‌ای ادعا نمی‌شود.
+  async loadHygieneView() {
+    const state = this.extra.hygiene;
+    if (!state || state.loading) return null;
+
+    if (!this.canViewContent(VIEW_TABS.hygiene)) {
+      state.loaded = true;
+      this.setExtraStatus("hygiene", "ready");
+      this.renderViewDenied("hygiene");
+      return null;
+    }
+
+    state.loading = true;
+    this.setExtraStatus("hygiene", "loading");
+    try {
+      const options = await this.farmOptionsCached();
+      state.options = options || {};
+      state.loaded = true;
+      this.renderHygiene();
+      this.setExtraStatus("hygiene", "ready");
+    } catch (error) {
+      state.loaded = true;
+      this.setExtraStatus("hygiene", "error", viewErrorMessage(error));
+    } finally {
+      state.loading = false;
+    }
+    return state.options;
   },
 
-  renderSoon(route) {
-    const key = String(route || "");
-    const body = this.el(VIEW_TABS.soon.bodyId);
-    if (body) body.innerHTML = renderSoonView(key);
-    const title = this.el("portalSoonTitle");
-    const conf = SOON_VIEWS[key];
-    if (title) title.textContent = conf ? conf.title : VIEW_TABS.soon.title;
-    return key;
+  renderHygiene() {
+    const state = this.extra.hygiene;
+    const body = this.el(VIEW_TABS.hygiene.bodyId);
+    if (!state || !body) return;
+    body.innerHTML = renderHygieneView(state.options || {});
+    decorateTables(body);
   },
 
   // ===== ۶) «گزارش نهایی دوره» (✅ ۱۳.۱۹) =====
@@ -1940,7 +1975,10 @@ export const portalViewsMixin = {
       return "halls";
     }
 
-    if (entry.panel === "soon") return this.renderSoon(entry.route);
+    if (entry.panel === "hygiene") {
+      if (state.hygiene && state.hygiene.loaded) this.renderHygiene();
+      return "hygiene";
+    }
 
     // ✅ ۱۳.۱۹: بازگشت به این دو پنل، درخواست دوباره نمی‌فرستد
     if (entry.panel === "completion" && state.completion && state.completion.loaded) {

@@ -647,15 +647,9 @@ check(
 );
 
 check(
-  "مسیر: ۲۲ GET خواندنی + نوشتن‌های محدود (پروفایل ۳ + مدارک ۲ + فارم ۲ · بدون PUT)",
-  // ✅ موج ۱۳.۸: ۸ مسیر خواندنی قبلی + پروفایل + چهار مسیر داشبورد = ۱۳
-  // ✅ موج ۱۳.۱۰: دو GET مدارک (فهرست + فایل) ⇒ ۱۵
-  // ✅ موج ۱۳.۱۱: دو GET درخواست‌های فارم (options + requests) ⇒ ۱۷
-  // ✅ موج ۱۳.۱۳: یک GET جزئیات سالن (/farm/halls/:id) ⇒ ۱۸
-  // ✅ موج ۱۳.۱۴: یک GET جزئیات دوره (/farm/placements/:id) ⇒ ۱۹
-  // ✅ موج ۱۳.۱۵: یک GET جزئیات هفته (/farm/weeklies/:id) ⇒ ۲۰
-  // ✅ موج ۱۳.۱۹: دو GET «پایان دوره» (/completions + /completions/:id) ⇒ ۲۲
-  (SRC.routes.match(/router\.get\(/g) || []).length === 22 &&
+  "مسیر: ۲۳ GET خواندنی + نوشتن‌های محدود (پروفایل ۳ + مدارک ۲ + فارم ۲ · بدون PUT)",
+  // ✅ موج ۱۳.۲۱: یک GET پیش‌نمایش پایان دوره اضافه شد ⇒ ۲۳
+  (SRC.routes.match(/router\.get\(/g) || []).length === 23 &&
     (SRC.routes.match(/router\.patch\(/g) || []).length === 1 &&
     // ۲ پروفایل/موبایل + ۱ آپلود مدرک + ۲ درخواست فارم (ثبت/لغو)
     (SRC.routes.match(/router\.post\(/g) || []).length === 5 &&
@@ -681,7 +675,7 @@ check(
     /chainFor\("PORTAL_ME"\)/.test(SRC.routes) &&
     (SRC.routes.match(/\.\.\.chainFor\("[A-Z0-9_]+"\)/g) || []).length ===
       portalSchema.PORTAL_TOTALS.endpoints &&
-    portalSchema.PORTAL_TOTALS.endpoints === 29,
+    portalSchema.PORTAL_TOTALS.endpoints === 30,
 );
 
 // ✅ ۱۳.۵ — هر تب پورتال کلید مجوز مستقل خودش را دارد
@@ -790,9 +784,10 @@ check(
   // ✅ موج ۱۳.۱۷: ۲۸ کلید «لایهٔ منوی» پورتال (۱۹۷ ⇒ ۲۲۵ / همان ۱۸ گروه)
   // ✅ موج ۱۳.۱۹: ۲ کلید «پایان دوره» و «گزارش تفصیلی» (۲۲۵ ⇒ ۲۲۷)
   // ⚠️ موج ۱۳.۲۱: ۴ کلید منوی حذف‌شده − ۲ کلید تازهٔ «تیکت» ⇒ ۲۲۵
-  catalog.TOTAL_PERMISSIONS === 225 &&
-    catalog.PERMISSION_GROUPS.length === 18 &&
-    /TOTAL_PERMISSIONS === 225 && catalog\.PERMISSION_GROUPS\.length === 18/.test(
+  // ✅ فاز ۱۴.۰: ۳ کلید «محتوای سایت» + یک گروه (۲۲۵ ⇒ ۲۲۸ / ۱۹)
+  catalog.TOTAL_PERMISSIONS === 228 &&
+    catalog.PERMISSION_GROUPS.length === 19 &&
+    /TOTAL_PERMISSIONS === 228 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
       SRC.permissionsTest,
     ),
   `keys=${catalog.TOTAL_PERMISSIONS} groups=${catalog.PERMISSION_GROUPS.length}`,
@@ -1429,11 +1424,13 @@ const hasInfoPagesCssLink = (html) =>
   /href="[^"]*styles\/info-pages\.css"/.test(html);
 
 check(
-  "۱۳.۵.۱ · صفحهٔ پورتال: استایل مودال پیام‌ها (styles/info-pages.css) لود می‌شود",
-  hasHeaderCssLink(SRC.portalHtml) &&
-    hasInfoPagesCssLink(SRC.portalHtml) &&
-    /\.msg-modal-overlay\s*\{[^}]*position:\s*fixed/.test(SRC.infoPagesCss) &&
-    /\.msg-modal-overlay\s*\{[^}]*display:\s*none/.test(SRC.infoPagesCss),
+  "بازطراحی · صفحهٔ پورتال هدر/فوتر سایت را لود نمی‌کند (پوستهٔ اپ مستقل)",
+  !hasHeaderCssLink(SRC.portalHtml) &&
+    !hasInfoPagesCssLink(SRC.portalHtml) &&
+    !/id="main-header"/.test(SRC.portalHtml) &&
+    !/id="main-footer"/.test(SRC.portalHtml) &&
+    /class="portal-appbar"/.test(SRC.portalHtml) &&
+    /id="portalBottomNav"/.test(SRC.portalHtml),
 );
 
 const portalPagesDir = path.join(ROOT, "Frontend/src/pages");
@@ -1645,7 +1642,6 @@ check(
     'id="portalProfileStatus"',
     'id="portalProfileBody"',
     'id="portalDashboardStatus"',
-    'id="portalDashboardSummary"',
     'id="portalDashboardOptions"',
     'id="portalDashboardCharts"',
     'id="portalDashboardStandards"',
@@ -2401,9 +2397,9 @@ check(
 );
 
 check(
-  "۱۳.۱۱ · سقف‌ها: ۱۰ درخواست در انتظار · ۸KB payload · دلیل رد اجباری",
+  "۱۳.۱۱ · سقف‌ها: ۱۰ درخواست در انتظار · ۳۲KB payload · دلیل رد اجباری",
   /const MAX_PENDING_REQUESTS = 10;/.test(SRC.farmRules) &&
-    /const MAX_PAYLOAD_BYTES = 8192;/.test(SRC.farmRules) &&
+    /const MAX_PAYLOAD_BYTES = 32768;/.test(SRC.farmRules) &&
     /const MIN_REASON_LENGTH = 3;/.test(SRC.farmRules) &&
     /too_many_pending/.test(SRC.farmService) &&
     /validateReason\(reason\)/.test(SRC.farmService),
@@ -2858,12 +2854,12 @@ const serverFarmRules = require("../Backend/services/portalRequestRules");
 const sortedText = (list = []) => [...list].sort().join(",");
 
 check(
-  "۱۳.۱۵ · هر ۱۸ نوع فرم دارد و گروه‌ها همهٔ نوع‌ها را می‌پوشانند",
-  farmRules.FARM_TYPE_KEYS.length === 18 &&
-    Object.keys(farmRules.FARM_FORM_SPEC).length === 18 &&
+  "۱۳.۱۵ · هر ۱۹ نوع فرم دارد و گروه‌ها همهٔ نوع‌ها را می‌پوشانند",
+  farmRules.FARM_TYPE_KEYS.length === 19 &&
+    Object.keys(farmRules.FARM_FORM_SPEC).length === 19 &&
     sortedText(farmRules.FARM_FORM_GROUPS.flatMap((group) => group.types)) ===
       sortedText(farmRules.FARM_TYPE_KEYS) &&
-    farmRules.FARM_FORM_GROUPS.length === 5,
+    farmRules.FARM_FORM_GROUPS.length === 6,
 );
 
 check(
@@ -2878,12 +2874,16 @@ check(
 check(
   "۱۳.۱۵ · کلیدهای payload کلاینت زیرمجموعهٔ فهرست سفید سرور است",
   serverFarmRules.REQUEST_TYPE_KEYS.every((type) => {
+    // فرم اختصاصی پایان دوره ساختار تودرتو دارد و از farmPayload عمومی
+    // استفاده نمی‌کند؛ اعتبارسنجی/پاک‌سازی آن در سرور جداگانه است.
+    if (type === "completion_submit") return true;
     const clientKeys = farmRules.FARM_PAYLOAD_KEYS[type] || [];
     const serverKeys = serverFarmRules.ALLOWED_PAYLOAD_KEYS[type] || [];
     return clientKeys.length > 0 && clientKeys.every((key) => serverKeys.includes(key));
   }) &&
     // تنها «تنگ‌کردن» عمدی: chick_placement_id در ویرایش هفته فقط انتخاب UI است
     serverFarmRules.REQUEST_TYPE_KEYS
+      .filter((type) => type !== "completion_submit")
       .map((type) => {
         const client = farmRules.FARM_PAYLOAD_KEYS[type] || [];
         const missing = (serverFarmRules.ALLOWED_PAYLOAD_KEYS[type] || []).filter(
@@ -2892,8 +2892,10 @@ check(
         return missing.length ? `${type}:${missing.join("/")}` : "";
       })
       .filter(Boolean)
-      .join(",") === "weekly_update:chick_placement_id" &&
+      .join(",") ===
+      "weekly_create:suggestion_ids,weekly_update:chick_placement_id/suggestion_ids" &&
     !farmRules.FARM_PAYLOAD_KEYS.weekly_update.includes("chick_placement_id") &&
+    !farmRules.FARM_PAYLOAD_KEYS.weekly_create.includes("suggestion_ids") &&
     farmRules.FARM_PAYLOAD_KEYS.weekly_delete.join(",") === "weekly_id,note",
 );
 

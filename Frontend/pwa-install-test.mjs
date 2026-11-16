@@ -17,6 +17,12 @@
 //      idempotent، بدون alert و بدون کش‌کردن دادهٔ مشتری
 //   ۵) sw.js همان قاعدهٔ دادهٔ ۱۳.۸/۱۳.۹ را نگه داشته است
 //   ۶) اسکریپت ساخت آیکون‌ها موجود است (بازتولیدپذیری)
+//   ۷) ✅ ۱۳.۲۵.۱ — تزریق سراسری manifest + ثبت service worker در
+//      server.js (هر صفحه‌ای که کاربر باز می‌کند نصب‌پذیر است)، چیپ
+//      نصب برای صفحه‌های بدون UI، و TTL برای «بستن» نوار پورتال.
+//   ۸) ✅ ۱۳.۲۵.۲ — «پرمپت می‌آید ولی نصب نمی‌شود»: سقف زمانی برای
+//      userChoice، عدم پاک‌کردن زودهنگام رویداد نصب، راهنمای دستی
+//      (اندروید/iOS)، تشخیص localhost روی گوشی و عیب‌یاب ?pwa=debug.
 //
 //  اجرا:  npm run test:pwa       (در پوشهٔ Frontend)
 // ============================================================
@@ -272,6 +278,307 @@ check(
     SERVER_SRC,
   ) &&
     exists("Frontend/src/assets/images/pwa/icon-192.png"),
+);
+
+// ============================================================
+// ۸) ✅ ۱۳.۲۵.۱ — نصب‌پذیری روی «هر» صفحه (ریشهٔ سایت هم)
+// ------------------------------------------------------------
+//  باگ واقعی: manifest فقط در login.html و portal.html بود؛ کاربری
+//  که `/` (dashboard.html) را باز می‌کرد، سندِ جاری‌اش manifest
+//  نداشت ⇒ Chrome رویداد نصب نمی‌داد (حتی با SW ثبت‌شده).
+//  راه‌حل: تزریق idempotent در server.js (تنها نقطهٔ سرو HTML).
+// ============================================================
+check(
+  "۱۳.۲۵.۱ · server.js: تزریق سراسری تگ‌های PWA (manifest/theme-color/آیکون اپل)",
+  /const PWA_HEAD_TAGS = \[/.test(SERVER_SRC) &&
+    SERVER_SRC.includes('rel="manifest" href="/manifest.webmanifest"') &&
+    SERVER_SRC.includes('name="theme-color"') &&
+    SERVER_SRC.includes("apple-mobile-web-app-capable") &&
+    SERVER_SRC.includes("apple-touch-icon-180.png"),
+
+);
+
+check(
+  "۱۳.۲۵.۱ · server.js: تزریق در همان نقطهٔ سرو صفحه‌ها وصل شده (چوک‌پوینت واحد)",
+  /const injectPwaTags = \(html, filePath\) =>/.test(SERVER_SRC) &&
+    /injectPwaTags\(\s*\n?\s*injectPageLoader\(/.test(SERVER_SRC) &&
+    /res\.send\(renderPageHtml\(html, filePath/.test(SERVER_SRC),
+);
+
+check(
+  "۱۳.۲۵.۱ · server.js: تزریق idempotent است (هر تگ فقط اگر نبود)",
+  /PWA_HEAD_TAGS\.filter\(\(spec\) => !spec\.present\.test\(output\)\)/.test(
+    SERVER_SRC,
+  ) && /hasBootstrap/.test(SERVER_SRC) && /hasOwnRegistration/.test(SERVER_SRC),
+);
+
+check(
+  "۱۳.۲۵.۱ · server.js: استثناها فقط ۳ صفحهٔ غیرمرتبط با نصب (ادمین/راه‌اندازی/۴۰۴)",
+  /const PWA_SKIP_PAGES = \["admin-panel\.html", "setup-admin\.html", "404\.html"\]/.test(
+    SERVER_SRC,
+  ),
+);
+
+check(
+  "۱۳.۲۵.۱ · server.js: اسکریپت ثبت SW فقط وقتی صفحه خودش ثبت نمی‌کند تزریق می‌شود",
+  /const PWA_BOOTSTRAP_SCRIPT = `<script type="module" src="\/core\/services\/pwa\.service\.js"><\/script>`/.test(
+    SERVER_SRC,
+  ) &&
+    /if \(!hasBootstrap && !hasOwnRegistration\)/.test(SERVER_SRC) &&
+    /output\.replace\(\/<\\\/body>\/i,/.test(SERVER_SRC),
+);
+
+const PORTAL_EXTRA = read("Frontend/src/features/portal/portal.extra.js");
+
+check(
+  "۱۳.۲۵.۱ · pwa.service.js: چیپ نصب برای صفحه‌های بدون UI (وگرنه preventDefault = بن‌بست)",
+  /const PWA_INSTALL_CHIP_ID = "skbInstallChip"/.test(PWA_SERVICE) &&
+    /const ensureInstallChip = \(doc =/.test(PWA_SERVICE) &&
+    /const hasPageInstallUi = \(doc\) =>/.test(PWA_SERVICE) &&
+    /const PWA_PAGE_INSTALL_UI = "\[data-portal-install\]"/.test(PWA_SERVICE) &&
+    /if \(hasPageInstallUi\(doc\)\) return null;/.test(PWA_SERVICE),
+);
+
+check(
+  "۱۳.۲۵.۱ · pwa.service.js: چیپ نصب دارد (action + close با aria-label + حداقل ۴۴px)",
+  /skb-install-chip__action/.test(PWA_SERVICE) &&
+    /skb-install-chip__close/.test(PWA_SERVICE) &&
+    /setAttribute\("aria-label", "بستن پیشنهاد نصب"\)/.test(PWA_SERVICE) &&
+    /\.skb-install-chip__action \{[^}]*min-height: 44px/.test(
+      read("Frontend/src/styles/global.css"),
+    ),
+);
+
+check(
+  "۱۳.۲۵.۱ · pwa.service.js: «بستن» چیپ فقط نشستی است (sessionStorage، نه بن‌بست دائمی)",
+  /const PWA_CHIP_CLOSED_KEY = "skb_install_chip_closed"/.test(PWA_SERVICE) &&
+    /window\.sessionStorage\.setItem\(PWA_CHIP_CLOSED_KEY, "1"\)/.test(
+      PWA_SERVICE,
+    ) &&
+    /window\.sessionStorage\.getItem\(PWA_CHIP_CLOSED_KEY\)/.test(PWA_SERVICE),
+);
+
+check(
+  "۱۳.۲۵.۱ · pwa.service.js: چیپ پس از نصب حذف می‌شود و لاگ تشخیصی در کنسول دارد",
+  /console\.info\("\[PWA\] beforeinstallprompt received"\)/.test(PWA_SERVICE) &&
+    /console\.info\("\[PWA\] appinstalled"\)/.test(PWA_SERVICE) &&
+    /\[PWA\] service worker registered/.test(PWA_SERVICE) &&
+    /removeInstallChip\(\);\n    try \{\n      window\.dispatchEvent\(new CustomEvent\("skb:installed"\)\)/.test(
+      PWA_SERVICE,
+    ),
+);
+
+check(
+  "۱۳.۲۵.۱ · portal.extra.js: «بستن» نوار TTL دارد (۷ روز) و مقدار قدیمی «1» منقضی است",
+  /const INSTALL_DISMISS_TTL_MS = 7 \* 24 \* 60 \* 60 \* 1000;/.test(PORTAL_EXTRA) &&
+    /const stamp = Number\(window\.localStorage\.getItem\(INSTALL_DISMISS_KEY\) \|\| 0\)/.test(
+      PORTAL_EXTRA,
+    ) &&
+    /return Date\.now\(\) - stamp < INSTALL_DISMISS_TTL_MS;/.test(PORTAL_EXTRA) &&
+    /window\.localStorage\.setItem\(INSTALL_DISMISS_KEY, String\(Date\.now\(\)\)\)/.test(
+      PORTAL_EXTRA,
+    ) &&
+    !/getItem\(INSTALL_DISMISS_KEY\) === "1"/.test(PORTAL_EXTRA),
+);
+
+// صفحه‌هایی که server.js باید برایشان تزریق کند — هیچ‌کدام نباید در استثناها باشند
+const PAGE_FILES = fs
+  .readdirSync(path.join(ROOT, "Frontend/src/pages"))
+  .filter((name) => name.endsWith(".html"));
+const SKIPPED = ["admin-panel.html", "setup-admin.html", "404.html"];
+
+check(
+  "۱۳.۲۵.۱ · همهٔ صفحه‌های pages/*.html به‌جز استثناهای اعلام‌شده تگ PWA می‌گیرند",
+  PAGE_FILES.length >= 10 &&
+    PAGE_FILES.every((name) => SKIPPED.includes(name) || /<html\b/i.test(read(`Frontend/src/pages/${name}`))),
+  `pages=${PAGE_FILES.length} skipped=${SKIPPED.length}`,
+);
+
+check(
+  "۱۳.۲۵.۱ · ریشهٔ سایت (‎/‎) همان dashboard.html است ⇒ تزریق شامل آن می‌شود",
+  /app\.get\("\/", \(req, res\) => \{\s*\n\s*res\.sendFile\(path\.join\(srcPath, "pages", "dashboard\.html"\)\)/.test(
+    SERVER_SRC,
+  ) && !SKIPPED.includes("dashboard.html"),
+);
+
+// ============================================================
+// ۹) ✅ ۱۳.۲۵.۲ — «پرمپت نصب می‌آید ولی نصب نمی‌شود»
+// ------------------------------------------------------------
+// سه خطای واقعی که این بخش قفل می‌کند:
+//   الف) `installPrompt = null` **قبل** از `prompt()` ⇒ اگر پرمپت خطا
+//        بدهد کاربر هیچ راهی برای تلاش دوباره ندارد و چیپ هم بی‌دلیل
+//        محو می‌شد.
+//   ب) `await userChoice` بدون سقف زمانی ⇒ اگر مرورگر پرمپت را نشان
+//        ندهد، Promise هرگز resolve نمی‌شود و دکمه «بی‌اثر» می‌ماند.
+//   ج) نادیده‌گرفتن نتیجه (accepted/dismissed) و نبود راهنمای دستی —
+//        مخصوصاً روی گوشی با آدرس `localhost` که نصب WebAPK اصلاً
+//        ممکن نیست (سرویس Google Play به localhost گوشی دسترسی ندارد).
+// ============================================================
+const GLOBAL_CSS = read("Frontend/src/styles/global.css");
+const PORTAL_CSS = read("Frontend/src/features/portal/portal.css");
+
+// بدنهٔ promptInstallFromChip تا لحظهٔ «رویداد مصرف شد»
+const chipFnStart = PWA_SERVICE.indexOf("const promptInstallFromChip = async () => {");
+const chipFnEnd = PWA_SERVICE.indexOf("// رویداد نصب یک‌بارمصرف است", chipFnStart);
+const chipFn = chipFnStart > -1 && chipFnEnd > chipFnStart
+  ? PWA_SERVICE.slice(chipFnStart, chipFnEnd)
+  : "";
+
+check(
+  "۱۳.۲۵.۲ · pwa.service.js: رویداد نصب پیش از نتیجهٔ پرمپت پاک نمی‌شود",
+  chipFn.includes("promptEvent.prompt();") &&
+    chipFn.includes("await readPromptOutcome(promptEvent)") &&
+    !chipFn.includes("installPrompt = null;") &&
+    chipFn.indexOf("promptEvent.prompt();") < chipFn.indexOf("await readPromptOutcome(promptEvent)"),
+);
+
+check(
+  "۱۳.۲۵.۲ · pwa.service.js: نتیجهٔ userChoice سقف زمانی دارد (۴ ثانیه، نه await بی‌پایان)",
+  /const PWA_PROMPT_TIMEOUT_MS = 4000;/.test(PWA_SERVICE) &&
+    /const readPromptOutcome = \(promptEvent\) =>/.test(PWA_SERVICE) &&
+    /setTimeout\(\(\) => finish\("timeout"\), PWA_PROMPT_TIMEOUT_MS\)/.test(PWA_SERVICE) &&
+    /finish\(\(result && result\.outcome\) \|\| "dismissed"\)/.test(PWA_SERVICE) &&
+    /clearTimeout\(timer\);/.test(PWA_SERVICE),
+);
+
+check(
+  "۱۳.۲۵.۲ · pwa.service.js: چیپ فقط با accepted حذف می‌شود؛ بقیهٔ حالت‌ها راهنما می‌گیرند",
+  /if \(outcome === "accepted"\) \{\s*\n\s*console\.info\("\[PWA\] install accepted"\);\s*\n\s*removeInstallChip\(\);/.test(
+    PWA_SERVICE,
+  ) &&
+    /\[PWA\] install not completed \(\$\{outcome\}\)/.test(PWA_SERVICE) &&
+    /renderInstallHelp\(document, outcome\);/.test(PWA_SERVICE) &&
+    /\[PWA\] install prompt unavailable/.test(PWA_SERVICE),
+);
+
+check(
+  "۱۳.۲۵.۲ · pwa.service.js: بلوک راهنما با role=note و aria-live از ابتدا در DOM است",
+  /const renderInstallHelp = \(/.test(PWA_SERVICE) &&
+    /setAttribute\("role", "note"\)/.test(PWA_SERVICE) &&
+    /setAttribute\("aria-live", "polite"\)/.test(PWA_SERVICE) &&
+    /help\.hidden = true;/.test(PWA_SERVICE) &&
+    /help\.hidden = false;/.test(PWA_SERVICE) &&
+    /className = "skb-install-chip__step"/.test(PWA_SERVICE),
+);
+
+check(
+  "۱۳.۲۵.۲ · pwa.service.js: راهنما گام‌های اندروید (⋮) و آیفون (Add to Home Screen) دارد",
+  /اندروید \(Chrome\): منوی ⋮ ← «نصب برنامه»/.test(PWA_SERVICE) &&
+    /آیفون \(Safari\): دکمهٔ اشتراک‌گذاری ← «Add to Home Screen»/.test(PWA_SERVICE),
+);
+
+check(
+  "۱۳.۲۵.۲ · pwa.service.js: localhost روی گوشی تشخیص داده می‌شود و پیام «HTTPS لازم است» می‌دهد",
+  /const PWA_LOCAL_HOSTS = \["localhost", "127\.0\.0\.1", "::1", "\[::1\]"\];/.test(PWA_SERVICE) &&
+    /const isLocalhostOnMobile = \(\) =>/.test(PWA_SERVICE) &&
+    /آدرس localhost روی گوشی نصب‌شدنی نیست؛ همین سایت را با یک آدرس HTTPS/.test(PWA_SERVICE),
+);
+
+check(
+  "۱۳.۲۵.۲ · pwa.service.js: عیب‌یاب diagnose() (manifest/آیکون/SW/outcome) با کلید ?pwa=debug",
+  /const diagnose = async \(\) =>/.test(PWA_SERVICE) &&
+    /const debugEnabled = \(\) =>/.test(PWA_SERVICE) &&
+    /new URLSearchParams\(window\.location\.search\)\.get\("pwa"\) === "debug"/.test(PWA_SERVICE) &&
+    /if \(debugEnabled\(\)\) void diagnose\(\);/.test(PWA_SERVICE) &&
+    /describeFetch\(icon\.src\)/.test(PWA_SERVICE) &&
+    /getRegistration\(PWA_SW_SCOPE\)/.test(PWA_SERVICE) &&
+    /console\.info\("\[PWA\] diagnose", report\)/.test(PWA_SERVICE),
+);
+
+check(
+  "۱۳.۲۵.۲ · pwa.service.js: diagnose/renderInstallHelp/isLocalhostOnMobile صادر می‌شوند",
+  /renderInstallHelp,\s*\n\s*hasPageInstallUi,/.test(PWA_SERVICE) &&
+    /diagnose,\s*\n\s*isLocalhostOnMobile,/.test(PWA_SERVICE) &&
+    /getLastPromptOutcome: \(\) => lastPromptOutcome/.test(PWA_SERVICE) &&
+    /export \{[^}]*renderInstallHelp[^}]*diagnose[^}]*\};/.test(PWA_SERVICE),
+);
+
+// بدنهٔ promptInstall پورتال تا شروع readInstallOutcome
+const portalFnStart = PORTAL_EXTRA.indexOf("async promptInstall() {");
+const portalFnEnd = PORTAL_EXTRA.indexOf("// نتیجهٔ userChoice با سقف زمانی", portalFnStart);
+const portalFn =
+  portalFnStart > -1 && portalFnEnd > portalFnStart
+    ? PORTAL_EXTRA.slice(portalFnStart, portalFnEnd)
+    : "";
+
+check(
+  "۱۳.۲۵.۲ · portal.extra.js: نوار فقط با accepted مخفی می‌شود (نه بی‌قیدوشرط)",
+  portalFn.includes("installEvent.prompt();") &&
+    portalFn.includes("await this.readInstallOutcome(installEvent)") &&
+    portalFn.indexOf("this.installEvent = null;") > portalFn.indexOf("await this.readInstallOutcome") &&
+    /if \(outcome === "accepted"\) \{\s*\n\s*this\.hideInstallBox\(\);/.test(PORTAL_EXTRA) &&
+    /this\.showInstallHint\(outcome\);/.test(PORTAL_EXTRA),
+);
+
+check(
+  "۱۳.۲۵.۲ · portal.extra.js: نتیجهٔ userChoice سقف زمانی دارد و گام‌های راهنما ساخته می‌شوند",
+  /const INSTALL_PROMPT_TIMEOUT_MS = 4000;/.test(PORTAL_EXTRA) &&
+    /readInstallOutcome\(installEvent, timeoutMs = INSTALL_PROMPT_TIMEOUT_MS\)/.test(PORTAL_EXTRA) &&
+    /setTimeout\(\(\) => finish\("timeout"\), timeoutMs\)/.test(PORTAL_EXTRA) &&
+    /showInstallHint\(outcome\) \{/.test(PORTAL_EXTRA) &&
+    /className = "portal-install__step"/.test(PORTAL_EXTRA) &&
+    /آدرس localhost روی گوشی نصب‌شدنی نیست/.test(PORTAL_EXTRA) &&
+    /hint\.textContent = INSTALL_HINT_DEFAULT;/.test(PORTAL_EXTRA),
+);
+
+check(
+  "۱۳.۲۵.۲ · CSS: کارت راهنمای چیپ و گام‌های نوار پورتال استایل دارند و hidden را نمی‌شکنند",
+  /\.skb-install-chip\.is-blocked \{/.test(GLOBAL_CSS) &&
+    /\.skb-install-chip__help \{/.test(GLOBAL_CSS) &&
+    /\.skb-install-chip__help\[hidden\] \{\s*\n\s*display: none;/.test(GLOBAL_CSS) &&
+    /\.skb-install-chip__step \{/.test(GLOBAL_CSS) &&
+    /\.portal-install__hint\[hidden\] \{\s*\n\s*display: none;/.test(PORTAL_CSS) &&
+    /\.portal-install__step \{\s*\n\s*display: block;/.test(PORTAL_CSS),
+);
+
+check(
+  "۱۳.۲۵.۲ · هیچ دیالوگ بومی (alert/confirm) برای خطای نصب اضافه نشده است",
+  !/(^|[^.\w])alert\(/m.test(PWA_SERVICE) &&
+    !/(^|[^.\w])alert\(/m.test(PORTAL_EXTRA) &&
+    /"no-alert": "error"/.test(read("Frontend/eslint.config.js")),
+);
+
+// ============================================================
+// ۱۰) ✅ ۱۳.۲۶ — صفحه‌های اطلاعاتی «درون اپ» (و نه در کش)
+// ------------------------------------------------------------
+//  چرا؟ کاربرِ اپ نصب‌شده هیچ راهی به About/Help/Contact نداشت و
+//  برای دیدنشان باید آدرس را دستی می‌زد. راه‌حل: همان سه صفحهٔ
+//  کامل (در scope مانیفست) از منوی پورتال و میان‌برهای مانیفست
+//  باز می‌شوند ⇒ همان پنجره، همان هدر/فوتر/تم، بدون تبِ تازه.
+//  🔒 و همچنان هیچ صفحه‌ای در sw.js کش نمی‌شود: نسخهٔ اطلاعاتی
+//     باید همیشه از شبکه بیاید (متن کهنه ≠ تجربهٔ آفلاین).
+// ============================================================
+const PORTAL_HTML_W1326 = read("Frontend/src/pages/portal.html");
+
+check(
+  "۱۳.۲۶ · manifest: سه میان‌بر تازه در scope اپ (همان پنجره)",
+  Boolean(manifest) &&
+    Array.isArray(manifest.shortcuts) &&
+    ["/help", "/contact", "/about"].every((url) =>
+      manifest.shortcuts.some((item) => item && item.url === url),
+    ) &&
+    manifest.scope === "/",
+);
+
+check(
+  "بازطراحی · portal.html: میان‌برهای صفحه‌های اطلاعاتی از پورتال حذف شده‌اند",
+  !/portal-quick/.test(PORTAL_HTML_W1326) &&
+    !/href="\/(help|contact|about)"/.test(PORTAL_HTML_W1326) &&
+    /id="portalBottomNav"/.test(PORTAL_HTML_W1326) &&
+    /class="portal-appbar"/.test(PORTAL_HTML_W1326),
+);
+
+check(
+  "۱۳.۲۶ · سه صفحهٔ اطلاعاتی یک نوار جابه‌جایی مشترک دارند",
+  ["about", "help", "contact"].every((key) =>
+    read(`Frontend/src/pages/${key}.html`).includes('class="info-tabs"'),
+  ),
+);
+
+check(
+  "۱۳.۲۶ · sw.js: صفحه‌های اطلاعاتی هرگز کش نمی‌شوند (قاعدهٔ ۱۳.۸)",
+  /const SHELL_ASSETS = \["\/offline\.html"\];/.test(read("Frontend/src/public/sw.js")) &&
+    !/"\/(portal|about|help|contact)(\.html)?"/.test(read("Frontend/src/public/sw.js")),
 );
 
 // ============================================================

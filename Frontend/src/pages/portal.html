@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <title>پورتال مشتری | سامانه مدیریت مشتریان ستاره کیان بیرجند</title>
 
@@ -26,17 +26,9 @@
     <!-- ===== Core Styles ===== -->
     <link rel="stylesheet" href="/styles/global.css">
 
-    <!-- ===== Layouts ===== -->
-    <link rel="stylesheet" href="./../shared/layouts/Header/header.css">
-    <link rel="stylesheet" href="./../shared/layouts/Footer/footer.css">
-
-    <!-- ===== استایل مودال‌های هدر (۱۳.۵.۱) =====
-         ⚠️ پارشال هدر مودال «نظرات و پیشنهادات» (#messageThreadModal) را
-         تزریق می‌کند و استایل آن (.msg-modal-overlay با position:fixed،
-         فرم .info-form و حباب‌های گفتگو .msg-*) فقط در همین فایل است.
-         بدون آن، مودال به‌صورت یک بلوک خام داخل هدرِ چسبان می‌افتد و کل
-         صفحه را به‌هم می‌ریزد. -->
-    <link rel="stylesheet" href="/styles/info-pages.css">
+    <!-- ===== Layouts =====
+         ✅ بازطراحی پورتال — هدر/فوتر سایت عمداً لود نمی‌شوند.
+         پوستهٔ مستقل اپ (App Bar + Bottom Nav + Drawer) در portal.app.css است. -->
 
     <!-- ===== Feature Styles ===== -->
     <link rel="stylesheet" href="/features/portal/portal.css">
@@ -47,13 +39,29 @@
     <link rel="stylesheet" href="/features/portal/portal.inline.css">
     <!-- ✅ موج ۱۳.۲۳ — جعبهٔ نمودارهای Chart.js (ارتفاع صریح canvas) -->
     <link rel="stylesheet" href="/features/portal/portal.charts.css">
+    <!-- ✅ تقویم شمسی سراسری پورتال -->
+    <link rel="stylesheet" href="./../../node_modules/persian-datepicker/dist/css/persian-datepicker.min.css">
+    <!-- ✅ موج ۱۳.۲۶ — لایهٔ بصری تازه (هیرو گرادیانی، KPI اکسنت‌دار،
+         سری «راهنما و پشتیبانی»، اسکلتون بارگذاری). فایل جدا تا
+         گاردهای اندازه/توازنِ portal.css همچنان معتبر بمانند.
+         ⚠️ عمداً **قبل از** portal.responsive.css لینک می‌شود تا لایهٔ
+         ریسپانسیو آخرین و غالب بماند. -->
+    <link rel="stylesheet" href="/features/portal/portal.ui.css">
+
     <!-- ✅ موج ۱۳.۲۳ — لایهٔ ریسپانسیو (آخر از همه تا غالب باشد) -->
     <link rel="stylesheet" href="/features/portal/portal.responsive.css">
+    <!-- ✅ بازطراحی — پوستهٔ اپلیکیشن (App Bar / Bottom Nav / Drawer) -->
+    <link rel="stylesheet" href="/features/portal/portal.app.css">
 
     <link rel="icon" type="image/png" href="/assets/images/favicon.ico">
 </head>
 
-<body>
+<body data-layout="app">
+    <!-- ✅ موج ۱۳.۲۵ — «پرش به محتوای اصلی»
+         کاربر کیبورد/صفحه‌خوان پیش‌تر باید از هدر و کل منوی پورتال
+         (ده‌ها لینک) Tab می‌زد تا به محتوا برسد. -->
+    <a class="portal-skip" href="#portalMain">پرش به محتوای اصلی</a>
+
     <!-- ===== پیام «دسترسی بسته» (fallback گیت مجوز) ===== -->
     <div id="portalDenied" class="portal-page" style="display: none;">
         <div class="portal-notice portal-notice--error" role="status">
@@ -67,9 +75,6 @@
         </div>
     </div>
 
-    <!-- ===== HEADER ===== -->
-    <header id="main-header"></header>
-
     <!-- ===== پورتال =====
          ⚠️ تا ۱۳.۷ این صفحه کاملاً «فقط خواندنی» بود. از موج ۱۳.۸ تنها
          استثناها: ویرایش «پروفایل من» (PATCH با فهرست سفید) و تغییر
@@ -79,13 +84,37 @@
          (src/public/offline.html). نوار هم فرم ندارد.
          لودر سیستمی از سمت Frontend/server.js تزریق و با اسکریپت پایین
          همین صفحه (overlay#pageLoadingOverlay) مخفی می‌شود. ===== -->
-    <main id="portalRoot" class="portal-page" data-portal-state="loading"
+    <main id="portalRoot" class="portal-page portal-app" data-portal-state="loading"
         data-permission="customer.portal.view" data-permission-fallback="#portalDenied">
 
-        <!-- جای پیام‌ها: بدون پروندهٔ متصل / خطای شبکه -->
-        <div id="portalStatus" class="portal-status"></div>
+        <!-- ===== App Bar — هدر سایت نیست؛ نوار کوچک خود اپ ===== -->
+        <header class="portal-appbar" id="portalAppbar">
+            <button type="button" class="portal-appbar__menu" id="portalNavToggle"
+                aria-controls="portalNavPanel" aria-expanded="false" aria-label="باز کردن منوی پورتال">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+            <div class="portal-appbar__titles">
+                <span class="portal-appbar__eyebrow" id="portalAppName">پورتال مشتری</span>
+                <strong class="portal-appbar__title" id="portalNavCurrent">داشبورد</strong>
+            </div>
+            <div class="portal-appbar__actions">
+                <button type="button" class="portal-appbar__icon" id="portalThemeToggle"
+                    aria-label="تغییر تم روشن و تیره" title="تغییر تم">
+                    <i class="fas fa-moon" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="portal-appbar__avatar" id="portalDrawerProfile"
+                    aria-label="باز کردن پروندهٔ من" title="پروندهٔ من">
+                    <i class="fas fa-user" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
 
-        <div id="portalContent" class="portal-content">
+        <div id="portalContent" class="portal-content portal-app__content">
+            <!-- جای پیام‌ها: بدون پروندهٔ متصل / خطای شبکه
+                 ✅ موج ۱۳.۲۵ — این تنها «ناحیهٔ زندهٔ» صفحه است: پیام‌های
+                 وضعیت باید اعلام شوند، ولی سرصفحه/کارت‌ها نباید در هر
+                 بارگذاری دوباره خوانده شوند. -->
+            <div id="portalStatus" class="portal-status" role="status" aria-live="polite" aria-atomic="true"></div>
             <!-- ✅ موج ۱۳.۹ — نوار «نصب اپلیکیشن» (PWA)
                  🔒 هیچ فرمی در کار نیست؛ دو دکمهٔ type="button" و مدیریت در
                     portal.extra.js (data-portal-install / -dismiss).
@@ -107,39 +136,6 @@
                     </button>
                     <button type="button" class="portal-btn" data-portal-install-dismiss>بستن</button>
                 </div>
-            </div>
-
-            <!-- سرصفحهٔ پرونده -->
-            <section class="portal-hero" id="portalHero" aria-live="polite"></section>
-
-            <!-- کارت‌های آماری -->
-            <section class="portal-kpis" id="portalCounters" aria-live="polite"></section>
-
-            <!-- فهرست‌های کوتاه -->
-            <div class="portal-sections">
-                <section class="portal-card">
-                    <div class="portal-card__head">
-                        <i class="fas fa-egg"></i>
-                        <span>گله‌های من</span>
-                    </div>
-                    <ul class="portal-list" id="portalFlocks"></ul>
-                </section>
-
-                <section class="portal-card">
-                    <div class="portal-card__head">
-                        <i class="fas fa-chart-line"></i>
-                        <span>آخرین هفته‌های مدیریتی</span>
-                    </div>
-                    <ul class="portal-list" id="portalWeeks"></ul>
-                </section>
-
-                <section class="portal-card">
-                    <div class="portal-card__head">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>آخرین بازدیدها</span>
-                    </div>
-                    <ul class="portal-list" id="portalVisits"></ul>
-                </section>
             </div>
 
             <!-- ===== دادهٔ کامل پرونده (فاز ۱۳.۳) =====
@@ -165,23 +161,35 @@
                  ============================================================ -->
             <div class="portal-shell" id="portalShell">
                 <nav class="portal-nav" id="portalNav" aria-label="منوی پورتال مشتری" hidden>
-                    <!-- نوار بالای منو: در موبایل همبرگری، در دسکتاپ عنوان -->
-                    <div class="portal-nav__bar">
-                        <button type="button" class="portal-nav__toggle" id="portalNavToggle"
-                            aria-controls="portalNavPanel" aria-expanded="false">
-                            <i class="fas fa-bars" aria-hidden="true"></i>
-                            <span>منوی پورتال</span>
-                        </button>
-                        <span class="portal-nav__current" id="portalNavCurrent">داشبورد</span>
-                    </div>
                     <div class="portal-nav__backdrop" id="portalNavBackdrop" hidden></div>
 
-                    <div class="portal-nav__panel" id="portalNavPanel">
+                    <div class="portal-nav__panel" id="portalNavPanel" role="dialog" aria-modal="true"
+                        aria-label="منوی پورتال مشتری" tabindex="-1">
+                        <div class="portal-nav__drawer-head">
+                            <div class="portal-nav__drawer-user">
+                                <span class="portal-nav__drawer-avatar" aria-hidden="true">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                <span class="portal-nav__drawer-meta">
+                                    <strong id="portalDrawerName">پورتال مشتری</strong>
+                                    <small id="portalDrawerFarm">پروندهٔ مشتری</small>
+                                </span>
+                            </div>
+                            <button type="button" class="portal-nav__drawer-close" id="portalNavClose"
+                                aria-label="بستن منو">
+                                <i class="fas fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                        <!-- ✅ مشخصات مشتری در Drawer (از صفحهٔ خانه منتقل شد) -->
+                        <div class="portal-nav__profile-block">
+                            <section class="portal-hero portal-hero--drawer" id="portalHero"></section>
+                        </div>
+
                         <ul class="portal-nav__list" id="portalTabs">
                             <li class="portal-nav__item" data-portal-menu="dashboard">
                                 <a class="portal-nav__link" href="#/dashboard" data-portal-route="#/dashboard"
-                                    data-portal-tab="dashboard" data-permission="customer.portal.menu.dashboard"
-                                    aria-selected="true">
+                                    data-portal-tab="dashboard" data-permission="customer.portal.menu.dashboard">
                                     <i class="fas fa-chart-pie" aria-hidden="true"></i>
                                     <span>داشبورد</span>
                                 </a>
@@ -201,8 +209,7 @@
 
                             <li class="portal-nav__item" data-portal-menu="profile">
                                 <a class="portal-nav__link" href="#/profile" data-portal-route="#/profile"
-                                    data-portal-tab="profile" data-permission="customer.portal.menu.profile"
-                                    aria-selected="false">
+                                    data-portal-tab="profile" data-permission="customer.portal.menu.profile">
                                     <i class="fas fa-id-card" aria-hidden="true"></i>
                                     <span>پروندهٔ من</span>
                                 </a>
@@ -221,8 +228,7 @@
                             </li>
                             <li class="portal-nav__item" data-portal-menu="farm">
                                 <a class="portal-nav__link" href="#/farm" data-portal-route="#/farm"
-                                    data-portal-tab="units" data-permission="customer.portal.menu.farm"
-                                    aria-selected="false">
+                                    data-portal-tab="units" data-permission="customer.portal.menu.farm">
                                     <i class="fas fa-warehouse" aria-hidden="true"></i>
                                     <span>واحدهای من</span>
                                 </a>
@@ -246,8 +252,7 @@
 
                             <li class="portal-nav__item" data-portal-menu="hatchery">
                                 <a class="portal-nav__link" href="#/hatchery" data-portal-route="#/hatchery"
-                                    data-portal-tab="flocks" data-permission="customer.portal.menu.hatchery"
-                                    aria-selected="false">
+                                    data-portal-tab="flocks" data-permission="customer.portal.menu.hatchery">
                                     <i class="fas fa-egg" aria-hidden="true"></i>
                                     <span>جوجه‌ریزی</span>
                                 </a>
@@ -263,12 +268,11 @@
                                             data-permission="customer.portal.menu.hatchery.placements">دوره‌های جوجه‌ریزی</a>
                                     </li>
                                     <li>
-                                        <a class="portal-nav__sublink portal-nav__sublink--soon"
+                                        <a class="portal-nav__sublink"
                                             href="#/hatchery/hygiene" data-portal-route="#/hatchery/hygiene"
-                                            data-portal-tab="soon"
+                                            data-portal-tab="hygiene"
                                             data-permission="customer.portal.menu.hatchery.hygiene">
                                             ضدعفونی دوره
-                                            <span class="portal-nav__badge">به‌زودی</span>
                                         </a>
                                     </li>
                                     <li>
@@ -283,8 +287,7 @@
                             </li>
                             <li class="portal-nav__item" data-portal-menu="weekly">
                                 <a class="portal-nav__link" href="#/weekly" data-portal-route="#/weekly"
-                                    data-portal-tab="weeks" data-permission="customer.portal.menu.weekly"
-                                    aria-selected="false">
+                                    data-portal-tab="weeks" data-permission="customer.portal.menu.weekly">
                                     <i class="fas fa-chart-line" aria-hidden="true"></i>
                                     <span>مدیریت هفتگی</span>
                                 </a>
@@ -308,8 +311,7 @@
                                  باز می‌شوند، نه در شیت/مودال. -->
                             <li class="portal-nav__item" data-portal-menu="tickets">
                                 <a class="portal-nav__link" href="#/tickets" data-portal-route="#/tickets"
-                                    data-portal-tab="tickets" data-permission="customer.portal.menu.tickets"
-                                    aria-selected="false">
+                                    data-portal-tab="tickets" data-permission="customer.portal.menu.tickets">
                                     <i class="fas fa-headset" aria-hidden="true"></i>
                                     <span>ارسال تیکت</span>
                                 </a>
@@ -317,8 +319,7 @@
 
                             <li class="portal-nav__item" data-portal-menu="reports">
                                 <a class="portal-nav__link" href="#/reports" data-portal-route="#/reports"
-                                    data-portal-tab="visits" data-permission="customer.portal.menu.reports"
-                                    aria-selected="false">
+                                    data-portal-tab="visits" data-permission="customer.portal.menu.reports">
                                     <i class="fas fa-file-lines" aria-hidden="true"></i>
                                     <span>گزارش‌ها</span>
                                 </a>
@@ -340,15 +341,58 @@
                             </li>
 
                         </ul>
+
+                        <!-- ✅ آخرین فعالیت‌ها در Drawer (از صفحهٔ خانه منتقل شد) -->
+                        <details class="portal-nav__recent-block">
+                            <summary class="portal-nav__recent-summary">
+                                <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+                                <span>آخرین فعالیت‌ها</span>
+                            </summary>
+                            <div class="portal-home-recent__grid">
+                                <section class="portal-card">
+                                    <div class="portal-card__head">
+                                        <i class="fas fa-egg" aria-hidden="true"></i>
+                                        <span>گله‌های من</span>
+                                    </div>
+                                    <ul class="portal-list" id="portalFlocks"></ul>
+                                </section>
+                                <section class="portal-card">
+                                    <div class="portal-card__head">
+                                        <i class="fas fa-chart-line" aria-hidden="true"></i>
+                                        <span>آخرین هفته‌ها</span>
+                                    </div>
+                                    <ul class="portal-list" id="portalWeeks"></ul>
+                                </section>
+                                <section class="portal-card">
+                                    <div class="portal-card__head">
+                                        <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                                        <span>آخرین بازدیدها</span>
+                                    </div>
+                                    <ul class="portal-list" id="portalVisits"></ul>
+                                </section>
+                            </div>
+                        </details>
+
                         <p class="portal-nav__hint">
                             <i class="fas fa-info-circle" aria-hidden="true"></i>
                             هر بخش فقط وقتی دیده می‌شود که مدیر سیستم آن را برای شما باز کرده باشد.
                         </p>
+                        <div class="portal-nav__actions">
+                            <button type="button" class="portal-nav__action" id="portalThemeToggleDrawer">
+                                <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+                                <span>تغییر تم روشن / تیره</span>
+                            </button>
+                            <button type="button" class="portal-nav__action portal-nav__action--danger"
+                                id="portalLogout">
+                                <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                                <span>خروج از حساب</span>
+                            </button>
+                        </div>
                     </div>
                 </nav>
 
 
-                <div class="portal-main" id="portalMain">
+                <div class="portal-main" id="portalMain" tabindex="-1">
                     <div class="portal-status" id="portalTabsNotice"></div>
                     <section class="portal-tabs-block" id="portalFullData">
                         <div class="portal-tabpanels" id="portalTabPanels">
@@ -369,11 +413,23 @@
                             <span>داشبورد تحلیلی من</span>
                         </div>
                         <div class="portal-tab__status" id="portalDashboardStatus"></div>
+
+                        <!-- ===== خانه: KPI + نمودارها ===== -->
+                        <div class="portal-home" id="portalHome">
+                            <!-- ✅ یک ردیف KPI در بالای خانه: ۴ شمارندهٔ پایه + آخرین هفته -->
+                            <section class="portal-kpis portal-kpis--home" id="portalCounters" aria-live="polite" aria-atomic="true"></section>
+                        </div>
+
                         <div class="portal-dash" id="portalDashboardBody">
-                            <div class="portal-kpis portal-kpis--dash" id="portalDashboardSummary"></div>
                             <div class="portal-dash__options" id="portalDashboardOptions"></div>
                             <div class="portal-chart" id="portalDashboardCharts"></div>
                             <div class="portal-chart" id="portalDashboardStandards"></div>
+                            <!-- ✅ موج ۱۴.۱ — روند چندگله/چندسالنه (GET /portal/weeks?all=1) -->
+                            <div class="portal-chart portal-trend" id="portalTrendSection">
+                                <div id="portalTrendControls"></div>
+                                <div class="portal-tab__status" id="portalTrendStatus"></div>
+                                <div id="portalTrendChart"></div>
+                            </div>
                         </div>
                         <div class="portal-dash__compare" id="portalDashboardCompare"></div>
                     </div>
@@ -479,9 +535,15 @@
                                 </button>
                             </div>
                         </div>
-                        <ul class="portal-list" id="portalWeeksList"></ul>
+                        <div class="portal-views" id="portalWeeksList"></div>
                         <!-- ۱۳.۴ — نمودار SVG از دادهٔ همین صفحه (بدون کتابخانه/اندپوینت تازه) -->
                         <div class="portal-chart" id="portalChart"></div>
+                        <!-- ✅ ۱۴.۱ — نمودار روند چندگله/چندسالنه در مدیریت هفتگی -->
+                        <div class="portal-chart portal-trend" id="portalWeekTrendSection">
+                            <div id="portalWeekTrendControls"></div>
+                            <div class="portal-tab__status" id="portalWeekTrendStatus"></div>
+                            <div id="portalWeekTrendChart"></div>
+                        </div>
                         <div class="portal-list__pager" id="portalWeeksPager"></div>
                     </div>
 
@@ -502,7 +564,7 @@
                            hallDetail  → GET /api/portal/farm/halls/:id (details.*)
                            placements  → GET /api/portal/farm/options (placements[])
                                          + GET /api/portal/farm/placements/:id
-                           soon        → هیچ درخواستی نمی‌فرستد (دادهٔ جعلی نداریم)
+                           hygiene     → همان GET /api/portal/farm/options (halls[].hygiene)
                          ⚠️ شناسهٔ سالن/دوره فقط از همان پاسخ‌ها می‌آید، نه از URL. -->
                     <div class="portal-card portal-tabpanel" data-portal-panel="units" role="tabpanel" hidden>
                         <div class="portal-card__head">
@@ -545,8 +607,9 @@
                     </div>
 
                     <!-- ===== ✅ موج ۱۳.۱۹ — «پایان دوره» و «گزارش نهایی دوره» =====
-                         دو پنل واقعی (از «به‌زودی» بیرون آمدند). داده از دو مسیر
-                         تازهٔ همان پورتال می‌آید و اقتصاد گله نمایش داده نمی‌شود:
+                         دو پنل واقعی (از «به‌زودی» بیرون آمدند). داده از مسیرهای
+                         همین پورتال می‌آید و فیلدهای اقتصادی نیز طبق تصمیم
+                         محصول در فرم/گزارش پایان دوره نمایش داده می‌شوند:
                            completion  → GET /api/portal/completions
                            finalReport → GET /api/portal/completions  (انتخاب‌گر)
                                          + GET /api/portal/completions/:id
@@ -559,6 +622,8 @@
                         </div>
                         <div class="portal-tab__status" id="portalCompletionStatus"></div>
                         <div class="portal-views" id="portalCompletionBody"></div>
+                        <!-- ✅ فرم درخواست پایان دوره (درخواست ← تأیید کارشناس) -->
+                        <div class="portal-completion-request" id="portalCompletionRequest"></div>
                     </div>
 
                     <div class="portal-card portal-tabpanel" data-portal-panel="finalReport" role="tabpanel" hidden>
@@ -570,12 +635,15 @@
                         <div class="portal-views" id="portalFinalBody"></div>
                     </div>
 
-                    <div class="portal-card portal-tabpanel" data-portal-panel="soon" role="tabpanel" hidden>
+                    <!-- ✅ موج ۱۴.۱ — «ضدعفونی دوره» فعال شد؛ فقط وضعیت فعلی هر سالن
+                         (hall_hygiene تاریخچه ندارد و دادهٔ ساختگی ساخته نمی‌شود). -->
+                    <div class="portal-card portal-tabpanel" data-portal-panel="hygiene" role="tabpanel" hidden>
                         <div class="portal-card__head">
-                            <i class="fas fa-hourglass-half"></i>
-                            <span id="portalSoonTitle">به‌زودی</span>
+                            <i class="fas fa-spray-can-sparkles"></i>
+                            <span>ضدعفونی دوره</span>
                         </div>
-                        <div class="portal-views" id="portalSoonBody"></div>
+                        <div class="portal-tab__status" id="portalHygieneStatus"></div>
+                        <div class="portal-views" id="portalHygieneBody"></div>
                     </div>
                 </div>
 
@@ -605,28 +673,36 @@
                 </div>
             </div>
 
-            <!-- اطلاعات کمکی: فقط لینک‌های خودِ کاربر (بدون دادهٔ مشتری) -->
-            <div class="portal-card" style="margin-top: 18px;">
-                <div class="portal-card__head">
-                    <i class="fas fa-user-gear"></i>
-                    <span>حساب کاربری</span>
-                </div>
-                <ul class="portal-list">
-                    <li class="portal-row">
-                        <a class="portal-row__title" href="/profile">پروفایل من</a>
-                        <span class="portal-row__sub">اطلاعات حساب و رمز عبور</span>
-                    </li>
-                    <li class="portal-row">
-                        <a class="portal-row__title" href="/settings">تنظیمات حساب</a>
-                        <span class="portal-row__sub">ترجیحات نمایش و اعلان‌ها</span>
-                    </li>
-                    <li class="portal-row">
-                        <a class="portal-row__title" href="/help">راهنما</a>
-                        <span class="portal-row__sub">پرسش‌های پرتکرار</span>
-                    </li>
-                </ul>
-            </div>
         </div>
+
+        <!-- ===== Bottom Navigation — پنج مقصد اصلی ===== -->
+        <nav class="portal-bottomnav" id="portalBottomNav" aria-label="ناوبری اصلی پورتال">
+            <a class="portal-bottomnav__item" href="#/dashboard" data-portal-route="#/dashboard"
+                data-portal-tab="dashboard" data-permission="customer.portal.menu.dashboard">
+                <i class="fas fa-house" aria-hidden="true"></i>
+                <span>خانه</span>
+            </a>
+            <a class="portal-bottomnav__item" href="#/farm/units" data-portal-route="#/farm/units"
+                data-portal-tab="units" data-permission="customer.portal.menu.farm.units">
+                <i class="fas fa-warehouse" aria-hidden="true"></i>
+                <span>واحدها</span>
+            </a>
+            <a class="portal-bottomnav__item" href="#/hatchery/flocks" data-portal-route="#/hatchery/flocks"
+                data-portal-tab="flocks" data-permission="customer.portal.menu.hatchery.flocks">
+                <i class="fas fa-egg" aria-hidden="true"></i>
+                <span>جوجه‌ریزی</span>
+            </a>
+            <a class="portal-bottomnav__item" href="#/weekly/list" data-portal-route="#/weekly/list"
+                data-portal-tab="weeks" data-permission="customer.portal.menu.weekly.list">
+                <i class="fas fa-chart-line" aria-hidden="true"></i>
+                <span>هفتگی</span>
+            </a>
+            <a class="portal-bottomnav__item" href="#/reports/visits" data-portal-route="#/reports/visits"
+                data-portal-tab="visits" data-permission="customer.portal.menu.reports.visits">
+                <i class="fas fa-file-lines" aria-hidden="true"></i>
+                <span>گزارش‌ها</span>
+            </a>
+        </nav>
     </main>
 
     <!-- ===== پنل جزئیات (فاز ۱۳.۴) =====
@@ -645,10 +721,11 @@
         </div>
     </div>
 
-    <footer id="main-footer"></footer>
-
     <!-- ===== Vendor Scripts ===== -->
     <script src="./../../node_modules/jquery/dist/jquery.min.js"></script>
+    <!-- ✅ تقویم شمسی: persian-date باید قبل از persian-datepicker باشد -->
+    <script src="./../../node_modules/persian-date/dist/persian-date.min.js"></script>
+    <script src="./../../node_modules/persian-datepicker/dist/js/persian-datepicker.min.js"></script>
     <script src="./../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="./../../node_modules/sweetalert2/dist/sweetalert2.all.min.js"></script>
     <!-- ✅ موج ۱۳.۲۳ — Chart.js (همان نسخهٔ داشبورد کارشناس).
@@ -667,21 +744,15 @@
     <script type="module" src="/core/services/state.service.js"></script>
     <script type="module" src="/core/services/notification.service.js"></script>
     <script type="module" src="/core/services/permission.service.js"></script>
+    <script type="module" src="/core/services/theme.service.js"></script>
     <script type="module" src="/core/services/router.service.js"></script>
     <script type="module" src="/core/utils/date.utils.js"></script>
     <script type="module" src="/core/utils/string.utils.js"></script>
     <script type="module" src="/core/utils/dom.utils.js"></script>
 
-    <!-- ===== Layouts ===== -->
-    <script type="module" src="/shared/layouts/Header/header.service.js"></script>
-    <script type="module" src="/shared/layouts/Header/header-bookmarks.service.js"></script>
-    <script type="module" src="/shared/layouts/Header/header-dropdown.service.js"></script>
-    <script type="module" src="/shared/layouts/Footer/footer.service.js"></script>
-
-    <!-- ===== Messages / What's New (هدر) ===== -->
-    <script type="module" src="/features/messages/messages.api.js"></script>
-    <script type="module" src="/features/messages/messages.service.js"></script>
-    <script type="module" src="/features/whats-new/whats-new.service.js"></script>
+    <!-- ===== Layouts =====
+         ✅ هدر/فوتر سایت در پورتال بارگذاری نمی‌شوند؛ App Bar و Drawer
+         خود پورتال جایگزین آن‌ها هستند. -->
 
     <!-- ===== Feature (پورتال) ===== -->
     <script type="module" src="/features/portal/portal.renderer.js"></script>

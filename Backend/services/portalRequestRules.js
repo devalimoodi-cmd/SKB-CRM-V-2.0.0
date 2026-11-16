@@ -194,6 +194,14 @@ const REQUEST_TYPES = [
     destructive: true,
     target: "weekly_id",
   },
+  {
+    key: "completion_submit",
+    label: "ثبت پایان دوره",
+    description: "ثبت اطلاعات پایان دوره یک گله برای تأیید کارشناس",
+    icon: "fa-flag-checkered",
+    destructive: false,
+    target: "flock_id",
+  },
 ];
 
 const REQUEST_TYPE_KEYS = REQUEST_TYPES.map((item) => item.key);
@@ -247,6 +255,7 @@ const REQUEST_TYPE_GROUPS = {
   weekly_create: "weekly",
   weekly_update: "weekly",
   weekly_delete: "weekly",
+  completion_submit: "completion",
 };
 
 const REQUEST_GROUP_KEYS = [
@@ -255,6 +264,7 @@ const REQUEST_GROUP_KEYS = [
   "hall_details",
   "placement",
   "weekly",
+  "completion",
 ];
 
 const groupOf = (key) => REQUEST_TYPE_GROUPS[key] || "";
@@ -333,7 +343,7 @@ const normalizeTypeFilter = (value) => {
 //  مشترک استفاده می‌کنند و همچنان کران‌دار است.
 // ============================================
 const MAX_PENDING_REQUESTS = 10;
-const MAX_PAYLOAD_BYTES = 8192;
+const MAX_PAYLOAD_BYTES = 32768;
 // سقف ردیف‌های تجهیزات (همان سقف اعتبارسنج کارشناس) — این‌جا تعریف
 // می‌شود تا هم پیام فارسی و هم sanitize از یک عدد بخوانند.
 const MAX_LIST_ITEMS = 60;
@@ -476,6 +486,7 @@ const ALLOWED_PAYLOAD_KEYS = {
     "placement_density",
     "flock_id",
     "start_new_flock",
+    "extra_halls",
     "note",
   ],
   // ✅ ۱۳.۱۳ — ویرایش/حذف
@@ -529,6 +540,68 @@ const ALLOWED_PAYLOAD_KEYS = {
   weekly_create: WEEKLY_PORTAL_KEYS,
   weekly_update: ["weekly_id", ...WEEKLY_PORTAL_KEYS],
   weekly_delete: ["weekly_id", "note"],
+  // ✅ پایان دوره — تمام فیلدهای کارشناس (شامل اقتصادی)
+  completion_submit: [
+    "flock_id",
+    "completion_date",
+    "completion_type",
+    "confirmed_by_customer",
+    "slaughter_age_method",
+    "slaughter_age_days",
+    "slaughter_age_end_days",
+    "slaughter_date",
+    "slaughter_end_date",
+    "slaughter_shipments",
+    "slaughterhouse_name",
+    "transport_mortality",
+    "total_sent",
+    "total_live_weight",
+    "avg_live_weight",
+    "total_feed_intake",
+    "system_total_feed",
+    "system_last_weight",
+    "final_avg_weight",
+    "farmer_total_feed",
+    "farmer_total_weight",
+    "farmer_total_meat",
+    "feed_basis",
+    "carcass_weight_kg",
+    "carcass_yield_percent",
+    "price_per_kg",
+    "income_total",
+    "chick_cost",
+    "feed_cost",
+    "medication_cost",
+    "fuel_cost",
+    "labor_cost",
+    "other_cost",
+    "total_cost",
+    "net_profit",
+    "profit_percent",
+    "farmer_fcr",
+    "farmer_epi",
+    "farmer_adg_grams",
+    "farmer_weight_gain_kg",
+    "farmer_survival_percent",
+    "final_fcr",
+    "epi",
+    "adg_grams",
+    "total_weight_gain_kg",
+    "survival_percent",
+    "initial_chicks_count",
+    "final_chicks_count",
+    "final_week_number",
+    "total_mortality",
+    "mortality_rate",
+    "system_fcr",
+    "system_epi",
+    "system_adg_grams",
+    "system_weight_gain_kg",
+    "system_survival_percent",
+    "hall_data",
+    "notes",
+    "note",
+  ],
 };
 
 // فیلدهای عددی (تبدیل + «خالی ⇒ حذف»)
@@ -624,6 +697,56 @@ const NUMERIC_FIELDS = {
     "blackout_hours",
   ],
   weekly_delete: ["weekly_id"],
+  // ✅ پایان دوره — فقط فیلدهای عددی
+  completion_submit: [
+    "flock_id",
+    "slaughter_age_days",
+    "slaughter_age_end_days",
+    "transport_mortality",
+    "total_sent",
+    "total_live_weight",
+    "avg_live_weight",
+    "total_feed_intake",
+    "system_total_feed",
+    "system_last_weight",
+    "final_avg_weight",
+    "farmer_total_feed",
+    "farmer_total_weight",
+    "farmer_total_meat",
+    "carcass_weight_kg",
+    "carcass_yield_percent",
+    "price_per_kg",
+    "income_total",
+    "chick_cost",
+    "feed_cost",
+    "medication_cost",
+    "fuel_cost",
+    "labor_cost",
+    "other_cost",
+    "total_cost",
+    "net_profit",
+    "profit_percent",
+    "farmer_fcr",
+    "farmer_epi",
+    "farmer_adg_grams",
+    "farmer_weight_gain_kg",
+    "farmer_survival_percent",
+    "final_fcr",
+    "epi",
+    "adg_grams",
+    "total_weight_gain_kg",
+    "survival_percent",
+    "initial_chicks_count",
+    "final_chicks_count",
+    "final_week_number",
+    "total_mortality",
+    "mortality_rate",
+    "system_fcr",
+    "system_epi",
+    "system_adg_grams",
+    "system_weight_gain_kg",
+    "system_survival_percent",
+  ],
 };
 
 // فیلدهای منطقی
@@ -646,6 +769,7 @@ const BOOLEAN_FIELDS = {
   weekly_create: [],
   weekly_update: [],
   weekly_delete: [],
+  completion_submit: ["confirmed_by_customer"],
 };
 
 // فیلدهای تاریخ (رشتهٔ ISO — همان چیزی که سکوئلایز می‌پذیرد)
@@ -669,6 +793,11 @@ const DATE_FIELDS = {
   weekly_create: ["week_start_date", "week_end_date"],
   weekly_update: ["week_start_date", "week_end_date"],
   weekly_delete: [],
+  completion_submit: [
+    "completion_date",
+    "slaughter_date",
+    "slaughter_end_date",
+  ],
 };
 
 // حداکثر طول رشته‌ها (کلیدهایی که اینجا نیستند: ۱۰۰)
@@ -825,6 +954,60 @@ const sanitizeIdList = (value) => {
   return out;
 };
 
+// ✅ جوجه‌ریزی چندسالنه: [{ hall_id, total_chicks_count }]
+const sanitizeExtraHalls = (value) => {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of value.slice(0, MAX_LIST_ITEMS)) {
+    const source = item && typeof item === "object" ? item : {};
+    const hallId = toNumber(source.hall_id);
+    const count = toNumber(source.total_chicks_count);
+    if (!Number.isInteger(hallId) || hallId <= 0) continue;
+    if (!Number.isInteger(count) || count <= 0) continue;
+    if (seen.has(hallId)) continue;
+    seen.add(hallId);
+    out.push({ hall_id: hallId, total_chicks_count: count });
+  }
+  return out;
+};
+
+// ✅ پایان دوره: ریز هر سالن و ارسال‌های چندمرحله‌ای
+const sanitizeHallData = (value) => {
+  const source = value && typeof value === "object" ? value : {};
+  const out = {};
+  Object.keys(source)
+    .slice(0, MAX_LIST_ITEMS)
+    .forEach((key) => {
+      const placementId = toNumber(key);
+      if (!Number.isInteger(placementId) || placementId <= 0) return;
+      const row = source[key] && typeof source[key] === "object" ? source[key] : {};
+      const item = {};
+      ["sent_count", "live_weight_kg", "declared_feed"].forEach((field) => {
+        const parsed = toNumber(row[field]);
+        if (parsed !== null) item[field] = parsed;
+      });
+      if (Object.keys(item).length) out[String(placementId)] = item;
+    });
+  return out;
+};
+
+const sanitizeShipments = (value) => {
+  if (!Array.isArray(value)) return [];
+  return value
+    .slice(0, 20)
+    .map((row) => {
+      const source = row && typeof row === "object" ? row : {};
+      const age = toNumber(source.age_days);
+      const quantity = toNumber(source.quantity);
+      const date = normalizeText(source.date, 30);
+      if (!Number.isInteger(age) || age <= 0) return null;
+      if (!Number.isInteger(quantity) || quantity <= 0) return null;
+      return { age_days: age, quantity, date: date || null };
+    })
+    .filter(Boolean);
+};
+
 const sanitizePayload = (type, body) => {
   const allowed = ALLOWED_PAYLOAD_KEYS[type];
   if (!allowed) return {};
@@ -839,6 +1022,22 @@ const sanitizePayload = (type, body) => {
   for (const key of allowed) {
     if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
     const value = source[key];
+
+    // ✅ جوجه‌ریزی چندسالنه — آرایهٔ آبجکت، نه شناسه/تجهیزات
+    if (type === "placement_create" && key === "extra_halls") {
+      payload[key] = sanitizeExtraHalls(value);
+      continue;
+    }
+
+    // ✅ پایان دوره — ساختارهای تودرتو
+    if (type === "completion_submit" && key === "hall_data") {
+      payload[key] = sanitizeHallData(value);
+      continue;
+    }
+    if (type === "completion_submit" && key === "slaughter_shipments") {
+      payload[key] = sanitizeShipments(value);
+      continue;
+    }
 
     if (lists.includes(key)) {
       // آیتم‌های هفتگی = آرایهٔ شناسه؛ تجهیزات سالن = آرایهٔ آبجکت
@@ -997,6 +1196,32 @@ const validatePlacementPayload = (payload) => {
   }
   if (payload.flock_id !== undefined && !isPositiveInt(payload.flock_id)) {
     errors.push("گلهٔ انتخاب‌شده معتبر نیست");
+  }
+  if (payload.extra_halls !== undefined) {
+    if (!Array.isArray(payload.extra_halls)) {
+      errors.push("فهرست سالن‌های گله معتبر نیست");
+    } else {
+      if (payload.extra_halls.length > 20) {
+        errors.push("حداکثر ۲۰ سالن برای یک گله مجاز است");
+      }
+      const seen = new Set();
+      payload.extra_halls.forEach((row) => {
+        if (!isPositiveInt(row && row.hall_id)) {
+          errors.push("شناسهٔ سالن اضافی معتبر نیست");
+          return;
+        }
+        if (Number(row.hall_id) === Number(payload.hall_id)) {
+          errors.push("سالن اصلی را دوباره در فهرست سالن‌های اضافی نیاورید");
+        }
+        if (seen.has(Number(row.hall_id))) {
+          errors.push("سالن تکراری در فهرست سالن‌های گله وجود دارد");
+        }
+        seen.add(Number(row.hall_id));
+        if (!isPositiveInt(row.total_chicks_count)) {
+          errors.push("تعداد جوجهٔ هر سالن باید عدد مثبت باشد");
+        }
+      });
+    }
   }
 
   return { isValid: errors.length === 0, errors };
@@ -1244,6 +1469,57 @@ const validateWeeklyDeletePayload = (payload) => {
   return { isValid: errors.length === 0, errors };
 };
 
+// ✅ پایان دوره — اعتبارسنجی حداقلی و هم‌راستا با کنترلر کارشناس
+const COMPLETION_TYPES = ["completed", "culled", "emergency"];
+const SLAUGHTER_METHODS = ["range", "direct", "weighted"];
+
+const validateCompletionPayload = (payload) => {
+  const errors = [];
+  if (!isPositiveInt(payload.flock_id)) {
+    errors.push("شناسهٔ گله الزامی است");
+  }
+  if (
+    payload.completion_type !== undefined &&
+    !COMPLETION_TYPES.includes(String(payload.completion_type))
+  ) {
+    errors.push("نوع پایان دوره معتبر نیست");
+  }
+  const method = String(payload.slaughter_age_method || "").trim();
+  if (method && !SLAUGHTER_METHODS.includes(method)) {
+    errors.push("روش سن کشتار معتبر نیست");
+  }
+  if (method === "range") {
+    if (!payload.slaughter_date) {
+      errors.push("تاریخ شروع کشتار الزامی است");
+    }
+    if (
+      payload.slaughter_date &&
+      payload.slaughter_end_date &&
+      String(payload.slaughter_end_date) < String(payload.slaughter_date)
+    ) {
+      errors.push("تاریخ پایان کشتار نمی‌تواند قبل از تاریخ شروع باشد");
+    }
+  }
+  if (method === "direct" && !isPositiveInt(payload.slaughter_age_days)) {
+    errors.push("سن کشتار باید عدد مثبت باشد");
+  }
+  if (method === "weighted") {
+    const rows = Array.isArray(payload.slaughter_shipments)
+      ? payload.slaughter_shipments
+      : [];
+    if (!rows.length) {
+      errors.push("در روش چندمرحله‌ای حداقل یک ارسال معتبر لازم است");
+    }
+  }
+  if (
+    payload.hall_data !== undefined &&
+    (payload.hall_data === null || typeof payload.hall_data !== "object" || Array.isArray(payload.hall_data))
+  ) {
+    errors.push("ریز اطلاعات سالن‌ها معتبر نیست");
+  }
+  return { isValid: errors.length === 0, errors };
+};
+
 const PAYLOAD_VALIDATORS = {
   unit_create: validateUnitPayload,
   hall_create: validateHallPayload,
@@ -1260,6 +1536,7 @@ const PAYLOAD_VALIDATORS = {
   weekly_create: validateWeeklyCreatePayload,
   weekly_update: validateWeeklyUpdatePayload,
   weekly_delete: validateWeeklyDeletePayload,
+  completion_submit: validateCompletionPayload,
 };
 
 // ✅ ۱۳.۱۳: چهار حوزهٔ جزئیات سالن دقیقاً همان اعتبارسنج کارشناس را

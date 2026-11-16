@@ -10,6 +10,11 @@
 // 🔒 هیچ‌گاه role/status/customer_id ارسال نمی‌شود؛ هیچ توکنی ذخیره نمی‌شود.
 // ============================================================
 import { registrationApi } from "./registration.api.js";
+import { applyImage, applyText } from "../../core/utils/content.utils.js";
+import {
+  safeAsset,
+  siteContentService,
+} from "../../core/services/site-content.service.js";
 
 const MIN_PASSWORD_LENGTH = 8;
 // ✅ موج ۱۳.۷.۲ — همان قاعدهٔ سرور/models (CustomerPersonalInfo)
@@ -24,6 +29,8 @@ const state = {
   submitting: false,
   // ✅ موج ۱۳.۷.۳ — «تأیید خودکار» (فقط برای متن پیام موفقیت و یادداشت فرم)
   autoApprove: false,
+  // ✅ فاز ۱۴.۰ — متن «در انتظار تأیید» از محتوای سایت (اگر مدیر تغییر داده باشد)
+  successText: "",
   // دیکشنری‌های پرونده (موج ۱۳.۷.۲)
   customerTypesLoaded: false,
   provincesLoaded: false,
@@ -111,6 +118,29 @@ const applyAutoApproveNote = (autoApprove) => {
   state.autoApprove = autoApprove === true;
   const note = el("regAutoApproveNote");
   if (note) note.hidden = !state.autoApprove;
+};
+
+// ===== ✅ فاز ۱۴.۰ — محتوای مدیریت‌شدهٔ صفحهٔ ثبت‌نام (page.register) =====
+//  🎯 همان قرارداد صفحهٔ ورود: متن‌های پیش‌فرض در HTML می‌مانند و فقط
+//     مقدارِ **متفاوتِ** سرور بازنویسی می‌شود. نبودِ API یا خطا در
+//     دریافت آن ⇒ هیچ تغییری در صفحه (نه توست، نه متن خالی).
+//  🔒 لوگو با safeAsset بازبینی می‌شود و متن‌ها با textContent (بدون
+//     HTML) می‌نشینند؛ هیچ مقدار سرور به innerHTML نمی‌رود.
+const applyPageContent = (content) => {
+  if (!content || typeof content !== "object") return;
+
+  applyImage(el("regLogo"), safeAsset(content.logoUrl));
+  applyText(el("regTitle"), content.title);
+  applyText(el("regSubtitle"), content.subtitle);
+  applyText(el("regSubtitleExtra"), content.note);
+  applyText(el("regClosedText"), content.closedMessage);
+  applyText(el("regAutoApproveText"), content.autoApproveNote);
+  applyText(el("regSuccessText"), content.successText);
+  applyText(el("regCopyright"), content.copyright);
+
+  // پیام «در انتظار تأیید» در لحظهٔ ارسال هم از همین متن استفاده می‌کند
+  const successText = String(content.successText || "").trim();
+  state.successText = successText;
 };
 
 // ===== کپچا =====
@@ -367,9 +397,12 @@ const submit = async (event) => {
       const autoApproved = result.data?.auto_approved === true || state.autoApprove;
       if (successText) {
         // پیام سرور اولویت دارد؛ در نبود آن، متن بر اساس «تأیید خودکار» انتخاب می‌شود
+        // ✅ فاز ۱۴.۰ — سپس متن مدیریت‌شدهٔ «در انتظار تأیید» (page.register.successText)
         successText.textContent =
           result.data?.message ||
-          (autoApproved ? AUTO_APPROVED_SUCCESS_TEXT : PENDING_SUCCESS_TEXT);
+          (autoApproved
+            ? AUTO_APPROVED_SUCCESS_TEXT
+            : state.successText || PENDING_SUCCESS_TEXT);
       }
       showMessage(
         autoApproved
@@ -407,9 +440,27 @@ const submit = async (event) => {
 
 // ===== راه‌اندازی صفحه =====
 export const registrationService = {
+  // ✅ فاز ۱۴.۰ — اعمال بی‌صدا و غیرمسدودکنندهٔ محتوای مدیریت‌شده (page.register)
+  //    عمداً await نمی‌شود: فرم نباید به‌خاطر یک درخواست محتوایی دیر باز شود.
+  applySiteContent() {
+    siteContentService
+      .load()
+      .then((snapshot) => {
+        const content =
+          snapshot && snapshot.content ? snapshot.content["page.register"] : null;
+        applyPageContent(content);
+      })
+      .catch(() => {
+        // بی‌صدا: همان متن‌های پیش‌فرض HTML معتبرند
+      });
+  },
+
   async init() {
     const form = el("registerForm");
     if (!form) return;
+
+    // ۰) محتوای مدیریت‌شده (بی‌صدا؛ اگر API نبود چیزی عوض نمی‌شود)
+    this.applySiteContent();
 
     // ۱) پرچم سراسری
     const config = await registrationApi.getConfig();

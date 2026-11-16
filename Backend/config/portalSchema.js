@@ -203,13 +203,16 @@ const PORTAL_PANELS = [
     note: "بدون فهرست، گزارش هرگز نمایش داده نمی‌شود",
   },
   {
-    id: "soon",
-    title: "به‌زودی",
+    // ✅ موج ۱۴.۱ — پنل «ضدعفونی دوره» فعال شد.
+    //    داده از همان GET /farm/options می‌آید (halls[].hygiene) و فقط
+    //    «آخرین وضعیت ثبت‌شده» را نشان می‌دهد؛ تاریخچه در DB نیست.
+    id: "hygiene",
+    title: "ضدعفونی دوره",
     route: "#/hatchery/hygiene",
     menuKeys: ["customer.portal.menu.hatchery.hygiene"],
-    content: { keys: [], mode: "any" },
-    status: "soon",
-    note: "تاریخچهٔ ضدعفونی در DB نیست ⇒ دادهٔ ساختگی نشان نمی‌دهیم",
+    content: { keys: [KEYS.FARM], mode: "any" },
+    status: "live",
+    note: "فقط وضعیت فعلی هر سالن (last_wash_date/last_disinfect_date) — بدون دادهٔ ساختگی",
   },
 ];
 
@@ -725,6 +728,23 @@ const PORTAL_ENDPOINTS = [
     note: "فهرست دوره‌های بسته‌شده + شاخص‌های نهایی",
   },
   {
+    id: "PORTAL_COMPLETION_PREVIEW",
+    method: "get",
+    path: "/completions/preview",
+    panel: "completion",
+    keys: [KEYS.COMPLETION],
+    scope: "controller",
+    ownership: [],
+    write: false,
+    otp: false,
+    upload: false,
+    handler: {
+      module: "portalCompletionController",
+      method: "getMyCompletionPreview",
+    },
+    note: "پیش‌نمایش سیستمی پایان دورهٔ گلهٔ خودم (flock_id در سرویس اسکوپ می‌شود)",
+  },
+  {
     id: "PORTAL_COMPLETION_DETAIL",
     method: "get",
     path: "/completions/:id",
@@ -784,6 +804,7 @@ const PORTAL_SECTION_PANELS = [
   "profile",
   "dashboard",
   "farm",
+  "hygiene",
   "completion",
   "finalReport",
 ];
@@ -812,20 +833,10 @@ const PORTAL_CHARTS = Object.freeze([
 //     services/portalCompletionView (هنگام بارگذاری) آن را می‌سنجند.
 // ============================================================
 const FORBIDDEN_FIELDS = Object.freeze([
-  // اقتصاد گله — تصمیم مالی با کارشناس است، نه با شمارنده‌های پورتال
-  "price_per_kg",
-  "income_total",
-  "chick_cost",
-  "feed_cost",
-  "medication_cost",
-  "fuel_cost",
-  "labor_cost",
-  "other_cost",
-  "total_cost",
-  "net_profit",
-  "profit_percent",
-  // یادداشت داخلی و هویت کارشناس
-  "notes",
+  // ✅ بر اساس تصمیم محصول، فیلدهای اقتصادی و notes در فرم/گزارش
+  //    پایان دورهٔ مشتری مجاز شدند. فقط هویت کارشناس و customer_id
+  //    همچنان هرگز بیرون نمی‌روند.
+  // یادداشت داخلی/هویت کارشناس
   "completed_by",
   // شناسهٔ مشتری (اسکوپ با توکن سنجیده شده؛ نیازی به بازگشتش نیست)
   "customer_id",

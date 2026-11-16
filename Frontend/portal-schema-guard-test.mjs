@@ -174,14 +174,16 @@ check(
   ),
 );
 
-const soonRoute = PORTAL_ROUTES["#/hatchery/hygiene"];
+const hygieneRoute = PORTAL_ROUTES["#/hatchery/hygiene"];
 
 check(
-  "۱۳.۱۸ · تنها مسیر «به‌زودی» کلید محتوا ندارد و پنل soon هم بی‌کلید است",
-  Boolean(soonRoute) &&
-    soonRoute.contentKey === "" &&
-    schema.panelById("soon").content.keys.length === 0 &&
-    schema.PORTAL_PANELS.filter((panel) => panel.status === "soon").length === 1,
+  "۱۴.۱ · «ضدعفونی دوره» پنل live دارد و کلید محتوایش همان farm است",
+  Boolean(hygieneRoute) &&
+    hygieneRoute.panel === "hygiene" &&
+    hygieneRoute.contentKey === schema.KEYS.FARM &&
+    schema.panelById("hygiene").status === "live" &&
+    schema.panelById("hygiene").content.keys.includes(schema.KEYS.FARM) &&
+    schema.PORTAL_PANELS.filter((panel) => panel.status === "soon").length === 0,
 );
 
 check(
@@ -228,8 +230,8 @@ check(
 );
 
 check(
-  "۱۳.۱۸ · تعداد اندپوینت‌های فرانت = تعداد مسیرهای یکتای اسکیما (۲۶)",
-  apiPaths.length === 26 && new Set(schemaPaths).size === 26,
+  "۱۳.۱۸ · تعداد اندپوینت‌های فرانت = تعداد مسیرهای یکتای اسکیما (۲۷)",
+  apiPaths.length === 27 && new Set(schemaPaths).size === 27,
   `api=${apiPaths.length} schemaUnique=${new Set(schemaPaths).size}`,
 );
 
@@ -274,12 +276,14 @@ if (/tickets:\s*TICKETS_TAB/.test(tabsBody)) {
 }
 
 check(
-  "۱۳.۲۱ · VIEW_TABS هفت پنل را می‌شناسد (units/halls/placements/soon/completion/finalReport/tickets)",
+  "۱۴.۱ · VIEW_TABS هفت پنل را می‌شناسد (units/halls/placements/hygiene/completion/finalReport/tickets)",
   Object.keys(tabs).length === 7 &&
     tabs.finalReport &&
     tabs.completion &&
     tabs.tickets &&
     tabs.halls &&
+    tabs.hygiene &&
+    !tabs.soon &&
     !tabs.hallDetail,
   Object.keys(tabs).join(","),
 );

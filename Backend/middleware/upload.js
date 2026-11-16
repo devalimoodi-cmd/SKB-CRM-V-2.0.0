@@ -268,11 +268,106 @@ const uploadPortalDocumentSingle = (req, res, next) => {
   });
 };
 
+// ============================================================
+// ✅ فاز ۱۴.۰ — آپلود «دارایی‌های پورتال» (لوگو/تصویر هدر)
+// ------------------------------------------------------------
+// 🔒 چرا سخت‌گیرانه:
+//   • فقط تصویر (jpeg/png/webp) — نه SVG: سرور استاتیک پسوند svg را
+//     عمداً ۴۰۴ می‌کند (اجرای اسکریپت در مبدأ برنامه) و آپلود svg
+//     یعنی فایل بی‌مصرف روی دیسک.
+//   • سقف ۲MB (کوچک‌تر از مدارک) چون فقط برای لوگو/بنر است.
+//   • نام فایل کامل تصادفی است؛ هیچ بخشی از نام کاربر در مسیر نمی‌آید
+//     ⇒ path traversal ممکن نیست.
+//   • خروجی، مسیر نسبی «/uploads/site/<name>» است (همان شکلی که
+//     validateSiteContent برای فیلدهای asset می‌پذیرد).
+// ============================================================
+const SITE_ASSET_MAX_BYTES = 2 * 1024 * 1024; // ۲MB
+const SITE_ASSET_DIR = path.join("uploads", "site");
+const SITE_ASSET_MIME = {
+  "image/jpeg": ".jpg",
+  "image/jpg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
+
+const siteAssetStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    try {
+      ensureDirectoryExists(SITE_ASSET_DIR);
+      req.siteAssetDir = SITE_ASSET_DIR;
+      return cb(null, SITE_ASSET_DIR);
+    } catch (error) {
+      console.error("❌ خطا در ساخت مسیر دارایی پورتال:", error.message);
+      return cb(error);
+    }
+  },
+  filename: (req, file, cb) => {
+    try {
+      const ext = SITE_ASSET_MIME[file.mimetype];
+      if (!ext) return cb(new Error("bad_mime"));
+
+      const fileName = `site_${Date.now()}_${Math.round(Math.random() * 1e9)}${ext}`;
+      req.siteAssetFileName = fileName;
+      req.siteAssetRelativeUrl = `/uploads/site/${fileName}`;
+      return cb(null, fileName);
+    } catch (error) {
+      console.error("❌ خطا در ساخت نام دارایی پورتال:", error.message);
+      return cb(error);
+    }
+  },
+});
+
+const siteAssetFilter = (req, file, cb) => {
+  if (SITE_ASSET_MIME[file.mimetype]) return cb(null, true);
+  return cb(new Error("bad_mime"));
+};
+
+const uploadSiteAssetRaw = multer({
+  storage: siteAssetStorage,
+  fileFilter: siteAssetFilter,
+  limits: { fileSize: SITE_ASSET_MAX_BYTES, files: 1, fields: 4 },
+});
+
+// پوشش خطاها ⇒ پاسخ فارسی JSON (بدون stack برای کلاینت)
+const uploadSiteAsset = (req, res, next) => {
+  uploadSiteAssetRaw.single("file")(req, res, (error) => {
+    if (!error) return next();
+
+    const reason =
+      error.code === "LIMIT_FILE_SIZE"
+        ? "too_large"
+        : error.message === "bad_mime" ||
+            error.code === "LIMIT_UNEXPECTED_FILE" ||
+            error.code === "LIMIT_FILE_COUNT"
+          ? "bad_mime"
+          : "upload_failed";
+
+    console.warn(
+      `⚠️ [site-content] آپلود دارایی رد شد: ${reason} (${error.code || error.message})`,
+    );
+
+    return res.status(400).json({
+      success: false,
+      code: String(reason).toUpperCase(),
+      message:
+        reason === "too_large"
+          ? "حجم تصویر بیشتر از ۲ مگابایت است"
+          : reason === "bad_mime"
+            ? "فقط تصویر JPG، PNG یا WEBP مجاز است"
+            : "آپلود فایل ناموفق بود",
+      timestamp: new Date().toISOString(),
+    });
+  });
+};
+
 module.exports = {
   upload,
   uploadProfile,
   uploadPortalDocument,
   uploadPortalDocumentSingle,
+  uploadSiteAsset,
+  SITE_ASSET_MAX_BYTES,
+  SITE_ASSET_MIME,
   fixUnicodeName,
 };
 

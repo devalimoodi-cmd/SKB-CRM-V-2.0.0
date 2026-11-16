@@ -98,7 +98,8 @@ function computeAssetVersion() {
 
 const assetCacheHeaders = (req, res, next) => {
   const ext = path.extname(req.path || "").toLowerCase();
-  const isScript = ext === ".js" || ext === ".mjs" || ext === ".css" || ext === ".map";
+  const isScript =
+    ext === ".js" || ext === ".mjs" || ext === ".css" || ext === ".map";
 
   if (ext === ".html" || ext === "") {
     res.setHeader("Cache-Control", "no-cache");
@@ -115,7 +116,11 @@ const assetCacheHeaders = (req, res, next) => {
 };
 
 // 1. Assets (تصاویر، فونت‌ها)
-app.use("/assets", assetCacheHeaders, express.static(path.join(srcPath, "assets")));
+app.use(
+  "/assets",
+  assetCacheHeaders,
+  express.static(path.join(srcPath, "assets")),
+);
 
 // 2. Core (هسته اصلی)
 app.use("/core", assetCacheHeaders, express.static(path.join(srcPath, "core")));
@@ -135,10 +140,18 @@ app.use(
 );
 
 // 5. Styles (استایل‌های سراسری)
-app.use("/styles", assetCacheHeaders, express.static(path.join(srcPath, "styles")));
+app.use(
+  "/styles",
+  assetCacheHeaders,
+  express.static(path.join(srcPath, "styles")),
+);
 
 // 6. Vendor (کتابخانه‌ها)
-app.use("/vendor", assetCacheHeaders, express.static(path.join(srcPath, "vendor")));
+app.use(
+  "/vendor",
+  assetCacheHeaders,
+  express.static(path.join(srcPath, "vendor")),
+);
 
 // 7. Pages (صفحات HTML)
 app.use(
@@ -148,7 +161,11 @@ app.use(
 );
 
 // 8. Public (فایل‌های عمومی)
-app.use("/public", assetCacheHeaders, express.static(path.join(srcPath, "public")));
+app.use(
+  "/public",
+  assetCacheHeaders,
+  express.static(path.join(srcPath, "public")),
+);
 
 // ============================================
 // 8.1. ✅ موج ۱۳.۸ (+ تکمیل ۱۳.۹) — PWA (نصب‌پذیری پورتال مشتری)
@@ -366,7 +383,8 @@ const injectPageLoader = (html, filePath, overrideStyle) => {
   // ۳) اورلی تمام‌صفحه فقط برای صفحه‌های لیست سفید
   //    (اگر صفحه خودش اورلی داشته باشد یا مارک‌آپ در دسترس نباشد، تزریق نمی‌شود)
   if (!isFullPageLoader) return output;
-  if (output.includes('id="pageLoadingOverlay"') || !loaderMarkup) return output;
+  if (output.includes('id="pageLoadingOverlay"') || !loaderMarkup)
+    return output;
 
   // ۳) بلوک لودر + مخفی‌کنندهٔ امن (بدون دیالوگ/وابستگی به JS)
   const loaderBlock = `
@@ -392,7 +410,10 @@ ${loaderMarkup}
     </script>
 `;
 
-  output = output.replace(/<body\b[^>]*>/i, (match) => `${match}\n${loaderBlock}`);
+  output = output.replace(
+    /<body\b[^>]*>/i,
+    (match) => `${match}\n${loaderBlock}`,
+  );
   return output;
 };
 
@@ -431,21 +452,105 @@ const THEME_BOOTSTRAP = `<script>
 const injectThemeBootstrap = (html) => {
   if (html.includes("skb_theme")) return html; // قبلاً تزریق شده
   if (!/<head\b[^>]*>/i.test(html)) return html;
-  return html.replace(/<head\b[^>]*>/i, (match) => `${match}\n${THEME_BOOTSTRAP}`);
+  return html.replace(
+    /<head\b[^>]*>/i,
+    (match) => `${match}\n${THEME_BOOTSTRAP}`,
+  );
+};
+
+// ============================================
+// ✅ موج ۱۳.۲۵.۱ — نصب‌پذیری PWA روی «هر» صفحه‌ای که کاربر باز می‌کند
+// ------------------------------------------------------------
+//  مشکل واقعی: Chrome نصب‌پذیری را برای «سند جاری» می‌سنجد؛ اگر خودِ
+//  صفحه `<link rel="manifest">` نداشته باشد، `beforeinstallprompt`
+//  هرگز صادر نمی‌شود — حتی وقتی sw.js برای کل دامنه ثبت شده باشد
+//  (به همین دلیل «service worker ثبت شده ولی نصب نمی‌شود»).
+//  پیش از این تگ‌ها فقط در login.html و portal.html بودند ⇒ ریشهٔ سایت
+//  (`/` = dashboard.html) و صفحه‌های عمومی نصب‌پذیر نبودند.
+//  راه‌حل: تزریق سراسری و idempotent در همین لایه — بدون ویرایش ۱۴ فایل
+//  HTML و بدون تغییر منطق هیچ صفحه‌ای.
+// ============================================
+const PWA_HEAD_TAGS = [
+  {
+    present: /<link\b[^>]*rel=["']manifest["']/i,
+    tag: `<link rel="manifest" href="/manifest.webmanifest">`,
+  },
+  {
+    present: /<meta\b[^>]*name=["']theme-color["']/i,
+    tag: `<meta name="theme-color" content="#2c7a6e">`,
+  },
+  {
+    present: /<meta\b[^>]*name=["']apple-mobile-web-app-capable["']/i,
+    tag: `<meta name="apple-mobile-web-app-capable" content="yes">`,
+  },
+  {
+    present: /<meta\b[^>]*name=["']apple-mobile-web-app-title["']/i,
+    tag: `<meta name="apple-mobile-web-app-title" content="پورتال SKB">`,
+  },
+  {
+    present: /<link\b[^>]*rel=["']apple-touch-icon["']/i,
+    tag: `<link rel="apple-touch-icon" href="/assets/images/pwa/apple-touch-icon-180.png">`,
+  },
+];
+
+// صفحه‌هایی که پیشنهاد «نصب اپلیکیشن» روی آن‌ها معنا ندارد
+const PWA_SKIP_PAGES = ["admin-panel.html", "setup-admin.html", "404.html"];
+
+// ثبت service worker (فقط اگر صفحه خودش ثبتی ندارد — مثل portal.html)
+const PWA_BOOTSTRAP_SCRIPT = `<script type="module" src="/core/services/pwa.service.js"></script>`;
+
+const injectPwaTags = (html, filePath) => {
+  if (typeof html !== "string" || !html) return html;
+  if (!/<head\b[^>]*>/i.test(html) || !/<\/head>/i.test(html)) return html;
+
+  const pageName = String(filePath || "")
+    .split(/[\\/]/)
+    .pop()
+    .toLowerCase();
+  if (PWA_SKIP_PAGES.includes(pageName)) return html;
+
+  let output = html;
+
+  // ۱) تگ‌های <head> — هر تگ فقط اگر نبود (idempotent)
+  const missing = PWA_HEAD_TAGS.filter((spec) => !spec.present.test(output)).map(
+    (spec) => spec.tag,
+  );
+  if (missing.length) {
+    output = output.replace(
+      /<\/head>/i,
+      `\n    ${missing.join("\n    ")}\n  </head>`,
+    );
+  }
+
+  // ۲) ثبت service worker — اگر صفحه خودش ثبت نمی‌کند
+  const hasBootstrap = /core\/services\/pwa\.service\.js/i.test(output);
+  const hasOwnRegistration = /serviceWorker\.register/i.test(output);
+  if (!hasBootstrap && !hasOwnRegistration) {
+    const script = `    ${PWA_BOOTSTRAP_SCRIPT}\n`;
+    output = /<\/body>/i.test(output)
+      ? output.replace(/<\/body>/i, `${script}  </body>`)
+      : `${output}\n${PWA_BOOTSTRAP_SCRIPT}`;
+  }
+
+  return output;
 };
 
 const renderPageHtml = (html, filePath, overrideStyle) =>
-  injectPageLoader(
-    injectThemeBootstrap(rewriteAssetUrls(html)),
+  injectPwaTags(
+    injectPageLoader(
+      injectThemeBootstrap(rewriteAssetUrls(html)),
+      filePath,
+      overrideStyle,
+    ),
     filePath,
-    overrideStyle,
   );
 
 app.use((req, res, next) => {
   const originalSendFile = res.sendFile.bind(res);
   res.sendFile = (filePath, options, callback) => {
     const isPageHtml =
-      typeof filePath === "string" && /pages[\\/][^\\/]+\.html$/i.test(filePath);
+      typeof filePath === "string" &&
+      /pages[\\/][^\\/]+\.html$/i.test(filePath);
     if (!isPageHtml) return originalSendFile(filePath, options, callback);
 
     return fs.readFile(filePath, "utf8", (error, html) => {
@@ -454,13 +559,20 @@ app.use((req, res, next) => {
         // به‌جای خطای سرور، صفحهٔ ۴۰۴ نمایش داده شود
         const fallback = path.join(srcPath, "pages", "404.html");
         if (fs.existsSync(fallback) && filePath !== fallback) {
-          return fs.readFile(fallback, "utf8", (fallbackError, fallbackHtml) => {
-            if (fallbackError) return originalSendFile(filePath, options, callback);
-            res.status(404);
-            res.setHeader("Content-Type", "text/html; charset=utf-8");
-            res.setHeader("Cache-Control", "no-cache");
-            return res.send(injectThemeBootstrap(rewriteAssetUrls(fallbackHtml)));
-          });
+          return fs.readFile(
+            fallback,
+            "utf8",
+            (fallbackError, fallbackHtml) => {
+              if (fallbackError)
+                return originalSendFile(filePath, options, callback);
+              res.status(404);
+              res.setHeader("Content-Type", "text/html; charset=utf-8");
+              res.setHeader("Cache-Control", "no-cache");
+              return res.send(
+                injectThemeBootstrap(rewriteAssetUrls(fallbackHtml)),
+              );
+            },
+          );
         }
         return originalSendFile(filePath, options, callback);
       }
@@ -549,7 +661,9 @@ const API_TARGETS = PROXY_STRICT
     ].filter(Boolean);
 
 if (PROXY_STRICT) {
-  console.log(`🔒 Proxy: حالت strict فعال — فقط ${API_TARGETS[0]} استفاده می‌شود`);
+  console.log(
+    `🔒 Proxy: حالت strict فعال — فقط ${API_TARGETS[0]} استفاده می‌شود`,
+  );
   if (!process.env.API_URL) {
     console.warn(
       "⚠️  PROXY_STRICT=true است ولی API_URL تعیین نشده → از " +
@@ -620,9 +734,10 @@ app.use("/api", async (req, res) => {
   // ✅ ترتیب تلاش: تارگت سالم فعلی، سپس بقیهٔ کاندیدها (بدون تکرار)
   const targets = [
     ...new Set(
-      (activeApiTarget ? [activeApiTarget, ...API_TARGETS] : API_TARGETS).filter(
-        Boolean,
-      ),
+      (activeApiTarget
+        ? [activeApiTarget, ...API_TARGETS]
+        : API_TARGETS
+      ).filter(Boolean),
     ),
   ];
 
@@ -897,7 +1012,9 @@ app.use((req, res) => {
 // ============================================
 process.on("uncaughtException", (error) => {
   console.error("❌ uncaughtException:", error?.message || error);
-  logProxyError(`[uncaughtException] ${error?.stack || error?.message || error}`);
+  logProxyError(
+    `[uncaughtException] ${error?.stack || error?.message || error}`,
+  );
 });
 
 process.on("unhandledRejection", (reason) => {

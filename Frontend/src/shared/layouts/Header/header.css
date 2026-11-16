@@ -2,6 +2,23 @@
    هدر - چیدمان اصلی (هماهنگ با header.html)
    ============================================ */
 
+/* ============================================================
+   ✅ موج ۱۳.۲۵ — جای‌گیر هدر و ارتفاع واقعی آن
+   ------------------------------------------------------------
+   • هدر با fetch در `#main-header` تزریق می‌شود؛ تا رسیدنِ پارشال
+     ارتفاعش ۰ است و کل محتوای صفحه پس از ورود هدر می‌پرد (CLS).
+     `min-height` همین لرزش را حذف می‌کند (کمتر از ارتفاع واقعی است،
+     پس در هیچ عرضی فضای خالی اضافه نمی‌سازد).
+   • `--header-h` را `header.service.js → syncHeaderHeight()` با
+     ارتفاع **واقعی** هدر پر می‌کند؛ دراپ‌داون‌های fixed موبایل و
+     سایدبار چسبان پورتال از همین متغیر می‌خوانند (پیش‌تر ۶۰px/۵۲px
+     سخت‌کد بود و با هدرِ دو‌ردیفی هم‌خوان نبود).
+   ============================================================ */
+#main-header {
+  display: block;
+  min-height: 60px;
+}
+
 .header-desktop {
   background: var(--bg-surface, #ffffff);
   border-bottom: 1px solid var(--border-light, #eef2f6);
@@ -333,8 +350,17 @@
     gap: 4px;
   }
 
+  /* ✅ موج ۱۳.۲۵ — برچسب‌ها پنهان نمی‌شوند
+     ⚠️ قبلاً `display:none` بود و ردیف دوم هدر فقط چند آیکون کوچک
+     وسط یک نوار تمام‌عرض بود («ردیف خالی»). تا ۴۸۰px جا برای متن
+     هست؛ زیر آن برچسب‌ها می‌روند و هدف لمسی ۴۴px می‌شود. */
   .header-nav-item span {
-    display: none;
+    display: inline;
+  }
+
+  /* چهار آیتم نباید به ردیف سوم بشکنند */
+  .header-nav {
+    flex-wrap: nowrap;
   }
 
   .header-nav-item i {
@@ -378,7 +404,9 @@
   .reminder-wra,
   .wra_alert_content {
     position: fixed !important;
-    top: 60px !important;
+    /* ✅ موج ۱۳.۲۵ — ارتفاع واقعی هدر از JS (پیش‌تر ۶۰px سخت‌کد بود و
+       با هدرِ دو‌ردیفی روی خودِ هدر می‌افتاد) */
+    top: var(--header-h, 60px) !important;
     right: 10px !important;
     left: 10px !important;
     min-width: auto !important;
@@ -442,11 +470,23 @@
     font-size: 12px;
   }
 
+  /* موج ۱۳.۲۵ — زیر ۴۸۰px جا برای متن نیست؛ آیکون با هدف لمسی ۴۴px */
+  .header-nav-item span {
+    display: none;
+  }
+
+  .header-nav-item {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 4px 6px;
+  }
+
   .account-content_dropdown,
   .wra_bookmarks_content,
   .reminder-wra,
   .wra_alert_content {
-    top: 52px !important;
+    top: var(--header-h, 52px) !important;
     right: 6px !important;
     left: 6px !important;
     border-radius: 10px !important;
@@ -1137,4 +1177,65 @@
   .wn-checkbox {
     justify-content: center;
   }
+}
+
+
+/* ============================================================
+   ✅ فاز ۱۴.۰ — نوار اطلاعیهٔ «محتوای سایت» (global.header)
+   ------------------------------------------------------------
+   • پیش‌فرض: هیچ عنصری با این کلاس ساخته نمی‌شود؛ این استایل فقط
+     وقتی دیده می‌شود که مدیر در پنل، اطلاعیهٔ هدر را فعال کند
+     (`announcementActive=true` + متن غیرخالی).
+   • ژتون‌های رنگی از متغیرهای global.css می‌آیند (بدون رنگ سخت‌کد).
+   ============================================================ */
+.header-announcement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.9;
+  text-align: center;
+}
+
+.header-announcement-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.header-announcement--info {
+  background: var(--info-bg, #dbeafe);
+  color: var(--info-strong, #2563eb);
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
+.header-announcement--success {
+  background: var(--success-bg, #dcfce7);
+  color: var(--success-deep, #047857);
+  border-color: rgba(4, 120, 87, 0.25);
+}
+
+.header-announcement--warning {
+  background: var(--warning-bg, #fef3c7);
+  color: var(--warning-deep-3, #92400e);
+  border-color: rgba(146, 64, 14, 0.25);
+}
+
+html[data-theme="dark"] .header-announcement--info {
+  background: rgba(59, 130, 246, 0.18);
+  color: rgba(191, 219, 254, 0.95);
+}
+
+html[data-theme="dark"] .header-announcement--success {
+  background: rgba(16, 185, 129, 0.18);
+  color: rgba(187, 247, 208, 0.95);
+}
+
+html[data-theme="dark"] .header-announcement--warning {
+  background: rgba(245, 158, 11, 0.18);
+  color: rgba(253, 230, 138, 0.95);
 }
