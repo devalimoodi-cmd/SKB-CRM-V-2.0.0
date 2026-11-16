@@ -740,6 +740,10 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
   `#messageThreadModal` پیش‌فرض `hidden` است و `messages.service` آن را در
   `openModal`/`closeModal` توگل می‌کند؛ پس حتی اگر صفحه‌ای استایل را فراموش کند، مودال
   داخل جریان صفحه نمی‌افتد. گارد: بخش ۱۲ در `test:customer-portal` (پیمایش همهٔ صفحه‌ها).
+- **ظاهر گرافیکی (۱۳.۲۶):** لایهٔ `features/portal/portal.ui.css` بعد از
+  `portal.charts.css` لینک می‌شود (ریسپانسیو آخر می‌ماند) و هیرو برند/چیپ،
+  اکسنت رنگی KPIها، کاشی‌های «راهنما و پشتیبانی» و empty-state آیکون‌دار را
+  می‌آورد. گارد: `npm run test:portal-ui`.
 - گزارش کامل: `docs/REVIEW-WAVE-13.2.md`، `docs/REVIEW-WAVE-13.3.md` و `docs/REVIEW-WAVE-13.4.md`.
 
 ## ورود روی گوشی + نصب‌پذیری واقعی PWA (موج ۱۳.۲۴)
@@ -765,12 +769,49 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
 | `src/core/services/pwa.service.js` | تزریق idempotent تگ‌های PWA + ثبت `/sw.js` با `scope: "/"` + نگه‌داشتن `beforeinstallprompt` (`window.__skbInstallPrompt` + رویداد `skb:install-available`) |
 | `src/public/manifest.webmanifest` | آیکون‌های مربع ۱۹۲/۵۱۲/ماسک‌بل + `prefer_related_applications: false` |
 | `scripts/generate-pwa-icons.ps1` | ساخت آیکون‌ها از `skb-logo.png` با `System.Drawing` (بدون وابستگی npm؛ خروجی کامیت می‌شود) |
-| `pwa-install-test.mjs` (۲۱ بررسی) · `api-base-test.mjs` (۱۲ بررسی) | گاردهای همین موج |
+| `pwa-install-test.mjs` (۴۹ بررسی) · `api-base-test.mjs` (۱۲ بررسی) | گاردهای همین موج |
 | `../Backend/utils/corsOrigins.js` + `cors-config-test.mjs` (۱۷ بررسی) | `ALLOWED_ORIGINS` / `CORS_ALLOW_LAN` واقعاً خوانده می‌شوند (پیش‌فرض‌ها حفظ، افزودنی، fail-closed) |
 
 ⚠️ **نکتهٔ اجرا:** روی گوشی صفحه را با `http://localhost:3000` باز کن (با `adb reverse tcp:3000 tcp:3000`).
 پورت ۵۰۰۰ دیگر لازم نیست؛ اگر با IP لپ‌تاپ هم باز کنی پروکسی کار می‌کند (مبدأ همان سایت است).
+
+⛔ **اما «نصب واقعی» روی گوشی با `localhost` ممکن نیست (موج ۱۳.۲۵.۲):** پیام/چیپ نصب
+دیده می‌شود (چون `localhost` یک origin امن است و `beforeinstallprompt` صادر می‌شود) ولی
+نصب اندروید = **WebAPK** و سرویس Google Play باید `manifest.webmanifest` را از آدرس
+**عمومی** بخواند؛ `localhost` گوشی از بیرون در دسترس نیست ⇒ نصب شکست می‌خورد.
+برای نصب واقعی: `cloudflared tunnel --url http://localhost:3000` و آدرس
+`https://…trycloudflare.com` را روی گوشی باز کن. (روی دسکتاپ همان `localhost` نصب می‌شود.)
 📄 گزارش کامل: `docs/REVIEW-WAVE-13.24.md`.
+
+## ظاهر گرافیکی پورتال + صفحه‌های اطلاعاتی درون‌برنامه (موج ۱۳.۲۶)
+
+دو ایراد ظاهری/تجربه‌ای باقی مانده بود:
+
+۱. پورتال «خشک» بود: سرصفحهٔ سفیدِ بی‌هویت، کارت‌های آماری بی‌تفاوت، پیام «خالی» فقط یک خط متن.
+۲. سه صفحهٔ **About/Help/Contact** از داخل اپ نصب‌شده هیچ درِ ورودی نداشتند؛
+   کاربر باید آدرس را دستی می‌زد یا به مرورگر برمی‌گشت.
+
+راه‌حل: یک **لایهٔ بصری تازه** + **ورودی‌های درون‌برنامه‌ای**، بدون اینکه
+حتی یک بایت از قاعدهٔ دادهٔ PWA عوض شود.
+
+| موضوع | مقدار |
+|---|---|
+| فایل تازه | `src/features/portal/portal.ui.css` — هیرو گرادیانی/دکمهٔ برند، اکسنت رنگی هر KPI، کاشی‌های «راهنما و پشتیبانی»، بج نقطه‌دار، empty-state آیکون‌دار، اسکلتون بارگذاری |
+| ترتیب لینک | `portal.css` → `portal.nav.css` → `portal.inline.css` → `portal.charts.css` → **`portal.ui.css`** → `portal.responsive.css` (ریسپانسیو همچنان آخر و غالب) |
+| چرا فایل جدا؟ | `portal.css` زیر گاردهای اندازه/توازن/قاعدهٔ سطح‌صفر ۱۳.۳ و ۱۳.۲۵ است؛ هیچ قاعدهٔ موجودی جابه‌جا یا حذف نشد |
+| KPI | `<span class="portal-kpi__accent">` + `data-kpi="halls/flocks/weeks/visits"` ⇒ هر کارت رنگ خودش (`--primary`/`--info`/`--violet`/`--warning`)، فقط توکن‌های `global.css` |
+| سری تازه | `section.portal-quick` زیر کارت‌های آماری: سه کاشی `<a href="/help|/contact|/about">` (هدف لمسی ۶۴px) |
+| منو | گروه ثابت `portal-nav__item--static` + `portal-nav__group` («اطلاعات و پشتیبانی») با سه `portal-nav__sublink` |
+| 🔒 مدل ناوبری | همان **۲۱** `data-portal-route` و **۷** `data-portal-menu`؛ لینک‌های تازه **هیچ** `data-portal-*` ندارند ⇒ نه تب تازه، نه کلید دسترسی تازه |
+| 🔒 فرم | صفر `<form>`/`type="submit"`/`method="post"`/`contenteditable` در `portal.html` |
+| صفحه‌های اطلاعاتی | نوار مشترک `nav.info-tabs` (حالت `is-active` + `aria-current="page"`)، `.info-cta`، `.info-steps` (گردش کار شماره‌دار)، `.info-facts` |
+| about | کارت‌های «نرم‌افزار» و «توسعه‌دهنده» برگشتند — شناسه‌های `software*`/`dev*` را `info-pages.service.js` از قبل پر می‌کرد (سرویس دست‌نخورده) |
+| مانیفست | سه `shortcuts` تازه (`/help`، `/contact`، `/about`)؛ `start_url=/portal`، `scope="/"`، `display=standalone`، آیکون‌ها **بدون تغییر** |
+| ⛔ sw.js | **دست‌نخورده**: همان `SHELL_ASSETS = ["/offline.html"]`؛ صفحه‌های اطلاعاتی هم از شبکه می‌آیند و هرگز کش نمی‌شوند |
+| گارد | `npm run test:portal-ui` (۳۵ بررسی) + `portal.ui.css` به `test:portal-css` اضافه شد + بخش ۱۰ در `test:pwa` |
+| حرکت/چاپ | `prefers-reduced-motion` از `portal.responsive.css` ارث می‌رسد؛ چاپ تزئینات را حذف می‌کند |
+
+📄 گزارش کامل: `docs/REVIEW-WAVE-13.26.md`.
 
 ## PWA — پورتال نصب‌پذیر (موج ۱۳.۸ + تکمیل ۱۳.۹)
 
@@ -780,14 +821,24 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
 
 | موضوع | مقدار |
 |---|---|
-| manifest | `/manifest.webmanifest` — `start_url=/portal`، `scope=/`، `display=standalone`، `dir=rtl`، میان‌بر «پروفایل» و «داشبورد» |
+| manifest | `/manifest.webmanifest` — `start_url=/portal`، `scope=/`، `display=standalone`، `dir=rtl`، میان‌برهای «پروفایل» و «داشبورد» (+ سه میان‌بر صفحه‌های اطلاعاتی از ۱۳.۲۶) |
 | service worker | `/sw.js` با هدر `Service-Worker-Allowed: /` (از ریشه، چون scope به پوشهٔ خودش محدود است) |
 | precache | **فقط** `SHELL_ASSETS = ["/offline.html"]` — نسخهٔ کش `skb-shell-13.9.0` |
 | پاسخ آفلاین | تنها برای `request.mode === "navigate"` و فقط وقتی `fetch` شکست بخورد |
 | همیشه رد می‌شود | غیر-GET · origin بیگانه · هر مسیر `/api/*` · همهٔ JS/CSS/تصویر (بدون کش) |
 | پوستهٔ آفلاین | `src/public/offline.html` — خودبسنده (CSS/SVG inline، بدون فونت‌آیکون و بدون `<script src>`)، سرو از ریشه با `Cache-Control: no-cache` |
 | نوار نصب | `#portalInstall` در `portal.html` (پیش‌فرض `hidden`) + منطق `initInstallPrompt()` در `portal.extra.js` |
-| بدون نصب مزاحم | اگر `display-mode: standalone` باشد یا کاربر «بستن» زده باشد (`localStorage.skb_portal_install_dismissed`) ⇒ نوار هرگز نمایش داده نمی‌شود |
+| بدون نصب مزاحم | اگر `display-mode: standalone` باشد یا کاربر «بستن» را زده باشد (`localStorage.skb_portal_install_dismissed`) ⇒ نوار نمایش داده نمی‌شود — **از ۱۳.۲۵.۱ «بستن» فقط ۷ روز معتبر است** و مقدار قدیمی `"1"` منقضی تلقی می‌شود (TTL در `portal.extra.js`) |
+| 🩺 نصب‌پذیری سراسری (۱۳.۲۵.۱) | `server.js` روی **هر صفحه** (`injectPwaTags`) تگ `rel="manifest"` + `theme-color` + آیکون اپل را تزریق می‌کند و `pwa.service.js` را ثبت می‌کند؛ پورتال ثبت درون‌خطی خودش را دارد و `admin-panel`/`setup-admin`/`404` مستثنا هستند. دلیل: Chrome نصب‌پذیری را برای «سند جاری» می‌سنجد نه دامنه ⇒ قبلاً `/` و صفحه‌های عمومی «Manifest not found» می‌دادند |
+| 🧩 چیپ نصب | صفحه‌های بدون دکمهٔ نصب، چیپ شناور `#skbInstallChip` (`.skb-install-chip` در `global.css`) می‌گیرند؛ «بستن» فقط تا پایان نشست (`sessionStorage.skb_install_chip_closed`) |
+| 🧪 گارد ۱۳.۲۵.۱ | `npm run test:pwa` (بخش ۸) + بخش PWA در `npm run test:cache` (e2e روی `/`, `/help`, `/register`, `/about`, `/portal`, `/admin`) |
+| 📄 گزارش | `docs/REVIEW-WAVE-13.25.1.md` |
+| 🚀 جریان نصب (۱۳.۲۵.۲) | `prompt()` روی رویداد ذخیره‌شده با **ژست کاربر** صدا زده می‌شود، سپس نتیجهٔ `userChoice` با **سقف ۴ ثانیه** خوانده می‌شود؛ چیپ/نوار **فقط** با `accepted` حذف می‌شود و در `dismissed`/`timeout`/`error` می‌ماند + راهنمای دستی |
+| 🧭 راهنمای دستی نصب | بلوک `role="note"` + `aria-live="polite"` داخل چیپ/نوار: «اندروید: منوی ⋮ ← نصب برنامه» و «آیفون: Share ← Add to Home Screen»؛ متن گام‌ها در `portal.extra.js` هم بازگردانی می‌شود (`INSTALL_HINT_DEFAULT`) |
+| ⚠️ localhost روی گوشی | پیام نصب می‌آید ولی نصب **تمام نمی‌شود**: نصب اندروید = WebAPK و سرویس Google Play باید manifest را از آدرس **عمومی** بخواند. تشخیص خودکار (`isLocalhostOnMobile`) + پیام «با آدرس HTTPS باز کن»؛ برای نصب واقعی: `cloudflared tunnel --url http://localhost:3000` |
+| 🩺 عیب‌یاب PWA | `?pwa=debug` ⇒ `[PWA] diagnose` در کنسول: `secureContext` · `origin` · `display-mode` · manifest (status/type/start_url) · آیکون‌ها · service worker (`activeState`/`controller`) · نتیجهٔ آخرین پرمپت (خودکار پس از `timeout`/`error`) |
+| 🧪 گارد ۱۳.۲۵.۲ | `npm run test:pwa` — بخش ۹: **۴۵/۴۵** بررسی (ترتیب `prompt()`/پاک‌شدن رویداد، سقف زمانی، شاخهٔ `accepted`، `aria-live`، گام‌های راهنما، تشخیص localhost، `diagnose`، CSS کارت راهنما، نبود `alert`) |
+| 📄 گزارش ۱۳.۲۵.۲ | `docs/REVIEW-WAVE-13.25.2.md` |
 | iOS | `beforeinstallprompt` وجود ندارد ⇒ فقط راهنمای متنی «اشتراک‌گذاری ← افزودن به صفحهٔ اصلی» |
 | گارد | بخش **۱۴** در `npm run test:customer-portal` (۹ بررسی: نسخه/فهرست precache/تک‌بودن `respondWith`/رد API/خودبسندگی پوسته/هدرها/نوار/بدون `alert`) |
 

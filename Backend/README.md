@@ -938,3 +938,46 @@ npm run lint                  # ۰ خطا
 📄 گزارش کامل: `docs/REVIEW-WAVE-13.18.md`.
 
 
+
+---
+
+## محتوای پورتال — برندینگ/هدر/فوتر/صفحه‌ها (فاز ۱۴.۰)
+
+هدف: متن/لوگو/لینک‌های هدر و فوتر و صفحه‌های عمومی (ورود، ثبت‌نام، درباره ما، تماس با ما، راهنما) از پنل ادمین قابل ویرایش شوند — **بدون تغییر ظاهری در این فاز** (خواندن عمومی اضافه شده، اما رابط کاربری هنوز از مقادیر قبلی استفاده می‌کند).
+
+### فایل‌های کلیدی
+| فایل | نقش |
+|---|---|
+| `config/siteContentDefaults.js` | فهرست ۸ سند + پیش‌فرض‌ها + `validateSiteContent` + `mergeWithDefaults` (بدون DB قابل require) |
+| `models/SiteContent.js` | مدل `site_contents` (کلید یکتا، whitelist کلید در `isIn`) |
+| `services/siteContentCache.js` | snapshot با TTL ۵ دقیقه + `invalidate()` + ساخت ETag |
+| `controllers/siteContentController.js` | خواندن عمومی/صفحه‌ای + فهرست/ذخیره/ریست/آپلود |
+| `routes/siteContentRoutes.js` | مسیرهای نوشتن (protect + authorize کارکنان + کلید مجوز) |
+| `migrations/20261114000000-create-site-contents.js` | ساخت جدول + ایندکس‌ها (idempotent) |
+
+### API
+- عمومی (بدون ورود): `GET /api/public/site-content` · `GET /api/public/site-content/:page` (`global|login|register|about|contact|help`) — با `ETag` و `Cache-Control`؛ درخواست با `If-None-Match` ⇒ **304**.
+- مدیریتی: `GET /api/site-content` (`site.content.view`) · `PUT /api/site-content/:key` · `POST /api/site-content/:key/reset` · `POST /api/site-content/upload` (`site.content.edit`).
+- بدنهٔ `PUT`: `{ "value": { … } }` (یا خودِ سند). فیلدهای غایب از سند فعلی/پیش‌فرض پر می‌شوند ⇒ ذخیره همیشه کامل است.
+
+### قواعد امنیتی
+- کلید و فیلد **whitelist** هستند (کلید/فیلد ناشناخته ⇒ ۴۰۰؛ کلید ناشناخته در مسیر ⇒ ۴۰۴).
+- متن: بدون تگ HTML/کاراکتر کنترلی؛ لینک: فقط `#`، `/مسیر`، `http(s)://` (نه `javascript:`/`data:`/`//host`).
+- تصویر: فقط `/uploads/...`، `/assets/...` یا `http(s)` و بدون `..`؛ آپلود فقط JPG/PNG/WEBP تا ۲MB در `uploads/site/`.
+- `authorize("admin","super_admin","sub_admin")` + کلید مجوز ⇒ حتی اعطای کلید به نقش مشتری بی‌اثر است.
+- خروجی عمومی همیشه از `mergeWithDefaults` می‌آید (مقدار خام DB مستقیم سرو نمی‌شود). خطای دیتابیس ⇒ پیش‌فرض‌های کد (سایت پایین نمی‌ماند).
+
+### کش
+- محتوا ۵ دقیقه کش می‌شود (`SITE_CONTENT_CACHE_MS` قابل تغییر) و هر `PUT`/`reset` کش را فوراً بی‌اعتبار می‌کند.
+- `Cache-Control` مرورگر پیش‌فرض ۶۰ ثانیه (`SITE_CONTENT_MAX_AGE`، حداکثر ۶۰۰).
+
+### استقرار
+```bat
+cd Backend
+npx sequelize-cli db:migrate
+npm run db:verify
+```
+سپس: `npm run test:permissions` و در ریشه `npm run test:portal:menu` / `test:customer:portal` / `test:activity`.
+
+> 📄 گزارش کامل این فاز: `docs/REVIEW-WAVE-14.0.md`.
+
