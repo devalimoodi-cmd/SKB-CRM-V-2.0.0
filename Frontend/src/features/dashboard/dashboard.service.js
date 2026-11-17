@@ -75,11 +75,88 @@ const flockChartLabelPlugin = {
   },
 };
 
+// ============================================================
+// صفحه‌بندی کارت‌های تسک (سررسید / نزدیک به سررسید)
+// ------------------------------------------------------------
+// • کاملاً سمت کلاینت است؛ flockCards از قبل به‌صورت کامل دریافت می‌شود.
+// • هر لیست صفحهٔ مستقل دارد.
+// ============================================================
+const TASK_PAGE_SIZE = 5;
+
+const buildTaskPaginationHTML = (type, currentPage, totalPages, totalItems) => {
+  if (!totalPages || totalPages <= 1) return "";
+
+  const sectionLabel =
+    type === "danger" ? "سررسید امروز / گذشته" : "نزدیک به سررسید";
+  const faNumber = (value) => Number(value).toLocaleString("fa-IR");
+  const pages = [];
+
+  const addPage = (page) => {
+    const isActive = page === currentPage;
+    pages.push(
+      `<button type="button" class="pagination-btn${isActive ? " active" : ""}" data-task-page="${page}"${isActive ? ' aria-current="page"' : ""} aria-label="صفحه ${faNumber(page)}">${faNumber(page)}</button>`,
+    );
+  };
+
+  const addDots = () => {
+    pages.push('<span class="pagination-dots" aria-hidden="true">…</span>');
+  };
+
+  if (totalPages <= 7) {
+    for (let page = 1; page <= totalPages; page += 1) addPage(page);
+  } else {
+    const startPage = Math.max(
+      1,
+      Math.min(currentPage - 2, totalPages - 4),
+    );
+    const endPage = Math.min(
+      totalPages,
+      Math.max(currentPage + 2, 5),
+    );
+
+    if (startPage > 1) {
+      addPage(1);
+      if (startPage > 2) addDots();
+    }
+
+    for (let page = startPage; page <= endPage; page += 1) addPage(page);
+
+    if (endPage < totalPages) {
+      if (endPage < totalPages - 1) addDots();
+      addPage(totalPages);
+    }
+  }
+
+  const prevPage = Math.max(1, currentPage - 1);
+  const nextPage = Math.min(totalPages, currentPage + 1);
+
+  return `
+    <nav class="pagination pagination-sm" aria-label="صفحه‌بندی ${sectionLabel}">
+      <button type="button" class="pagination-btn" data-task-page="1" aria-label="صفحه اول" ${currentPage === 1 ? "disabled" : ""}>
+        <i class="fas fa-angle-double-right"></i>
+      </button>
+      <button type="button" class="pagination-btn" data-task-page="${prevPage}" aria-label="صفحه قبلی" ${currentPage === 1 ? "disabled" : ""}>
+        <i class="fas fa-angle-right"></i>
+      </button>
+      ${pages.join("")}
+      <button type="button" class="pagination-btn" data-task-page="${nextPage}" aria-label="صفحه بعدی" ${currentPage === totalPages ? "disabled" : ""}>
+        <i class="fas fa-angle-left"></i>
+      </button>
+      <button type="button" class="pagination-btn" data-task-page="${totalPages}" aria-label="صفحه آخر" ${currentPage === totalPages ? "disabled" : ""}>
+        <i class="fas fa-angle-double-left"></i>
+      </button>
+      <span class="pagination-info">
+        صفحه <span class="highlight">${faNumber(currentPage)}</span> از ${faNumber(totalPages)} · ${faNumber(totalItems)} مورد
+      </span>
+    </nav>
+  `;
+};
 
 class DashboardService {
   constructor() {
     this.flocks = [];
     this.flockCards = [];
+    this.taskPages = { danger: 1, success: 1 };
     this.bookmarks = [];
     this.summary = null;
     this.selectedFlockId = null;
@@ -523,19 +600,53 @@ SKB-CRM.IR`,
     const dangerCards = cards.filter((c) => c.flock?.status === "danger");
     const successCards = cards.filter((c) => c.flock?.status === "success");
 
-    dangerList.innerHTML =
-      dangerCards.length === 0
-        ? this.getEmptyStateHTML("همه گله‌ها در وضعیت عادی هستند", "#10b981")
-        : dangerCards
-            .map((c) => dashboardRenderer.renderFlockCard(c))
-            .join("");
+    const renderPaginatedList = (type, list, items, emptyText) => {
+      const totalPages = Math.max(
+        1,
+        Math.ceil(items.length / TASK_PAGE_SIZE),
+      );
+      const currentPage = Math.min(
+        Math.max(1, parseInt(this.taskPages[type], 10) || 1),
+        totalPages,
+      );
+      this.taskPages[type] = currentPage;
 
-    successList.innerHTML =
-      successCards.length === 0
-        ? this.getEmptyStateHTML("هیچ گله‌ای نزدیک به سررسید نیست", "#10b981")
-        : successCards
-            .map((c) => dashboardRenderer.renderFlockCard(c))
-            .join("");
+      const startIndex = (currentPage - 1) * TASK_PAGE_SIZE;
+      const pageItems = items.slice(
+        startIndex,
+        startIndex + TASK_PAGE_SIZE,
+      );
+
+      list.innerHTML =
+        items.length === 0
+          ? this.getEmptyStateHTML(emptyText, "#10b981")
+          : pageItems
+              .map((c) => dashboardRenderer.renderFlockCard(c))
+              .join("");
+
+      const pagination = document.getElementById(`${type}TaskPagination`);
+      if (pagination) {
+        pagination.innerHTML = buildTaskPaginationHTML(
+          type,
+          currentPage,
+          totalPages,
+          items.length,
+        );
+      }
+    };
+
+    renderPaginatedList(
+      "danger",
+      dangerList,
+      dangerCards,
+      "همه گله‌ها در وضعیت عادی هستند",
+    );
+    renderPaginatedList(
+      "success",
+      successList,
+      successCards,
+      "هیچ گله‌ای نزدیک به سررسید نیست",
+    );
 
     if (dangerCount) dangerCount.textContent = dangerCards.length;
     if (successCount) successCount.textContent = successCards.length;
@@ -1630,11 +1741,12 @@ SKB-CRM.IR`,
   }
 
   updateAccordionVisibility() {
-    const dangerItems = document.querySelectorAll(
-      "#dangerTaskList .task-card",
+    const cards = this.flockCards || [];
+    const dangerItems = cards.filter(
+      (c) => c.flock?.status === "danger",
     ).length;
-    const successItems = document.querySelectorAll(
-      "#successTaskList .task-card",
+    const successItems = cards.filter(
+      (c) => c.flock?.status === "success",
     ).length;
 
     const dangerSection = document.getElementById("dangerSection");
@@ -1675,6 +1787,24 @@ SKB-CRM.IR`,
     if (removeAllBtn) {
       removeAllBtn.addEventListener("click", () => this.removeAllDangerCards());
     }
+
+    // صفحه‌بندی لیست‌های تسک (event delegation؛ ظرف‌ها بعد از رندر هم ثابت می‌مانند)
+    ["danger", "success"].forEach((type) => {
+      const container = document.getElementById(`${type}TaskPagination`);
+      if (!container || container.dataset.taskPaginationBound === "1") return;
+      container.dataset.taskPaginationBound = "1";
+      container.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-task-page]");
+        if (!button || button.disabled) return;
+
+        const page = parseInt(button.dataset.taskPage, 10);
+        if (!Number.isFinite(page) || page < 1) return;
+        if (this.taskPages[type] === page) return;
+
+        this.taskPages[type] = page;
+        this.renderTasks();
+      });
+    });
 
     // دکمه رفرش بوکمارک
     const refreshBookmarksBtn = document.getElementById("refreshBookmarks");
@@ -1724,8 +1854,11 @@ SKB-CRM.IR`,
   // ===== حذف کارت‌ها =====
 
   removeAllDangerCards() {
-    const cards = document.querySelectorAll("#dangerTaskList .task-card");
-    if (cards.length === 0) {
+    // «حذف همه» باید همهٔ صفحات را حذف کند، نه فقط کارت‌های صفحهٔ جاری.
+    const dangerCards = (this.flockCards || []).filter(
+      (c) => c.flock?.status === "danger",
+    );
+    if (dangerCards.length === 0) {
       notificationService.info("لیست سررسید خالی است");
       return;
     }
@@ -1733,34 +1866,19 @@ SKB-CRM.IR`,
     notificationService
       .confirm({
         title: "🗑️ حذف همه موارد",
-        text: `آیا از حذف ${cards.length} مورد از لیست سررسید اطمینان دارید؟`,
+        text: `آیا از حذف ${dangerCards.length} مورد از لیست سررسید اطمینان دارید؟`,
         confirmText: "بله، حذف شود",
         cancelText: "انصراف",
       })
       .then((result) => {
-        if (result) {
-          cards.forEach((card, index) => {
-            setTimeout(() => {
-              card.style.transition = "all 0.3s ease";
-              card.style.transform = "translateX(-100%)";
-              card.style.opacity = "0";
-              setTimeout(() => card.remove(), 300);
-            }, index * 100);
-          });
+        if (!result) return;
 
-          setTimeout(
-            () => {
-              const remaining = document.querySelectorAll(
-                "#dangerTaskList .task-card",
-              ).length;
-              const dangerCount = document.getElementById("dangerCount");
-              if (dangerCount) dangerCount.textContent = remaining;
-              this.updateAccordionVisibility();
-              notificationService.success("✅ همه موارد حذف شدند");
-            },
-            cards.length * 100 + 500,
-          );
-        }
+        this.flockCards = (this.flockCards || []).filter(
+          (c) => c.flock?.status !== "danger",
+        );
+        this.taskPages.danger = 1;
+        this.renderTasks();
+        notificationService.success("✅ همه موارد حذف شدند");
       });
   }
 
@@ -1768,27 +1886,17 @@ SKB-CRM.IR`,
     const card = element.closest(".task-card");
     if (!card) return;
 
-    card.style.transition = "all 0.3s ease";
-    card.style.transform = "translateX(-100%)";
-    card.style.opacity = "0";
+    if (customerId !== undefined && flockId !== undefined) {
+      this.flockCards = (this.flockCards || []).filter(
+        (item) =>
+          !(
+            String(item.customer?.id ?? "") === String(customerId) &&
+            String(item.flock?.id ?? "") === String(flockId)
+          ),
+      );
+    }
 
-    setTimeout(() => {
-      card.remove();
-      const dangerItems = document.querySelectorAll(
-        "#dangerTaskList .task-card",
-      ).length;
-      const successItems = document.querySelectorAll(
-        "#successTaskList .task-card",
-      ).length;
-
-      const dangerCount = document.getElementById("dangerCount");
-      const successCount = document.getElementById("successCount");
-
-      if (dangerCount) dangerCount.textContent = dangerItems;
-      if (successCount) successCount.textContent = successItems;
-
-      this.updateAccordionVisibility();
-    }, 300);
+    this.renderTasks();
   }
 
   // ===== رفرش خودکار =====

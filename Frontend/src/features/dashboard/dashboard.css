@@ -359,7 +359,7 @@
 
 .btn-remove-all:hover {
   background: var(--danger, #dc2626);
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
   transform: translateY(-2px);
 }
 
@@ -380,7 +380,7 @@
 
 .btn-send-sms:hover {
   background: var(--success-strong, #16a34a);
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
   transform: translateY(-2px);
 }
 
@@ -390,6 +390,18 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.task-pagination {
+  padding: 0 20px 14px;
+}
+
+.task-pagination:empty {
+  display: none;
+}
+
+.task-pagination .pagination {
+  padding: 4px 0 0;
 }
 
 /* ===== Bookmark Section ===== */
@@ -621,7 +633,7 @@
   align-items: center;
   padding: 18px 28px;
   background: linear-gradient(135deg, var(--primary, #2c7a6e) 0%, var(--primary-dark, #035552) 100%);
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
   border-radius: 16px 16px 0 0;
   position: sticky;
   top: 0;
@@ -637,7 +649,7 @@
   align-items: center;
   gap: 12px;
   font-family: "Vazir", sans-serif;
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
 }
 
 .modal-header h3 i {
@@ -647,7 +659,7 @@
 
 /* ✅ نام مشتری در هدر مودال همیشه سفید باشد */
 .modal-header #modalCustomerName {
-  color: var(--c-fff, #fff)fff !important;
+  color: var(--c-fff, #fff) !important;
   font-weight: 700;
   font-size: 18px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
@@ -656,7 +668,7 @@
 .modal-close {
   background: rgba(var(--surface-rgb), 0.15);
   border: none;
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -1194,7 +1206,7 @@
 }
 .flock-task-card .task-card-actions .btn-sms:hover,
 .task-hall-row .task-hall-actions .btn-sms:hover {
-  border-color: var(--c-ddd, #ddd)6fe;
+  border-color: var(--c-ede9fe, #ede9fe);
   background: var(--c-f5f3ff, #f5f3ff);
 }
 .flock-task-card .task-card-actions .btn-refresh,
@@ -1313,7 +1325,7 @@
 }
 .task-halls-toggle .th-count-badge {
   background: var(--info-strong, #2563eb);
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
   border-radius: 999px;
   font-size: 10px;
   padding: 1px 8px;
@@ -1415,7 +1427,7 @@
 .th-selected-tag {
   display: none;
   background: var(--info-strong, #2563eb);
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
   font-size: 10px;
   font-weight: 700;
   padding: 1px 8px;
@@ -1592,7 +1604,7 @@
 .task-chip.chip-date {
   background: var(--c-f5f3ff, #f5f3ff);
   color: var(--c-6d28d9, #6d28d9);
-  border-color: var(--c-ddd, #ddd)6fe;
+  border-color: var(--c-ede9fe, #ede9fe);
 }
 .task-chip.chip-age {
   background: var(--success-mist-2, #ecfdf5);
@@ -1757,7 +1769,7 @@
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  border: 2px solid var(--c-fff, #fff)fff;
+  border: 2px solid var(--c-fff, #fff);
   animation: fcPulse 1.6s ease-in-out infinite;
 }
 @keyframes fcPulse {
@@ -1888,7 +1900,7 @@
   color: var(--c-0f766e, #0f766e);
 }
 .flock-task-card .fc-hdr-actions .btn-sms:hover {
-  background: var(--c-ddd, #ddd)6fe;
+  background: var(--c-ede9fe, #ede9fe);
   color: var(--c-6d28d9, #6d28d9);
 }
 .flock-task-card .fc-hdr-actions .btn-history:hover {
@@ -2236,7 +2248,7 @@
 .db-layout-btn.active {
   background: var(--primary, #2c7a6e);
   border-color: var(--primary, #2c7a6e);
-  color: var(--c-fff, #fff)fff;
+  color: var(--c-fff, #fff);
 }
 
 /* حالت تمام‌عرض/افقی: هر نمودار به‌صورت تمام‌عرض زیر هم */
@@ -2407,12 +2419,18 @@
    تولتیپ خارجی نمودارها (برای آخرین نقطه/لبه نیز نمایش داده می‌شود)
    ============================================================ */
 .dash-ext-tooltip {
+  --dash-tt-bg: rgba(15, 23, 42, 0.95);
+  --dash-tt-title-color: #fbbf24;
+  --dash-tt-label-color: #cbd5e1;
+  --dash-tt-value-color: #ffffff;
   position: absolute;
   z-index: 50;
   display: none;
   pointer-events: none;
-  background: rgba(var(--ink-rgb), 0.95);
-  color: var(--c-fff, #fff)fff;
+  /* تولتیپ نمودار همیشه تیره است تا در هر دو تم کنتراست داشته باشد
+     (هم‌راستا با پالت تولتیپ Chart.js در chart-theme.service.js). */
+  background: var(--dash-tt-bg);
+  color: var(--dash-tt-value-color, #ffffff);
   direction: rtl;
   text-align: right;
   font-family: "Vazir", sans-serif;
@@ -2428,7 +2446,7 @@
   font-size: 12px;
   font-weight: 800;
   margin-bottom: 5px;
-  color: var(--c-fbbf24, #fbbf24);
+  color: var(--dash-tt-title-color, #fbbf24);
   white-space: nowrap;
 }
 
@@ -2458,17 +2476,17 @@
   height: 9px;
   border-radius: 50%;
   display: inline-block;
-  box-shadow: 0 0 0 1px rgba(var(--surface-rgb), 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
 .dash-tt-label {
-  color: var(--border-strong, #cbd5e1);
+  color: var(--dash-tt-label-color, #cbd5e1);
   min-width: 0;
 }
 
 .dash-tt-value {
   margin-inline-start: auto;
-  color: var(--c-fff, #fff)fff;
+  color: var(--dash-tt-value-color, #ffffff);
   font-weight: 700;
 }
 
