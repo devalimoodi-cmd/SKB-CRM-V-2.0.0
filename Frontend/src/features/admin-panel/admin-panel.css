@@ -913,6 +913,40 @@
   color: var(--primary, #2c7a6e);
 }
 
+/* ===== دکمه‌های نمایش/کپی رمز عبور ===== */
+.password-field .float-input {
+  padding-left: 76px;
+}
+
+.password-actions {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.password-action {
+  border: 0;
+  background: transparent;
+  color: var(--c-bbb, #bbb);
+  padding: 3px;
+  font-size: 13px;
+  line-height: 1;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.password-action:hover,
+.password-action:focus-visible {
+  color: var(--primary, #2c7a6e);
+  background: rgba(var(--primary-rgb), 0.08);
+  outline: none;
+}
+
 .select-input {
   position: relative;
 }

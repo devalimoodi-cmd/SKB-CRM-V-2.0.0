@@ -35,6 +35,15 @@ export const adminPanelApi = {
     return apiService.get(API_CONSTANTS.ENDPOINTS.CUSTOMERS.LIST, params);
   },
 
+  // ✅ پیش‌پرکردن فرم حساب مشتری: پروندهٔ کامل یک مشتری
+  async getCustomer(id) {
+    const endpoint = API_CONSTANTS.ENDPOINTS.CUSTOMERS.DETAIL.replace(
+      ":id",
+      id,
+    );
+    return apiService.get(endpoint);
+  },
+
   // دریافت اطلاعات یک کاربر
   async getUser(id) {
     const endpoint = API_CONSTANTS.ENDPOINTS.USERS.UPDATE.replace(":id", id);

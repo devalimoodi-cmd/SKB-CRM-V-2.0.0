@@ -4,12 +4,17 @@ import { customerListValidation } from "./customer-list.validation.js";
 import { digitsOnlyValue } from "../../core/utils/string.utils.js";
 import { notificationService } from "../../core/services/notification.service.js";
 import { authService } from "../../core/services/auth.service.js";
+import { permissionService } from "../../core/services/permission.service.js";
 import { stateService } from "../../core/services/state.service.js";
 import {
   convertPersianToGregorian,
   convertGregorianToPersian,
 } from "../../core/utils/date.utils.js";
 import { SMS_TEMPLATES } from "../sms/sms.templates.js";
+import {
+  CUSTOMER_ACCOUNT_HANDOFF_KEY,
+  packCustomerAccountHandoff,
+} from "./customer-account.handoff.js";
 // ✅ بازخورد «در حال جستجو…» با همان لودر سیستمی پروژه
 import { loaderService } from "../../shared/components/Loader/loader.service.js";
 
@@ -179,6 +184,20 @@ class CustomerListService {
 
   // ===== رندر جدول =====
 
+  // آیا کاربر جاری اجازهٔ ساخت حساب کاربری برای مشتری را دارد؟
+  //   ⚠️ fail-open هم‌الگوی پنل: اگر دادهٔ مجوز هنوز نرسیده باشد، دکمه
+  //      نمایش داده می‌شود و در بدترین حالت سرور ۴۰۳ می‌دهد.
+  canCreateCustomerAccount() {
+    if (!authService.hasRole(["super_admin", "admin"])) return false;
+    if (
+      permissionService.hasData() &&
+      !permissionService.can("users.customer.link")
+    ) {
+      return false;
+    }
+    return true;
+  }
+
   renderTable() {
     const tbody = document.querySelector(".data-table tbody");
     if (!tbody) return;
@@ -197,6 +216,7 @@ class CustomerListService {
     }
 
     const isSuperAdmin = authService.isAdmin();
+    const canCreateAccount = this.canCreateCustomerAccount();
 
     // ✅ منبع واحد رندر جدول: customer-list.renderer.js
     // (۱۴ ستون — شامل «نوع مشتری»؛ رندر inline قبلی در همین متد ۱۳ سلول داشت
@@ -204,6 +224,7 @@ class CustomerListService {
     tbody.innerHTML = customerListRenderer.renderTable(
       this.customers,
       isSuperAdmin,
+      canCreateAccount,
     );
   }
 
@@ -1065,6 +1086,47 @@ class CustomerListService {
     };
   }
 
+  // ===== ساخت حساب کاربری برای مشتری =====
+
+  // پل یک‌بارمصرف: customer_id و customer_code به پنل مدیریت می‌روند تا
+  // همان‌جا فرم «ثبت حساب مشتری» با اطلاعات تازهٔ پرونده و نام کاربری
+  // پیشنهادی (کد مشتری) پیش‌پر شود.
+  createCustomerAccount(id, customerCode) {
+    const customerId = Number(id);
+    const code = Number(customerCode);
+
+    if (!Number.isSafeInteger(customerId) || customerId <= 0) {
+      notificationService.error("شناسهٔ مشتری معتبر نیست");
+      return;
+    }
+
+    if (!this.canCreateCustomerAccount()) {
+      notificationService.error("برای ساخت حساب مشتری دسترسی ندارید");
+      return;
+    }
+
+    const normalizedCode =
+      Number.isSafeInteger(code) && code > 0 ? code : undefined;
+    const payload = packCustomerAccountHandoff(customerId, normalizedCode);
+    if (!payload) {
+      notificationService.error("اطلاعات مشتری برای انتقال معتبر نیست");
+      return;
+    }
+
+    try {
+      if (!window.sessionStorage) throw new Error("sessionStorage unavailable");
+      window.sessionStorage.setItem(CUSTOMER_ACCOUNT_HANDOFF_KEY, payload);
+    } catch (error) {
+      console.error("❌ Error saving customer account handoff:", error);
+      notificationService.error(
+        "ذخیرهٔ اطلاعات انتقالی ممکن نشد؛ لطفاً دوباره تلاش کنید",
+      );
+      return;
+    }
+
+    window.location.href = "/admin";
+  }
+
   // ===== رفرش =====
 
   refresh() {
@@ -1089,6 +1151,8 @@ if (typeof window !== "undefined") {
     customerListService.deleteCustomer.bind(customerListService);
   window.toggleCustomerStatus =
     customerListService.toggleCustomerStatus.bind(customerListService);
+  window.createCustomerAccount =
+    customerListService.createCustomerAccount.bind(customerListService);
   window.goToPage = customerListService.goToPage.bind(customerListService);
 }
 

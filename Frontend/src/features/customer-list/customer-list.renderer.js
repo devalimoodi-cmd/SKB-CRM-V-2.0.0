@@ -6,7 +6,7 @@ import { escapeHtml } from "../../core/utils/string.utils.js";
 export const customerListRenderer = {
   // ===== رندر جدول =====
 
-  renderTable(customers, isSuperAdmin = false) {
+  renderTable(customers, isSuperAdmin = false, canCreateAccount = false) {
     if (!customers || customers.length === 0) {
       return `
                 <tr>
@@ -50,6 +50,16 @@ export const customerListRenderer = {
         ? `
                 <button class="action-btn delete" onclick="window.deleteCustomer(${customer.id})" title="حذف">
                     <i class="fas fa-trash-alt"></i>
+                </button>
+            `
+        : "";
+
+      // ✅ ساخت حساب کاربری برای همین پروندهٔ مشتری
+      //    (دکمه فقط با مجوز users.customer.link رندر می‌شود)
+      const accountButton = canCreateAccount
+        ? `
+                <button class="action-btn account" onclick="window.createCustomerAccount(${Number(customer.id) || 0}, ${Number(customer.customer_code) || 0})" title="ساخت حساب کاربری">
+                    <i class="fas fa-user-plus"></i>
                 </button>
             `
         : "";
@@ -112,6 +122,7 @@ export const customerListRenderer = {
                             <button class="action-btn view" onclick="window.viewCustomer(${customer.id})" title="مشاهده">
                                 <i class="fas fa-eye"></i>
                             </button>
+                            ${accountButton}
                             <button class="action-btn edit" onclick="window.editCustomer(${customer.id})" title="ویرایش">
                                 <i class="fas fa-edit"></i>
                             </button>

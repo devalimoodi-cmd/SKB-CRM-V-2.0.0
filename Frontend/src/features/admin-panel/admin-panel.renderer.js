@@ -210,7 +210,10 @@ export const adminPanelRenderer = {
     document.getElementById("lastName").value = user.last_name || "";
     document.getElementById("username").value = user.username || "";
     document.getElementById("email").value = user.email || "";
-    document.getElementById("password").value = "";
+    // ✅ مسیر «ساخت حساب مشتری» رمز پیشنهادی را از قبل پر می‌کند؛
+    //    در ویرایش عادی، پاسخ API رمز ندارد و فیلد خالی می‌ماند.
+    document.getElementById("password").value = user.password ?? "";
+    this.resetPasswordVisibility();
     document.getElementById("mobile").value = user.mobile_number || "";
     document.getElementById("role").value = user.role || "expert";
     document.getElementById("status").value = user.status || "active";
@@ -272,6 +275,9 @@ export const adminPanelRenderer = {
       statusSelect.value = "active";
     }
 
+    // رمز همیشه پنهان شروع شود و آیکن چشم به حالت اولیه برگردد
+    this.resetPasswordVisibility();
+
     // ✅ فاز ۱۳.۰: پاک‌کردن انتخاب پروندهٔ مشتری (فقط گزینهٔ پیش‌فرض می‌ماند)
     const customerSelect = document.getElementById("customerLink");
     if (customerSelect) {
@@ -284,6 +290,21 @@ export const adminPanelRenderer = {
     if (preview) {
       preview.style.display = "none";
       preview.src = "";
+    }
+  },
+
+  // رمز همیشه پنهان شروع شود و آیکن چشم به حالت اولیه برگردد
+  resetPasswordVisibility() {
+    const passwordInput = document.getElementById("password");
+    if (passwordInput) passwordInput.type = "password";
+
+    const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+    if (togglePasswordBtn) {
+      const icon = togglePasswordBtn.querySelector("i");
+      if (icon) icon.className = "fas fa-eye";
+      togglePasswordBtn.title = "نمایش رمز عبور";
+      togglePasswordBtn.setAttribute("aria-label", "نمایش رمز عبور");
+      togglePasswordBtn.setAttribute("aria-pressed", "false");
     }
   },
 

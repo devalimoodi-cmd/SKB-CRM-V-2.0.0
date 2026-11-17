@@ -9,12 +9,20 @@ import {
   statusBadge,
   subjectLabel,
 } from "../messages/messages.service.js";
-import { escapeHtml, digitsOnlyValue } from "../../core/utils/string.utils.js";
+import {
+  escapeHtml,
+  digitsOnlyValue,
+  generateNumericPassword,
+} from "../../core/utils/string.utils.js";
 import { loaderService } from "../../shared/components/Loader/loader.service.js";
 import {
   HISTORY_HANDOFF_KEY,
   readHistoryHandoff,
 } from "../activity-log/activity-log.view.js";
+import {
+  CUSTOMER_ACCOUNT_HANDOFF_KEY,
+  readCustomerAccountHandoff,
+} from "../customer-list/customer-account.handoff.js";
 import "../../core/services/state.service.js";
 import "../../core/utils/date.utils.js";
 
@@ -29,6 +37,40 @@ const NEW_CUSTOMER_MIN_NAME_LENGTH = 2;
 const NEW_CUSTOMER_MAX_NAME_LENGTH = 200;
 const NEW_CUSTOMER_NATIONAL_CODE_LENGTH = 10;
 
+// تقسیم تقریبی «نام کامل» مشتری به نام/نام خانوادگی برای پیش‌پرکردن فرم.
+//   ⚠️ نام کامل در پروندهٔ مشتری یک فیلد است؛ مدیر قبل از ذخیره می‌تواند
+//      تقسیم را اصلاح کند.
+const splitFullName = (fullName) => {
+  const parts = String(fullName || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (!parts.length) return { firstName: "", lastName: "" };
+  return {
+    firstName: parts[0],
+    lastName: parts.slice(1).join(" "),
+  };
+};
+
+// ✅ رمزهای پیشنهادی این نشست تا برای مشتری‌های مختلف تکراری نشوند.
+const issuedCustomerPasswords = new Set();
+
+const createCustomerAccountPassword = () => {
+  let password = "";
+  do {
+    password = generateNumericPassword(8);
+  } while (issuedCustomerPasswords.has(password));
+
+  issuedCustomerPasswords.add(password);
+  return password;
+};
+
+// آیا کد مشتری از قبل به‌عنوان نام کاربری یک حساب دیگر ثبت شده است؟
+const isUsernameTaken = (users, username) =>
+  Boolean(username) &&
+  users.some((user) => String(user?.username || "") === String(username));
+
 class AdminPanelService {
   constructor() {
     this.users = [];
@@ -40,6 +82,8 @@ class AdminPanelService {
     // ✅ فاز ۱۳.۰: فهرست مشتریان برای انتخاب «پروندهٔ مشتری» در فرم کاربر
     this.customers = [];
     this.customerSearchTimer = null;
+    // ✅ درخواست جاری بارگذاری گزینه‌های مشتری (برای await در پیش‌پرکردن)
+    this.customerOptionsPromise = null;
     this.selectedMenu = "super-admin-management";
     // ✅ «نظرات و پیشنهادات» (جای چت عمومی قبلی که بک‌اند نداشت)
     this.suggestions = [];
@@ -68,13 +112,16 @@ class AdminPanelService {
     const hasAccess = await authService.checkAdminPageAccess();
     if (!hasAccess) return;
 
-    // ✅ موج ۱۲.۴.۱ — اگر از «پروندهٔ مشتری» با درخواست تاریخچه
-    //    آمده‌ایم، پیش از رسم سایدبار منوی هدف را انتخاب می‌کنیم
+    // ✅ موج ۱۲.۴.۱ — درخواست تاریخچه از «پروندهٔ مشتری»
+    // ✅ پل «ساخت حساب کاربری مشتری» از لیست مشتریان
+    //    هر دو پیش از رسم سایدبار خوانده می‌شوند تا منوی هدف همان اول فعال شود
     //    (بدون setTimeout؛ صف مدیر نیز پیش از init پر می‌شود).
     const pendingHistory = this.takePendingHistory();
+    const pendingCustomerAccount = this.takePendingCustomerAccount();
 
     await this.loadData();
     if (pendingHistory) this.selectedMenu = "activity-log";
+    if (pendingCustomerAccount) this.selectedMenu = "user-management";
     this.setupSidebar();
 
     // ✅ هم‌راستا کردن سایدبار با سطوح دسترسی (data-permission)
@@ -97,6 +144,9 @@ class AdminPanelService {
 
     // ✅ موج ۱۲.۴.۱ — اعمال درخواست تاریخچهٔ آمده از صفحهٔ پروندهٔ مشتری
     await this.applyPendingHistory(pendingHistory);
+
+    // ✅ اعمال درخواست «ساخت حساب کاربری» آمده از لیست مشتریان
+    await this.applyPendingCustomerAccount(pendingCustomerAccount);
   }
 
   async loadData() {
@@ -1059,6 +1109,162 @@ class AdminPanelService {
     menuItem.click();
   }
 
+  // ===== پل «لیست مشتریان → ساخت حساب کاربری» =====
+  //   ⚠️ کلید sessionStorage یک‌بارمصرف است: همان‌جا خوانده و پاک می‌شود.
+
+  takePendingCustomerAccount() {
+    try {
+      const raw = window.sessionStorage?.getItem(CUSTOMER_ACCOUNT_HANDOFF_KEY);
+      if (!raw) return null;
+
+      window.sessionStorage.removeItem(CUSTOMER_ACCOUNT_HANDOFF_KEY);
+      return readCustomerAccountHandoff(raw);
+    } catch {
+      return null;
+    }
+  }
+
+  async applyPendingCustomerAccount(context) {
+    if (!context) return;
+
+    const menuItem = document.querySelector(
+      '.sidebar-menu-item[data-menu="user-management"]',
+    );
+    const menuKey = this.menuPermissions["user-management"];
+    const hidden = Boolean(menuItem) && menuItem.style.display === "none";
+    const denied =
+      menuKey && permissionService.hasData() && !permissionService.can(menuKey);
+    const linkDenied =
+      permissionService.hasData() &&
+      !permissionService.can("users.customer.link");
+
+    // ⚠️ بدون منو/مجوز، بازکردن فرم بی‌فایده است ⇒ پیام روشن
+    if (!menuItem || hidden || denied || linkDenied) {
+      notificationService.warning(
+        "ساخت حساب مشتری برای نقش شما فعال نیست",
+      );
+      return;
+    }
+
+    // نمایش بخش «مدیریت کاربران» پشت مودال (اگر از مسیر دیگری آمده‌ایم)
+    if (!menuItem.classList.contains("active")) menuItem.click();
+
+    // اگر همین پرونده قبلاً حساب دارد ⇒ ویرایش همان حساب (نه ساخت تکراری)
+    const existing = this.users.find(
+      (user) => Number(user?.customer_id) === context.customerId,
+    );
+
+    if (existing) {
+      this.openUserModal(null, existing);
+      this.editingUserRole = existing.role || "customer";
+      notificationService.info(
+        "این مشتری قبلاً حساب کاربری دارد؛ فرم ویرایش همان حساب باز شد",
+      );
+      return;
+    }
+
+    // اطلاعات تازهٔ پرونده برای پیش‌پرکردن نام/ایمیل/موبایل
+    let customer = null;
+    const canReadCustomerProfile =
+      !permissionService.hasData() ||
+      permissionService.can("customers.profile.view");
+
+    if (canReadCustomerProfile) {
+      try {
+        const response = await adminPanelApi.getCustomer(context.customerId);
+        if (response?.success) {
+          customer = response.data;
+        } else if (response?.message) {
+          notificationService.warning(response.message);
+        }
+      } catch (error) {
+        console.error("❌ Error loading customer for account creation:", error);
+        notificationService.warning(
+          "اطلاعات مشتری دریافت نشد؛ می‌توانید پرونده را دستی انتخاب کنید",
+        );
+      }
+    } else {
+      notificationService.warning(
+        "دسترسی به پروفایل مشتری ندارید؛ فقط پرونده انتخاب شد",
+      );
+    }
+
+    // نقش «مشتری» قفل می‌شود و فهرست مشتریان با force تازه می‌شود
+    this.openUserModal("customer");
+
+    const customerId = Number(customer?.id) || context.customerId;
+    const { firstName, lastName } = splitFullName(customer?.full_name);
+
+    // ✅ نام کاربری پیشنهادی = کد مشتری. کد از پاسخ پروفایل می‌آید و اگر
+    //    دسترسی/درخواست پروفایل ممکن نبود، از پل یک‌بارمصرف استفاده می‌شود.
+    const customerCode =
+      Number(customer?.customer_code) || Number(context.customerCode) || 0;
+    const username = customerCode > 0 ? String(customerCode) : "";
+    const password = createCustomerAccountPassword();
+
+    // ⚠️ پیش‌پرکردن فوراً انجام می‌شود تا اگر مدیر در فاصلهٔ بارگذاری
+    //    فهرست مشتریان شروع به تایپ کرد، ورودی‌اش پاک/بازنویسی نشود.
+    adminPanelRenderer.fillUserForm({
+      first_name: firstName,
+      last_name: lastName,
+      username,
+      email: customer?.email || "",
+      password,
+      mobile_number: customer?.mobile_number || "",
+      role: "customer",
+      status: "active",
+      customer_id: customerId,
+      customer: customer || { id: customerId },
+      profile_image: customer?.profile_image || null,
+    });
+
+    const label = customer?.full_name
+      ? `«${customer.full_name}»`
+      : `#${customerId}`;
+    notificationService.info(
+      `فرم ساخت حساب مشتری ${label} باز شد؛ نام کاربری با کد مشتری و رمز پیشنهادی پر شد. رمز را قبل از ذخیره کپی کنید`,
+    );
+
+    if (isUsernameTaken([...this.users, ...this.superAdmins], username)) {
+      notificationService.warning(
+        `نام کاربری «${username}» قبلاً استفاده شده است؛ لطفاً آن را تغییر دهید`,
+      );
+    }
+
+    const focusTarget = document.getElementById(
+      username ? "password" : "username",
+    );
+    focusTarget?.focus?.();
+
+    // فهرست مشتریان از لحظهٔ بازشدن مودال در حال بارگذاری است
+    if (this.customerOptionsPromise) {
+      try {
+        await this.customerOptionsPromise;
+      } catch (error) {
+        console.error("❌ Error loading customer options:", error);
+      }
+    }
+
+    // کاربر ممکن است در این فاصله مودال را بسته باشد
+    const modal = document.getElementById("userModal");
+    if (!modal?.classList.contains("active")) return;
+
+    // اگر گزینهٔ همین مشتری در نتایج جستجو نبود، برچسب نامش را برگردان
+    // (فقط وقتی انتخابِ فعلی همان مشتری است؛ تغییر دستی مدیر حفظ می‌شود)
+    const customerSelect = document.getElementById("customerLink");
+    if (customerSelect?.value === String(customerId)) {
+      const option = [...customerSelect.options].find(
+        (item) => item.value === String(customerId),
+      );
+      if (option) {
+        option.textContent = adminPanelRenderer.customerOptionLabel(
+          customer,
+          customerId,
+        );
+      }
+    }
+  }
+
   async ensureActivityLogManager() {
     if (!window.activityLogManager) {
       try {
@@ -1268,7 +1474,8 @@ class AdminPanelService {
       this.isEditing = true;
       this.editingUserId = user.id;
       this.editingUserRole = user.role;
-      title.textContent = "✏️ ویرایش کاربر";
+      title.textContent =
+        user.role === "customer" ? "✏️ ویرایش حساب مشتری" : "✏️ ویرایش کاربر";
       adminPanelRenderer.fillUserForm(user);
     } else {
       // حالت جدید
@@ -1276,20 +1483,30 @@ class AdminPanelService {
       this.editingUserId = null;
       this.editingUserRole = role;
       title.textContent =
-        role === "sub_admin" ? "ثبت نام مدیر میانی" : "ثبت نام کاربر جدید";
+        role === "sub_admin"
+          ? "ثبت نام مدیر میانی"
+          : role === "customer"
+            ? "ثبت حساب مشتری"
+            : "ثبت نام کاربر جدید";
       adminPanelRenderer.resetUserForm(role);
     }
 
-    // غیرفعال کردن انتخاب نقش برای مدیر میانی
+    // غیرفعال کردن انتخاب نقش برای مدیر میانی و حساب مشتری
     const roleSelect = document.getElementById("role");
     if (roleSelect) {
-      roleSelect.disabled = role === "sub_admin";
+      roleSelect.disabled = role === "sub_admin" || role === "customer";
       if (role) roleSelect.value = role;
     }
 
     // ✅ فاز ۱۳.۰: بلوک «پروندهٔ مشتری» با نقش هم‌گام می‌شود
     //    (در حالت ویرایش، نقشِ خودِ کاربر خوانده می‌شود)
-    this.syncCustomerLink(roleSelect?.value || user?.role || "expert");
+    //    ⚠️ برای نقش مشتری فهرست با force تازه می‌شود تا فیلتر جستجوی
+    //       قبلی، گزینه‌های کهنه را در فرم جدید جا نگذارد.
+    this.customerOptionsPromise = Promise.resolve(
+      this.syncCustomerLink(roleSelect?.value || user?.role || "expert", {
+        force: role === "customer",
+      }),
+    );
 
     modal.classList.add("active");
     document.body.style.overflow = "hidden";
@@ -1335,13 +1552,23 @@ class AdminPanelService {
   }
 
   // نمایش/پنهان‌کردن بلوک «پروندهٔ مشتری» + بارگذاری تنبل فهرست
-  syncCustomerLink(role) {
+  //   force=true ⇒ فهرست با جستجوی خالی دوباره گرفته می‌شود (فرم تازه)
+  syncCustomerLink(role, { force = false } = {}) {
     const isCustomer = role === "customer";
     adminPanelRenderer.setCustomerLinkVisibility(isCustomer);
 
-    if (isCustomer && this.customers.length === 0) {
-      this.loadCustomerOptions();
+    if (!isCustomer) return Promise.resolve();
+
+    if (force || this.customers.length === 0) {
+      if (force) {
+        // گزینه‌های نتیجهٔ جستجوی قبلی نباید در فرم تازه دیده شوند
+        this.customers = [];
+        adminPanelRenderer.renderCustomerOptions([]);
+      }
+      return this.loadCustomerOptions();
     }
+
+    return Promise.resolve();
   }
 
   // ===== نظرات و پیشنهادات (جای چت عمومی قبلی) =====
@@ -2533,12 +2760,59 @@ class AdminPanelService {
       });
     }
 
+    // ===== نمایش/کپی رمز عبور (به‌خصوص رمز پیشنهادی حساب مشتری) =====
+    this.setupPasswordActions();
+
     // بستن مودال توکن
     const closeTokenBtn = document.querySelector(
       "#tokenDisplayModal .modal-close",
     );
     if (closeTokenBtn) {
       closeTokenBtn.addEventListener("click", () => this.closeTokenModal());
+    }
+  }
+
+  // دکمه‌های چشم/کپی داخل فیلد رمز عبور فرم کاربر
+  setupPasswordActions() {
+    const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+    if (togglePasswordBtn) {
+      togglePasswordBtn.addEventListener("click", () => {
+        const passwordInput = document.getElementById("password");
+        if (!passwordInput) return;
+
+        const reveal = passwordInput.type === "password";
+        passwordInput.type = reveal ? "text" : "password";
+
+        const icon = togglePasswordBtn.querySelector("i");
+        if (icon) icon.className = `fas ${reveal ? "fa-eye-slash" : "fa-eye"}`;
+
+        const label = reveal ? "پنهان کردن رمز عبور" : "نمایش رمز عبور";
+        togglePasswordBtn.title = label;
+        togglePasswordBtn.setAttribute("aria-label", label);
+        togglePasswordBtn.setAttribute("aria-pressed", String(reveal));
+      });
+    }
+
+    const copyPasswordBtn = document.getElementById("copyPasswordBtn");
+    if (copyPasswordBtn) {
+      copyPasswordBtn.addEventListener("click", async () => {
+        const passwordInput = document.getElementById("password");
+        const password = passwordInput?.value || "";
+
+        if (!password) {
+          notificationService.warning("رمزی برای کپی وجود ندارد");
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(password);
+          notificationService.success("✅ رمز عبور در کلیپ‌بورد کپی شد");
+        } catch (error) {
+          console.error("❌ Error copying password:", error);
+          passwordInput?.select?.();
+          notificationService.warning("کپی خودکار ممکن نشد؛ رمز انتخاب شد");
+        }
+      });
     }
   }
 

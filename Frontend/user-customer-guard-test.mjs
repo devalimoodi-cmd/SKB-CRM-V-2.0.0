@@ -21,6 +21,18 @@ import path from "node:path";
 const here = import.meta.dirname;
 const ROOT = path.join(here, "..");
 
+const {
+  CUSTOMER_ACCOUNT_HANDOFF_KEY,
+  packCustomerAccountHandoff,
+  readCustomerAccountHandoff,
+} = await import(
+  "./src/features/customer-list/customer-account.handoff.js"
+);
+
+const { generateNumericPassword } = await import(
+  "./src/core/utils/string.utils.js"
+);
+
 const results = [];
 const check = (name, ok, extra = "") => {
   results.push(ok);
@@ -55,6 +67,12 @@ const FILES = {
   adminRenderer: "Frontend/src/features/admin-panel/admin-panel.renderer.js",
   adminValidation: "Frontend/src/features/admin-panel/admin-panel.validation.js",
   customerInfo: "Frontend/src/features/customer-info/customer-info.service.js",
+  customerListService:
+    "Frontend/src/features/customer-list/customer-list.service.js",
+  customerListRenderer:
+    "Frontend/src/features/customer-list/customer-list.renderer.js",
+  customerAccountHandoff:
+    "Frontend/src/features/customer-list/customer-account.handoff.js",
 };
 
 check("همهٔ فایل‌های فاز ۱۳.۰ موجودند", Object.values(FILES).every(exists));
@@ -72,6 +90,9 @@ const adminService = read(FILES.adminService);
 const adminRenderer = read(FILES.adminRenderer);
 const adminValidation = read(FILES.adminValidation);
 const customerInfo = read(FILES.customerInfo);
+const customerListService = read(FILES.customerListService);
+const customerListRenderer = read(FILES.customerListRenderer);
+const customerAccountHandoff = read(FILES.customerAccountHandoff);
 
 // ============================================================
 // ۱) دیتابیس: ستون، ایندکس یکتا، کلید خارجی SET NULL
@@ -269,7 +290,7 @@ check(
 check(
   "سرویس: بارگذاری گزینه‌های مشتری و هم‌گام‌سازی با نقش",
   /async loadCustomerOptions\(/.test(adminService) &&
-    /syncCustomerLink\(role\)/.test(adminService),
+    /syncCustomerLink\(role, \{ force = false \} = \{\}\)/.test(adminService),
 );
 
 check(
@@ -320,7 +341,159 @@ check(
 );
 
 // ============================================================
-// ۵) رگرسیون: مسیر عمومی تازه‌ای اضافه نشده است
+// ۵) ساخت حساب کاربری از لیست مشتریان (پل یک‌بارمصرف)
+// ============================================================
+check(
+  "پل: کلید sessionStorage و اعتبارسنجی شناسهٔ مشتری",
+  CUSTOMER_ACCOUNT_HANDOFF_KEY === "skb_customer_account" &&
+    /CUSTOMER_ACCOUNT_HANDOFF_KEY/.test(customerAccountHandoff) &&
+    /Number\.isSafeInteger/.test(customerAccountHandoff),
+);
+
+check(
+  "پل: بسته‌بندی/خواندن شناسهٔ معتبر رفت‌وبرگشت دارد",
+  readCustomerAccountHandoff(packCustomerAccountHandoff(42))?.customerId === 42,
+);
+
+check(
+  "پل: کد مشتری برای پیش‌پرکردن نام کاربری منتقل می‌شود",
+  readCustomerAccountHandoff(packCustomerAccountHandoff(42, 1001))
+    ?.customerCode === 1001,
+);
+
+const handoffWithBadCode = readCustomerAccountHandoff(
+  '{"customerId":42,"customerCode":"abc"}',
+);
+check(
+  "پل: کد نامعتبر فقط حذف می‌شود و شناسهٔ معتبر می‌ماند",
+  Boolean(handoffWithBadCode) &&
+    handoffWithBadCode.customerId === 42 &&
+    !("customerCode" in handoffWithBadCode),
+);
+
+check(
+  "رمز: خروجی تصادفی دقیقاً ۸ رقم و با رقم اول غیرصفر است",
+  /^[1-9]\d{7}$/.test(generateNumericPassword(8)),
+);
+
+check(
+  "پل: شناسه/JSON نامعتبر ⇒ null و بستهٔ خالی",
+  packCustomerAccountHandoff(0) === "" &&
+    packCustomerAccountHandoff(-3) === "" &&
+    packCustomerAccountHandoff("abc") === "" &&
+    packCustomerAccountHandoff(1.5) === "" &&
+    packCustomerAccountHandoff(true) === "" &&
+    readCustomerAccountHandoff("") === null &&
+    readCustomerAccountHandoff("not-json") === null &&
+    readCustomerAccountHandoff('{"customerId":0}') === null &&
+    readCustomerAccountHandoff('{"customerId":true}') === null &&
+    readCustomerAccountHandoff('{"customerId":[5]}') === null &&
+    readCustomerAccountHandoff("[]") === null,
+);
+
+check(
+  "لیست مشتریان: دکمهٔ ساخت حساب فقط با مجوز users.customer.link",
+  /canCreateCustomerAccount\(\)/.test(customerListService) &&
+    /users\.customer\.link/.test(customerListService) &&
+    /authService\.hasRole\(\["super_admin", "admin"\]\)/.test(
+      customerListService,
+    ),
+);
+
+check(
+  "لیست مشتریان: دکمهٔ ردیف + انتقال یک‌بارمصرف به /admin",
+  /window\.createCustomerAccount/.test(customerListRenderer) &&
+    /customer\.customer_code/.test(customerListRenderer) &&
+    /fa-user-plus/.test(customerListRenderer) &&
+    /action-btn account/.test(customerListRenderer) &&
+    /renderTable\(customers, isSuperAdmin = false, canCreateAccount = false\)/.test(
+      customerListRenderer,
+    ) &&
+    /createCustomerAccount\(id, customerCode\)/.test(customerListService) &&
+    /packCustomerAccountHandoff\(customerId, normalizedCode\)/.test(
+      customerListService,
+    ) &&
+    /sessionStorage\.setItem\(CUSTOMER_ACCOUNT_HANDOFF_KEY, payload\)/.test(
+      customerListService,
+    ) &&
+    /window\.location\.href = "\/admin"/.test(customerListService),
+);
+
+check(
+  "API پنل: دریافت یک مشتری از CUSTOMERS.DETAIL",
+  /async getCustomer\(id\)/.test(adminApi) &&
+    /API_CONSTANTS\.ENDPOINTS\.CUSTOMERS\.DETAIL/.test(adminApi),
+);
+
+check(
+  "پنل: خواندن پل پیش از رسم سایدبار و انتخاب منوی مدیریت کاربران",
+  /takePendingCustomerAccount\(\)/.test(adminService) &&
+    /readCustomerAccountHandoff\(raw\)/.test(adminService) &&
+    /pendingCustomerAccount\) this\.selectedMenu = "user-management"/.test(
+      adminService,
+    ),
+);
+
+check(
+  "پنل: ساخت حساب با اطلاعات پرونده، قفل نقش و تازه‌سازی فهرست مشتریان",
+  /async applyPendingCustomerAccount\(context\)/.test(adminService) &&
+    /adminPanelApi\.getCustomer\(context\.customerId\)/.test(adminService) &&
+    /this\.openUserModal\("customer"\)/.test(adminService) &&
+    /const \{ firstName, lastName \} = splitFullName\(customer\?\.full_name\)/.test(
+      adminService,
+    ) &&
+    /first_name: firstName/.test(adminService) &&
+    /email: customer\?\.email \|\| ""/.test(adminService) &&
+    /mobile_number: customer\?\.mobile_number \|\| ""/.test(adminService) &&
+    /customer_id: customerId/.test(adminService) &&
+    /roleSelect\.disabled = role === "sub_admin" \|\| role === "customer"/.test(
+      adminService,
+    ) &&
+    /force: role === "customer"/.test(adminService),
+);
+
+check(
+  "پنل: حساب تکراری برای همان پرونده ساخته نمی‌شود",
+  /Number\(user\?\.customer_id\) === context\.customerId/.test(adminService) &&
+    /قبلاً حساب کاربری دارد/.test(adminService),
+);
+
+check(
+  "پنل: نام کاربری از customer_code و رمز ۸ رقمی یکتا پیش‌پر می‌شود",
+  /const customerCode =\s*Number\(customer\?\.customer_code\) \|\| Number\(context\.customerCode\) \|\| 0;/.test(
+    adminService,
+  ) &&
+    /const username = customerCode > 0 \? String\(customerCode\) : "";/.test(
+      adminService,
+    ) &&
+    /username,/.test(adminService) &&
+    /const password = createCustomerAccountPassword\(\);/.test(adminService) &&
+    /password,/.test(adminService) &&
+    /const issuedCustomerPasswords = new Set\(\)/.test(adminService) &&
+    /generateNumericPassword\(8\)/.test(adminService) &&
+    /رمز را قبل از ذخیره کپی کنید/.test(adminService),
+);
+
+check(
+  "رندر: رمز پیشنهادی در fillUserForm پاک نمی‌شود",
+  /document\.getElementById\("password"\)\.value = user\.password \?\? "";/.test(
+    adminRenderer,
+  ) &&
+    /this\.resetPasswordVisibility\(\)/.test(adminRenderer) &&
+    /passwordInput\.type = "password"/.test(adminRenderer),
+);
+
+check(
+  "پنل: دکمه‌های نمایش و کپی رمز عبور سیم‌کشی شده‌اند",
+  /id="togglePasswordBtn"/.test(adminHtml) &&
+    /id="copyPasswordBtn"/.test(adminHtml) &&
+    /autocomplete="new-password"/.test(adminHtml) &&
+    /togglePasswordBtn\.addEventListener\("click"/.test(adminService) &&
+    /copyPasswordBtn\.addEventListener\("click"/.test(adminService),
+);
+
+// ============================================================
+// ۶) رگرسیون: مسیر عمومی تازه‌ای اضافه نشده است
 // ============================================================
 const userRoutes = read("Backend/routes/userRoutes.js");
 check(

@@ -68,6 +68,36 @@ export function generateSlug(text) {
     .replace(/^-|-$/g, "");
 }
 
+// ===== ✅ تولید رمز عددی تصادفی (برای حساب مشتری) =====
+// • خروجی دقیقاً `length` رقم است (پیش‌فرض ۸) و رقم اول غیرصفر است.
+// • مسیر اصلی از Web Crypto (`crypto.getRandomValues`) استفاده می‌کند؛
+//   فقط در محیط‌هایی که آن را ندارند به Math.random برمی‌گردد.
+// • محدودهٔ طول برای جلوگیری از مصرف حافظهٔ غیرمنتظره ۱..۶۴ است.
+export function generateNumericPassword(length = 8) {
+  const size = Math.max(1, Math.min(64, Number(length) || 8));
+  const digits = [];
+  const cryptoApi =
+    typeof globalThis !== "undefined" ? globalThis.crypto : null;
+
+  if (cryptoApi && typeof cryptoApi.getRandomValues === "function") {
+    const buffer = new Uint32Array(size);
+    cryptoApi.getRandomValues(buffer);
+    buffer.forEach((value, index) => {
+      const range = index === 0 ? 9 : 10;
+      const digit = value % range;
+      digits.push(String(index === 0 ? digit + 1 : digit));
+    });
+  } else {
+    for (let index = 0; index < size; index += 1) {
+      const range = index === 0 ? 9 : 10;
+      const digit = Math.floor(Math.random() * range);
+      digits.push(String(index === 0 ? digit + 1 : digit));
+    }
+  }
+
+  return digits.join("");
+}
+
 export function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }

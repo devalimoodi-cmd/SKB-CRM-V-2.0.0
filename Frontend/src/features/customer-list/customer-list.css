@@ -677,6 +677,12 @@
   color: var(--success-strong, #16a34a);
 }
 
+/* ✅ ساخت حساب کاربری برای مشتری (دکمهٔ اختصاصی ستون عملیات) */
+.action-btn.account {
+  background: var(--primary-soft, rgba(44, 122, 110, 0.1));
+  color: var(--primary, #2c7a6e);
+}
+
 .action-btn.delete {
   background: var(--danger-bg, #fee2e2);
   color: var(--danger, #dc2626);

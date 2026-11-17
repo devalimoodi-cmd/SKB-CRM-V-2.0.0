@@ -857,10 +857,18 @@
 
                 <div class="form-row">
                     <div class="filed-wraper">
-                        <div class="filed-flot-input">
+                        <div class="filed-flot-input password-field">
                             <i class="fas fa-lock float-icon"></i>
-                            <input type="password" id="password" class="float-input" placeholder=" ">
+                            <input type="password" id="password" class="float-input" placeholder=" " autocomplete="new-password">
                             <label class="float-label">رمز عبور</label>
+                            <div class="password-actions">
+                                <button type="button" class="password-action" id="togglePasswordBtn" title="نمایش رمز عبور" aria-label="نمایش رمز عبور" aria-pressed="false">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button type="button" class="password-action" id="copyPasswordBtn" title="کپی رمز عبور" aria-label="کپی رمز عبور">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div class="filed-wraper">
