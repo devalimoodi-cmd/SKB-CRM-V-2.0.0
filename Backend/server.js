@@ -600,6 +600,14 @@ const server = app.listen(PORT, () => {
   } catch (error) {
     console.warn("⚠️ خطا در راه‌اندازی پاک‌سازی چالش‌های ورود:", error.message);
   }
+
+  // ✅ ایندکس کش‌شدهٔ داشبورد کارشناس را در پس‌زمینه گرم می‌کنیم
+  //    (بدون بلاک‌کردن listen؛ خطا فقط هشدار است)
+  try {
+    require("./services/dashboardQueueService").warm();
+  } catch (error) {
+    console.warn("⚠️ خطا در warm-up داشبورد:", error.message);
+  }
 });
 
 // ✅ خطاهای سطح سرور (مثلاً پورت اشغال) با پیام واضح، نه خروج بی‌صدا

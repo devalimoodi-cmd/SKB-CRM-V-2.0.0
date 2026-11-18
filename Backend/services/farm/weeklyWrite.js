@@ -31,6 +31,7 @@ const { Op } = require("sequelize");
 const { validateWeeklyData } = require("../../validations/weeklyValidation");
 const { fail, failValidation } = require("./writeErrors");
 const { runInTransaction } = require("./transaction");
+const dashboardQueueService = require("../dashboardQueueService");
 
 // پنج گروه آیتم‌های وابسته — به‌جای پنج بلوک تکراری در کنترلر
 const WEEKLY_ITEM_GROUPS = [
@@ -354,6 +355,14 @@ const deleteWeekly = async (weeklyId, { transaction = null } = {}) => {
 // ============================================
 // صادرات
 // ============================================
+// هر نوشتن هفتگی، ایندکس کش‌شدهٔ داشبورد را باطل می‌کند
+// تا وضعیت کارت‌ها بلافاصله بعد از ثبت/ویرایش/حذف تازه شود.
+const withDashboardInvalidation = (fn) => async (...args) => {
+  const result = await fn(...args);
+  dashboardQueueService.invalidate();
+  return result;
+};
+
 module.exports = {
   WEEKLY_ITEM_GROUPS,
   WEEKLY_UPDATE_FIELDS,
@@ -363,9 +372,9 @@ module.exports = {
   saveMultipleItems,
   loadWeeklyRecord,
   formatWeeklyRecord,
-  createWeekly,
-  updateWeekly,
-  deleteWeekly,
+  createWeekly: withDashboardInvalidation(createWeekly),
+  updateWeekly: withDashboardInvalidation(updateWeekly),
+  deleteWeekly: withDashboardInvalidation(deleteWeekly),
 };
 
 

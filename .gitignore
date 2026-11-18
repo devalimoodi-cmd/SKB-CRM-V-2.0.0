@@ -107,3 +107,6 @@ backups/
 # ==== agent slice dumps (نباید کامیت شوند) ====
 .slices/
 
+# ==== load tests (local only) ====
+tools/load-tests/
+

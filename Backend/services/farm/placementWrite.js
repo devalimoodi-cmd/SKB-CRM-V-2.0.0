@@ -28,6 +28,7 @@ const {
 const { resolveFlock } = require("../flockResolver");
 const { fail, failValidation } = require("./writeErrors");
 const { runInTransaction } = require("./transaction");
+const dashboardQueueService = require("../dashboardQueueService");
 
 // فیلدهای قابل ویرایش جوجه‌ریزی (همان فهرست قبلی کنترلر)
 const PLACEMENT_UPDATE_FIELDS = [
@@ -270,13 +271,20 @@ const deactivatePlacement = async (
 // ============================================
 // صادرات
 // ============================================
+// هر تغییر جوجه‌ریزی، ایندکس کش‌شدهٔ داشبورد را باطل می‌کند.
+const withDashboardInvalidation = (fn) => async (...args) => {
+  const result = await fn(...args);
+  dashboardQueueService.invalidate();
+  return result;
+};
+
 module.exports = {
   PLACEMENT_UPDATE_FIELDS,
-  createPlacement,
-  updatePlacement,
-  deletePlacement,
-  deleteFlockGroup,
-  activatePlacement,
-  deactivatePlacement,
+  createPlacement: withDashboardInvalidation(createPlacement),
+  updatePlacement: withDashboardInvalidation(updatePlacement),
+  deletePlacement: withDashboardInvalidation(deletePlacement),
+  deleteFlockGroup: withDashboardInvalidation(deleteFlockGroup),
+  activatePlacement: withDashboardInvalidation(activatePlacement),
+  deactivatePlacement: withDashboardInvalidation(deactivatePlacement),
 };
 

@@ -78,7 +78,7 @@ const flockChartLabelPlugin = {
 // ============================================================
 // صفحه‌بندی کارت‌های تسک (سررسید / نزدیک به سررسید)
 // ------------------------------------------------------------
-// • کاملاً سمت کلاینت است؛ flockCards از قبل به‌صورت کامل دریافت می‌شود.
+// • صفحه‌بندی سمت سرور است: هر صف فقط TASK_PAGE_SIZE کارت می‌گیرد.
 // • هر لیست صفحهٔ مستقل دارد.
 // ============================================================
 const TASK_PAGE_SIZE = 5;
@@ -152,11 +152,77 @@ const buildTaskPaginationHTML = (type, currentPage, totalPages, totalItems) => {
   `;
 };
 
+// دو صف تسک را از سرور (صفحه‌به‌صفحه) می‌گیرد.
+// منطق در سطح ماژول است تا سطح prototype سرویس تغییر نکند.
+const fetchTaskQueues = async (service) => {
+  const pageOf = (type) =>
+    Math.max(1, parseInt(service.taskPages?.[type], 10) || 1);
+
+  const fetchOne = (type) =>
+    dashboardApi
+      .getFlockCards({
+        status: type,
+        page: pageOf(type),
+        limit: TASK_PAGE_SIZE,
+      })
+      .catch(() => null);
+
+  const [dangerResponse, successResponse] = await Promise.all([
+    fetchOne("danger"),
+    fetchOne("success"),
+  ]);
+
+  const readQueue = (response, type) => {
+    if (!response?.success) return { items: [], total: 0, totalPages: 0 };
+    const items = response.data?.flocks || [];
+    const totalKey = type === "success" ? "successCount" : "dangerCount";
+    return {
+      items,
+      total: Number(response.data?.summary?.[totalKey] ?? items.length),
+      totalPages: Number(response.data?.pagination?.totalPages || 0),
+    };
+  };
+
+  const danger = readQueue(dangerResponse, "danger");
+  const success = readQueue(successResponse, "success");
+
+  return {
+    danger: danger.items,
+    success: success.items,
+    totals: { danger: danger.total, success: success.total },
+    totalPages: {
+      danger: danger.totalPages,
+      success: success.totalPages,
+    },
+  };
+};
+
+const applyTaskQueues = (service, data) => {
+  service.taskQueues = {
+    danger: data.danger || [],
+    success: data.success || [],
+  };
+  service.taskTotals = {
+    danger: Number(data.totals?.danger || 0),
+    success: Number(data.totals?.success || 0),
+  };
+  service.taskTotalPages = {
+    danger: Number(data.totalPages?.danger || 0),
+    success: Number(data.totalPages?.success || 0),
+  };
+  service.flockCards = [...service.taskQueues.danger, ...service.taskQueues.success];
+  service._cardsSignature = service.buildCardsSignature(service.flockCards);
+};
+
 class DashboardService {
   constructor() {
     this.flocks = [];
     this.flockCards = [];
     this.taskPages = { danger: 1, success: 1 };
+    // صف‌های صفحه‌بندی‌شدهٔ سروری (جایگزین slice کلاینت‌ساید)
+    this.taskQueues = { danger: [], success: [] };
+    this.taskTotals = { danger: 0, success: 0 };
+    this.taskTotalPages = { danger: 0, success: 0 };
     this.bookmarks = [];
     this.summary = null;
     this.selectedFlockId = null;
@@ -320,14 +386,15 @@ SKB-CRM.IR`,
 
   async loadFlockCards() {
     try {
-      const response = await dashboardApi.getFlockCards({ status: "all" });
-      if (!response.success) return;
-      this.flockCards = response.data.flocks || [];
-      this._cardsSignature = this.buildCardsSignature(this.flockCards);
+      const data = await fetchTaskQueues(this);
+      applyTaskQueues(this, data);
       this.renderTasks();
     } catch (error) {
       console.error("❌ Error loading flock cards:", error);
       this.flockCards = [];
+      this.taskQueues = { danger: [], success: [] };
+      this.taskTotals = { danger: 0, success: 0 };
+      this.taskTotalPages = { danger: 0, success: 0 };
     }
   }
 
@@ -350,13 +417,11 @@ SKB-CRM.IR`,
 
   async refreshFlockCardsSilently() {
     try {
-      const response = await dashboardApi.getFlockCards({ status: "all" });
-      if (!response.success) return false;
-      const cards = response.data.flocks || [];
+      const data = await fetchTaskQueues(this);
+      const cards = [...data.danger, ...data.success];
       const signature = this.buildCardsSignature(cards);
       const changed = signature !== this._cardsSignature;
-      this.flockCards = cards;
-      this._cardsSignature = signature;
+      applyTaskQueues(this, data);
       if (changed) {
         // ترکیب کارت‌ها تغییر کرده → یک‌بار رندر
         this.renderTasks();
@@ -596,14 +661,19 @@ SKB-CRM.IR`,
 
     if (!dangerList || !successList) return;
 
-    const cards = this.flockCards || [];
-    const dangerCards = cards.filter((c) => c.flock?.status === "danger");
-    const successCards = cards.filter((c) => c.flock?.status === "success");
-
-    const renderPaginatedList = (type, list, items, emptyText) => {
+    const renderPaginatedList = (
+      type,
+      list,
+      items,
+      emptyText,
+      totalItems,
+      serverTotalPages,
+    ) => {
+      const total = Number(totalItems || 0);
       const totalPages = Math.max(
         1,
-        Math.ceil(items.length / TASK_PAGE_SIZE),
+        Number(serverTotalPages || 0) ||
+          Math.ceil(total / TASK_PAGE_SIZE),
       );
       const currentPage = Math.min(
         Math.max(1, parseInt(this.taskPages[type], 10) || 1),
@@ -611,16 +681,10 @@ SKB-CRM.IR`,
       );
       this.taskPages[type] = currentPage;
 
-      const startIndex = (currentPage - 1) * TASK_PAGE_SIZE;
-      const pageItems = items.slice(
-        startIndex,
-        startIndex + TASK_PAGE_SIZE,
-      );
-
       list.innerHTML =
-        items.length === 0
+        total === 0
           ? this.getEmptyStateHTML(emptyText, "#10b981")
-          : pageItems
+          : (items || [])
               .map((c) => dashboardRenderer.renderFlockCard(c))
               .join("");
 
@@ -630,7 +694,7 @@ SKB-CRM.IR`,
           type,
           currentPage,
           totalPages,
-          items.length,
+          total,
         );
       }
     };
@@ -638,18 +702,22 @@ SKB-CRM.IR`,
     renderPaginatedList(
       "danger",
       dangerList,
-      dangerCards,
+      this.taskQueues?.danger || [],
       "همه گله‌ها در وضعیت عادی هستند",
+      this.taskTotals?.danger || 0,
+      this.taskTotalPages?.danger || 0,
     );
     renderPaginatedList(
       "success",
       successList,
-      successCards,
+      this.taskQueues?.success || [],
       "هیچ گله‌ای نزدیک به سررسید نیست",
+      this.taskTotals?.success || 0,
+      this.taskTotalPages?.success || 0,
     );
 
-    if (dangerCount) dangerCount.textContent = dangerCards.length;
-    if (successCount) successCount.textContent = successCards.length;
+    if (dangerCount) dangerCount.textContent = this.taskTotals?.danger || 0;
+    if (successCount) successCount.textContent = this.taskTotals?.success || 0;
 
     this.updateAccordionVisibility();
   }
@@ -1741,13 +1809,8 @@ SKB-CRM.IR`,
   }
 
   updateAccordionVisibility() {
-    const cards = this.flockCards || [];
-    const dangerItems = cards.filter(
-      (c) => c.flock?.status === "danger",
-    ).length;
-    const successItems = cards.filter(
-      (c) => c.flock?.status === "success",
-    ).length;
+    const dangerItems = Number(this.taskTotals?.danger || 0);
+    const successItems = Number(this.taskTotals?.success || 0);
 
     const dangerSection = document.getElementById("dangerSection");
     const successSection = document.getElementById("successSection");
@@ -1802,7 +1865,7 @@ SKB-CRM.IR`,
         if (this.taskPages[type] === page) return;
 
         this.taskPages[type] = page;
-        this.renderTasks();
+        this.loadFlockCards();
       });
     });
 
@@ -1854,11 +1917,9 @@ SKB-CRM.IR`,
   // ===== حذف کارت‌ها =====
 
   removeAllDangerCards() {
-    // «حذف همه» باید همهٔ صفحات را حذف کند، نه فقط کارت‌های صفحهٔ جاری.
-    const dangerCards = (this.flockCards || []).filter(
-      (c) => c.flock?.status === "danger",
-    );
-    if (dangerCards.length === 0) {
+    // «حذف همه» از شمارندهٔ سروری استفاده می‌کند، نه فقط کارت‌های صفحهٔ جاری.
+    const totalDanger = Number(this.taskTotals?.danger || 0);
+    if (totalDanger === 0) {
       notificationService.info("لیست سررسید خالی است");
       return;
     }
@@ -1866,7 +1927,7 @@ SKB-CRM.IR`,
     notificationService
       .confirm({
         title: "🗑️ حذف همه موارد",
-        text: `آیا از حذف ${dangerCards.length} مورد از لیست سررسید اطمینان دارید؟`,
+        text: `آیا از حذف ${totalDanger} مورد از لیست سررسید اطمینان دارید؟`,
         confirmText: "بله، حذف شود",
         cancelText: "انصراف",
       })
@@ -1876,6 +1937,9 @@ SKB-CRM.IR`,
         this.flockCards = (this.flockCards || []).filter(
           (c) => c.flock?.status !== "danger",
         );
+        this.taskQueues.danger = [];
+        this.taskTotals.danger = 0;
+        this.taskTotalPages.danger = 0;
         this.taskPages.danger = 1;
         this.renderTasks();
         notificationService.success("✅ همه موارد حذف شدند");
@@ -1887,13 +1951,23 @@ SKB-CRM.IR`,
     if (!card) return;
 
     if (customerId !== undefined && flockId !== undefined) {
-      this.flockCards = (this.flockCards || []).filter(
-        (item) =>
-          !(
-            String(item.customer?.id ?? "") === String(customerId) &&
-            String(item.flock?.id ?? "") === String(flockId)
-          ),
+      const matches = (item) =>
+        String(item.customer?.id ?? "") === String(customerId) &&
+        String(item.flock?.id ?? "") === String(flockId);
+
+      const removed = (this.flockCards || []).find(matches);
+      this.flockCards = (this.flockCards || []).filter((item) => !matches(item));
+      this.taskQueues.danger = (this.taskQueues?.danger || []).filter(
+        (item) => !matches(item),
       );
+      this.taskQueues.success = (this.taskQueues?.success || []).filter(
+        (item) => !matches(item),
+      );
+      if (removed?.flock?.status === "danger") {
+        this.taskTotals.danger = Math.max(0, (this.taskTotals?.danger || 0) - 1);
+      } else if (removed?.flock?.status === "success") {
+        this.taskTotals.success = Math.max(0, (this.taskTotals?.success || 0) - 1);
+      }
     }
 
     this.renderTasks();
