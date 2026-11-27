@@ -1,0 +1,2078 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261119-091836",
+  "suite": "01-endpoint-sweep",
+  "generatedAt": "2026-11-19T09:24:05.725Z",
+  "baseUrl": "http://127.0.0.1:5100",
+  "k6": {
+    "exitCode": 0,
+    "bin": "k6"
+  },
+  "counts": {
+    "planned": 138,
+    "executed": 138,
+    "skipped": 9,
+    "passed": 138,
+    "failed": 0,
+    "missing": 0
+  },
+  "failures": [],
+  "entries": [
+    {
+      "id": "GET /api/captcha",
+      "module": "captchaRoutes",
+      "actor": "anonymous",
+      "url": "/api/captcha",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "c526d898",
+      "shape": "{data:{enabled:boolean},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 6
+    },
+    {
+      "id": "GET /api/public/ui-settings",
+      "module": "publicRoutes",
+      "actor": "anonymous",
+      "url": "/api/public/ui-settings",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "e330fad4",
+      "shape": "{data:{loader_style:string,registration_enabled:boolean},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 6
+    },
+    {
+      "id": "GET /api/public/site-content",
+      "module": "publicRoutes",
+      "actor": "anonymous",
+      "url": "/api/public/site-content",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "304a9939",
+      "shape": "{data:{content:{global.branding:{address:string,companyName:string,companyShortName:string,logoAlt:string,logoUrl:string,slogan:string,supportEmail:string,supportPhone:string,website:string,websiteLabel:string},global.footer:{copyright:string,description:string,links:array<{href:string,icon:string,label:string,visible:boolean}>,showVersion:boolean,showYear:boolean,socials:array<{href:string,icon:string,label:string,visible:boolean}>},global.header:{announcementActive:boolean,announcementHref:string,announcementText:string,announcementTone:string,homeHref:string,logoAlt:string,logoUrl:string,showThemeToggle:boolean,showWhatsNew:boolean},page.about:{awards:array<string>,capabilities:array<string>,certificates:array<string>,sections:array<{body:string,heading:string}>,subtitle:string,title:string},page.contact:{address:string,emails:array<empty>,mapEmbedUrl:string,note:string,phones:array<string>,subtitle:string,title:string,workingHours:string},page.help:{contactHint:string,faqs:array<empty>,intro:string,subtitle:string,title:string},page.login:{copyright:string,logoAlt:string,logoUrl:string,quickLinks:array<{href:string,label:string,visible:boolean}>,registerLabel:string,showRegisterLink:boolean,subtitle:string,title:string},page.register:{autoApproveNote:string,closedMessage:string,copyright:string,logoUrl:string,note:string,subtitle:string,successText:string,title:string}},keys:array<string>,updatedAt:null,version:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 7
+    },
+    {
+      "id": "GET /api/public/site-content/:page",
+      "module": "publicRoutes",
+      "actor": "anonymous",
+      "url": "/api/public/site-content/about",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "1464ff3f",
+      "shape": "{data:{content:{page.about:{awards:array<string>,capabilities:array<string>,certificates:array<string>,sections:array<{body:string,heading:string}>,subtitle:string,title:string}},keys:array<string>,page:string,updatedAt:null,version:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 7
+    },
+    {
+      "id": "GET /api/site-content",
+      "module": "siteContentRoutes",
+      "actor": "sa",
+      "url": "/api/site-content",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "1ca40d3e",
+      "shape": "{data:{items:array<{defaults:{address:string,companyName:string,companyShortName:string,logoAlt:string,logoUrl:string,slogan:string,supportEmail:string,supportPhone:string,website:string,websiteLabel:string},fields:array<string>,isActive:boolean,key:string,page:string,storedValue:null,updatedAt:null,updatedBy:null,value:{address:string,companyName:string,companyShortName:string,logoAlt:string,logoUrl:string,slogan:string,supportEmail:string,supportPhone:string,website:string,websiteLabel:string}}|{defaults:{address:string,emails:array<empty>,mapEmbedUrl:string,note:string,phones:array<string>,subtitle:string,title:string,workingHours:string},fields:array<string>,isActive:boolean,key:string,page:string,storedValue:null,updatedAt:null,updatedBy:null,value:{address:string,emails:array<empty>,mapEmbedUrl:string,note:string,phones:array<string>,subtitle:string,title:string,workingHours:string}}|{defaults:{announcementActive:boolean,announcementHref:string,announcementText:string,announcementTone:string,homeHref:string,logoAlt:string,logoUrl:string,showThemeToggle:boolean,showWhatsNew:boolean},fields:array<string>,isActive:boolean,key:string,page:string,storedValue:null,updatedAt:null,updatedBy:null,value:{announcementActive:boolean,announcementHref:string,announcementText:string,announcementTone:string,homeHref:string,logoAlt:string,logoUrl:string,showThemeToggle:boolean,showWhatsNew:boolean}}|{defaults:{autoApproveNote:string,closedMessage:string,copyright:string,logoUrl:string,note:string,subtitle:string,successText:string,title:string},fields:array<string>,isActive:boolean,key:string,page:string,storedValue:null,updatedAt:null,updatedBy:null,value:{autoApproveNote:string,closedMessage:string,copyright:string,logoUrl:string,note:string,subtitle:string,successText:string,title:string}}|{defaults:{awards:array<string>,capabilities:array<string>,certificates:array<string>,sections:array<object>,subtitle:string,title:string},fields:array<string>,isActive:boolean,key:string,page:string,storedValue:null,updatedAt:null,updatedBy:null,value:{awards:array<string>,capabilities:array<string>,certificates:array<string>,sections:array<object>,subtitle:string,title:string}}|{defaults:{contactHint:string,faqs:array<empty>,intro:string,subtitle:string,title:string},fields:array<string>,isActive:boolean,key:string,page:string,storedValue:null,updatedAt:null,updatedBy:null,value:{contactHint:string,faqs:array<empty>,intro:string,subtitle:string,title:string}}|{defaults:{copyright:string,description:string,links:array<object>,showVersion:boolean,showYear:boolean,socials:array<object>},fields:array<string>,isActive:boolean,key:string,page:string,storedValue:null,updatedAt:null,updatedBy:null,value:{copyright:string,description:string,links:array<object>,showVersion:boolean,showYear:boolean,socials:array<object>}}|{defaults:{copyright:string,logoAlt:string,logoUrl:string,quickLinks:array<object>,registerLabel:string,showRegisterLink:boolean,subtitle:string,title:string},fields:array<string>,isActive:boolean,key:string,page:string,storedValue:null,updatedAt:null,updatedBy:null,value:{copyright:string,logoAlt:string,logoUrl:string,quickLinks:array<object>,registerLabel:string,showRegisterLink:boolean,subtitle:string,title:string}}>,keys:array<string>,pages:array<{key:string,label:string}>},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 16
+    },
+    {
+      "id": "GET /api/suggestions/mine",
+      "module": "suggestionRoutes",
+      "actor": "sa",
+      "url": "/api/suggestions/mine",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "ae18fe35",
+      "shape": "{data:{items:array<empty>,pagination:{limit:number,page:number,total:number,totalPages:number},unread_count:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 13
+    },
+    {
+      "id": "GET /api/suggestions/unread-count",
+      "module": "suggestionRoutes",
+      "actor": "sa",
+      "url": "/api/suggestions/unread-count",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "1915a7c7",
+      "shape": "{data:{count:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/suggestions",
+      "module": "suggestionRoutes",
+      "actor": "sa",
+      "url": "/api/suggestions",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "d138a5a4",
+      "shape": "{data:{counts:{admin_unread:number,total:number},items:array<empty>,pagination:{limit:number,page:number,total:number,totalPages:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 13
+    },
+    {
+      "id": "GET /api/suggestions/:id",
+      "module": "suggestionRoutes",
+      "actor": "sa",
+      "url": "/api/suggestions/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/suggestions/:id/admin",
+      "module": "suggestionRoutes",
+      "actor": "sa",
+      "url": "/api/suggestions/999999999/admin",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 15
+    },
+    {
+      "id": "GET /api/releases/unseen",
+      "module": "releaseNoteRoutes",
+      "actor": "sa",
+      "url": "/api/releases/unseen",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "95eec0e1",
+      "shape": "{data:{release:null},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 19
+    },
+    {
+      "id": "GET /api/releases/history",
+      "module": "releaseNoteRoutes",
+      "actor": "sa",
+      "url": "/api/releases/history",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "d57902ba",
+      "shape": "{data:{items:array<empty>,unseen_count:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/releases",
+      "module": "releaseNoteRoutes",
+      "actor": "sa",
+      "url": "/api/releases",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "f00c20bc",
+      "shape": "{data:{counts:{archived:number,draft:number,published:number,total:number},items:array<empty>,pagination:{limit:number,page:number,total:number,totalPages:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 30
+    },
+    {
+      "id": "GET /api/releases/:id/stats",
+      "module": "releaseNoteRoutes",
+      "actor": "sa",
+      "url": "/api/releases/999999999/stats",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 18
+    },
+    {
+      "id": "GET /api/releases/:id",
+      "module": "releaseNoteRoutes",
+      "actor": "sa",
+      "url": "/api/releases/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 17
+    },
+    {
+      "id": "GET /api/customers",
+      "module": "customerRegistrationRoutes",
+      "actor": "sa",
+      "url": "/api/customers",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "357dd19d",
+      "shape": "{data:{customers:array<{active:boolean,collection_name:null,county:null,created_at:string,created_by:null,creator:null,customer_code:number,customer_type:null,customer_type_id:null,date_of_birth:string,education_level:null,email:string,experience_years:null,farm_address:null,farm_name:null,full_name:string,gender:null,id:number,messaging_number:null,mobile_number:string,national_code:null,postal_code:null,province:null,sales_department:null,skb_how_know:null,status:string,updated_at:string,updated_by:null}>,pagination:{limit:number,page:number,total:number,totalPages:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 56
+    },
+    {
+      "id": "GET /api/customers/:id",
+      "module": "customerRegistrationRoutes",
+      "actor": "sa",
+      "url": "/api/customers/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 11
+    },
+    {
+      "id": "GET /api/registrations/config",
+      "module": "registrationRoutes",
+      "actor": "anonymous",
+      "url": "/api/registrations/config",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "f3e1f865",
+      "shape": "{data:{auto_approve:boolean,captcha_enabled:boolean,enabled:boolean,min_password_length:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/registrations/customer-types",
+      "module": "registrationRoutes",
+      "actor": "anonymous",
+      "url": "/api/registrations/customer-types",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "daa1def2",
+      "shape": "{data:array<{id:number,name:string}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/registrations/settings",
+      "module": "registrationRoutes",
+      "actor": "sa",
+      "url": "/api/registrations/settings",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "52708791",
+      "shape": "{data:{auto_approve:boolean,can_register_customer:boolean,can_review:boolean,can_toggle:boolean},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/registrations/pending-count",
+      "module": "registrationRoutes",
+      "actor": "sa",
+      "url": "/api/registrations/pending-count",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "1915a7c7",
+      "shape": "{data:{count:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 12
+    },
+    {
+      "id": "GET /api/registrations",
+      "module": "registrationRoutes",
+      "actor": "sa",
+      "url": "/api/registrations",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "646c2a4f",
+      "shape": "{data:{items:array<empty>,limit:number,page:number,status:string,total:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/cities/provinces",
+      "module": "cityRoutes",
+      "actor": "anonymous",
+      "url": "/api/cities/provinces",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 5
+    },
+    {
+      "id": "GET /api/cities/cities-by-province/:stateName",
+      "module": "cityRoutes",
+      "actor": "anonymous",
+      "url": "/api/cities/cities-by-province/Tehran",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 7
+    },
+    {
+      "id": "GET /api/cities/education-levels",
+      "module": "cityRoutes",
+      "actor": "anonymous",
+      "url": "/api/cities/education-levels",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 5
+    },
+    {
+      "id": "GET /api/cities/departments",
+      "module": "cityRoutes",
+      "actor": "anonymous",
+      "url": "/api/cities/departments",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 5
+    },
+    {
+      "id": "GET /api/users/check-admin",
+      "module": "userRoutes",
+      "actor": "anonymous",
+      "url": "/api/users/check-admin",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "046e8fd4",
+      "shape": "{data:{hasAdmin:boolean},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 5
+    },
+    {
+      "id": "GET /api/users/by-role/:role",
+      "module": "userRoutes",
+      "actor": "sa",
+      "url": "/api/users/by-role/expert",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "9e42cf9d",
+      "shape": "{data:array<{address:null,bio:null,createdAt:string,created_by:null,customer_id:null,email:string,first_name:string,id:number,isActive:boolean,last_login:null,last_login_ip:null,last_name:string,last_seen_at:null,mobile_number:string,online_status:boolean,phone_number:null,preferences:{},profile_image:null,role:string,status:string,token_expires_at:null,updatedAt:string,updated_by:null,username:string}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 7
+    },
+    {
+      "id": "GET /api/users",
+      "module": "userRoutes",
+      "actor": "sa",
+      "url": "/api/users",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "4c4ec516",
+      "shape": "{data:array<{address:null,bio:null,createdAt:string,created_by:null,customer:null,customer_id:null,email:string,first_name:string,id:number,isActive:boolean,last_login:null,last_login_ip:null,last_name:string,last_seen_at:null,mobile_number:string,online_status:boolean,phone_number:null,preferences:{},profile_image:null,role:string,status:string,token_expires_at:null,updatedAt:string,updated_by:null,username:string}|{address:null,bio:null,createdAt:string,created_by:null,customer:null,customer_id:null,email:string,first_name:string,id:number,isActive:boolean,last_login:string,last_login_ip:null,last_name:string,last_seen_at:string,mobile_number:string,online_status:boolean,phone_number:null,preferences:{},profile_image:null,role:string,status:string,token_expires_at:string,updatedAt:string,updated_by:null,username:string}|{address:null,bio:null,createdAt:string,created_by:null,customer:{customer_code:number,full_name:string,id:number},customer_id:number,email:string,first_name:string,id:number,isActive:boolean,last_login:null,last_login_ip:null,last_name:string,last_seen_at:null,mobile_number:string,online_status:boolean,phone_number:null,preferences:{},profile_image:null,role:string,status:string,token_expires_at:null,updatedAt:string,updated_by:null,username:string}|{address:null,bio:null,createdAt:string,created_by:null,customer:{customer_code:number,full_name:string,id:number},customer_id:number,email:string,first_name:string,id:number,isActive:boolean,last_login:string,last_login_ip:null,last_name:string,last_seen_at:string,mobile_number:string,online_status:boolean,phone_number:null,preferences:{},profile_image:null,role:string,status:string,token_expires_at:string,updatedAt:string,updated_by:null,username:string}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 17
+    },
+    {
+      "id": "GET /api/users/:id/preferences",
+      "module": "userRoutes",
+      "actor": "sa",
+      "url": "/api/users/484/preferences",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "dbba29f5",
+      "shape": "{data:{},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 8
+    },
+    {
+      "id": "GET /api/users/:id",
+      "module": "userRoutes",
+      "actor": "sa",
+      "url": "/api/users/484",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "544430b5",
+      "shape": "{data:{address:null,bio:null,createdAt:string,created_by:null,customer:null,customer_id:null,email:string,first_name:string,id:number,isActive:boolean,last_login:null,last_login_ip:null,last_name:string,last_seen_at:null,mobile_number:string,online_status:boolean,phone_number:null,preferences:{},profile_image:null,role:string,status:string,token_expires_at:null,updatedAt:string,updated_by:null,username:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/presence/summary",
+      "module": "presenceRoutes",
+      "actor": "sa",
+      "url": "/api/presence/summary",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "3916eaba",
+      "shape": "{data:{offline:number,online:number,total:number,users:array<{first_name:string,id:number,last_name:string,last_seen_at:null,online:boolean,online_status:boolean,role:string,seconds_since_last_seen:null,status:string,username:string}|{first_name:string,id:number,last_name:string,last_seen_at:string,online:boolean,online_status:boolean,role:string,seconds_since_last_seen:number,status:string,username:string}>,window_seconds:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/sessions/mine",
+      "module": "sessionRoutes",
+      "actor": "sa",
+      "url": "/api/sessions/mine",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "9783df45",
+      "shape": "{data:{active:number,ended:number,retention_days:number,sessions:array<{active:boolean,current:boolean,device:string,end_reason:null,end_reason_title:null,ended_at:null,ended_by:null,id:number,ip:string,last_activity_at:string,role:string,seconds_since_activity:number,started_at:string,status:string,status_label:string,user_agent:string,user_id:number,username:string}>,total:number,touch_throttle_seconds:number,unique_users:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 15
+    },
+    {
+      "id": "GET /api/sessions/summary",
+      "module": "sessionRoutes",
+      "actor": "sa",
+      "url": "/api/sessions/summary",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "9783df45",
+      "shape": "{data:{active:number,ended:number,retention_days:number,sessions:array<{active:boolean,current:boolean,device:string,end_reason:null,end_reason_title:null,ended_at:null,ended_by:null,id:number,ip:string,last_activity_at:string,role:string,seconds_since_activity:number,started_at:string,status:string,status_label:string,user_agent:string,user_id:number,username:string}>,total:number,touch_throttle_seconds:number,unique_users:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 12
+    },
+    {
+      "id": "GET /api/sessions",
+      "module": "sessionRoutes",
+      "actor": "sa",
+      "url": "/api/sessions",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0f4e230f",
+      "shape": "{data:{active:number,ended:number,pagination:{limit:number,page:number,total:number,total_pages:number},retention_days:number,sessions:array<{active:boolean,current:boolean,device:string,end_reason:null,end_reason_title:null,ended_at:null,ended_by:null,id:number,ip:string,last_activity_at:string,role:string,seconds_since_activity:number,started_at:string,status:string,status_label:string,user_agent:string,user_id:number,username:string}>,touch_throttle_seconds:number,unique_users:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/activity/summary",
+      "module": "activityRoutes",
+      "actor": "sa",
+      "url": "/api/activity/summary",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "d60bf47c",
+      "shape": "{data:{by_action:{},by_entity:{},config:{buffer_max:number,enabled:boolean,flush_ms:number,log_reads:boolean,log_values:boolean,purge_interval_hours:number,record_methods:array<string>,retention_days:number},failed:number,generated_at:string,retention_days:number,success:number,total:number,unique_actors:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 15
+    },
+    {
+      "id": "GET /api/activity",
+      "module": "activityRoutes",
+      "actor": "sa",
+      "url": "/api/activity",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "ec28c342",
+      "shape": "{data:{activities:array<empty>,config:{buffer_max:number,enabled:boolean,flush_ms:number,log_reads:boolean,log_values:boolean,purge_interval_hours:number,record_methods:array<string>,retention_days:number},pagination:{limit:number,page:number,total:number,total_pages:number},where_keys:array<empty>},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 19
+    },
+    {
+      "id": "GET /api/activity/:id",
+      "module": "activityRoutes",
+      "actor": "sa",
+      "url": "/api/activity/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 11
+    },
+    {
+      "id": "GET /api/settings",
+      "module": "settingsRoutes",
+      "actor": "sa",
+      "url": "/api/settings",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "8087b0d9",
+      "shape": "{data:{auto_welcome_sms:boolean,loader_style:string,registration_auto_approve:boolean,registration_enabled:boolean},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/dictionary/hall-types",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/hall-types",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/dictionary/chick-sources",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/chick-sources",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "5351fa5f",
+      "shape": "{data:array<{active:boolean,description:null,id:number,name:string,sort_order:number}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 11
+    },
+    {
+      "id": "GET /api/dictionary/chicken-breeds",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/chicken-breeds",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "47d15583",
+      "shape": "{data:array<{active:boolean,code:string,description:null,id:number,name:string,sort_order:number}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 12
+    },
+    {
+      "id": "GET /api/dictionary/cooling-systems",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/cooling-systems",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 12
+    },
+    {
+      "id": "GET /api/dictionary/diseases",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/diseases",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 11
+    },
+    {
+      "id": "GET /api/dictionary/feed-types",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/feed-types",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 11
+    },
+    {
+      "id": "GET /api/dictionary/feeder-types",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/feeder-types",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 11
+    },
+    {
+      "id": "GET /api/dictionary/floor-types",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/floor-types",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/dictionary/heating-systems",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/heating-systems",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/dictionary/lighting-systems",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/lighting-systems",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 13
+    },
+    {
+      "id": "GET /api/dictionary/medicines",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/medicines",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/dictionary/suggestion-types",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/suggestion-types",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 13
+    },
+    {
+      "id": "GET /api/dictionary/vaccines",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/vaccines",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 13
+    },
+    {
+      "id": "GET /api/dictionary/ventilation-types",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/ventilation-types",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 13
+    },
+    {
+      "id": "GET /api/dictionary/water-inlet-types",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/water-inlet-types",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 15
+    },
+    {
+      "id": "GET /api/dictionary/waterer-types",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/waterer-types",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 12
+    },
+    {
+      "id": "GET /api/dictionary/experts",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/experts",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "9f954080",
+      "shape": "{data:array<{id:number,mobile:string,name:string,username:string}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/dictionary/unit-statuses",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/unit-statuses",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 12
+    },
+    {
+      "id": "GET /api/dictionary/customer-types",
+      "module": "dictionaryRoutes",
+      "actor": "sa",
+      "url": "/api/dictionary/customer-types",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "65f804d3",
+      "shape": "{data:array<{active:boolean,description:string,id:number,name:string,sort_order:number}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 11
+    },
+    {
+      "id": "GET /api/permissions/me",
+      "module": "permissionRoutes",
+      "actor": "sa",
+      "url": "/api/permissions/me",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "371a64ad",
+      "shape": "{data:{deniedTitles:{customer.portal.chart.fcr:string,customer.portal.chart.feed:string,customer.portal.chart.gain:string,customer.portal.chart.mortality:string,customer.portal.chart.standards:string,customer.portal.chart.weight:string,customer.portal.completion:string,customer.portal.completion.report:string,customer.portal.dashboard:string,customer.portal.dashboard.analysis:string,customer.portal.dashboard.compare:string,customer.portal.dashboard.export:string,customer.portal.documents:string,customer.portal.documents.delete:string,customer.portal.documents.upload:string,customer.portal.farm:string,customer.portal.farm.cancel:string,customer.portal.farm.request:string,customer.portal.flocks:string,customer.portal.halls:string,customer.portal.menu.dashboard:string,customer.portal.menu.dashboard.charts:string,customer.portal.menu.dashboard.compare:string,customer.portal.menu.farm:string,customer.portal.menu.farm.halls:string,customer.portal.menu.farm.hygiene:string,customer.portal.menu.farm.physical:string,customer.portal.menu.farm.systems:string,customer.portal.menu.farm.units:string,customer.portal.menu.farm.waterFeed:string,customer.portal.menu.hatchery:string,customer.portal.menu.hatchery.completion:string,customer.portal.menu.hatchery.flocks:string,customer.portal.menu.hatchery.hygiene:string,customer.portal.menu.hatchery.placements:string,customer.portal.menu.profile:string,customer.portal.menu.profile.documents:string,customer.portal.menu.profile.me:string,customer.portal.menu.reports:string,customer.portal.menu.reports.final:string,customer.portal.menu.reports.visits:string,customer.portal.menu.tickets:string,customer.portal.menu.weekly:string,customer.portal.menu.weekly.list:string,customer.portal.menu.weekly.trend:string,customer.portal.profile:string,customer.portal.profile.edit:string,customer.portal.tickets:string,customer.portal.view:string,customer.portal.visit.report:string,customer.portal.visits:string,customer.portal.weeks:string},enforced:boolean,permissions:array<string>,role:string,roleTitle:string,total:number,version:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/permissions/version",
+      "module": "permissionRoutes",
+      "actor": "sa",
+      "url": "/api/permissions/version",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "d0febc4e",
+      "shape": "{data:{version:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 8
+    },
+    {
+      "id": "GET /api/permissions/catalog",
+      "module": "permissionRoutes",
+      "actor": "sa",
+      "url": "/api/permissions/catalog",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "d4b22602",
+      "shape": "{data:{enforced:boolean,groups:array<{icon:string,items:array<{alwaysOnFor:array,defaults:object,key:string,lockedTo:array,risk:null,title:string}>,key:string,title:string}|{icon:string,items:array<{alwaysOnFor:array,defaults:object,key:string,lockedTo:array,risk:null,title:string}|{alwaysOnFor:array,defaults:object,key:string,lockedTo:array,risk:string,title:string}>,key:string,title:string}>,lockedKeys:array<string>,matrix:{admin:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean},customer:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean},expert:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean},sub_admin:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean},super_admin:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean}},roleTitles:{admin:string,customer:string,expert:string,sub_admin:string,super_admin:string},roles:array<string>,total:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 17
+    },
+    {
+      "id": "GET /api/permissions/roles",
+      "module": "permissionRoutes",
+      "actor": "sa",
+      "url": "/api/permissions/roles",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "b1756338",
+      "shape": "{data:{enforced:boolean,matrix:{admin:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean},customer:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean},expert:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean},sub_admin:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean},super_admin:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean}},roleTitles:{admin:string,customer:string,expert:string,sub_admin:string,super_admin:string},roles:array<string>},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/permissions/audit",
+      "module": "permissionRoutes",
+      "actor": "sa",
+      "url": "/api/permissions/audit",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "9cced9b3",
+      "shape": "{data:{items:array<empty>,limit:number,page:number,pages:number,total:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/permissions/users/:id",
+      "module": "permissionRoutes",
+      "actor": "sa",
+      "url": "/api/permissions/users/484",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "b620b736",
+      "shape": "{data:{effective:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean},enforced:boolean,grantedCount:number,overrides:{},roleTitles:{admin:string,customer:string,expert:string,sub_admin:string,super_admin:string},roleValues:{admin.menu.activity:boolean,admin.menu.content:boolean,admin.menu.dictionary:boolean,admin.menu.portalRequests:boolean,admin.menu.registrations:boolean,admin.menu.releases:boolean,admin.menu.roles:boolean,admin.menu.settings:boolean,admin.menu.suggestions:boolean,admin.menu.superAdmins:boolean,admin.menu.users:boolean,admin.panel.access:boolean,bookmarks.create:boolean,bookmarks.delete:boolean,bookmarks.edit:boolean,bookmarks.status:boolean,bookmarks.view:boolean,bookmarks.viewOthers:boolean,charts.compare:boolean,charts.picker:boolean,charts.report:boolean,charts.standards:boolean,charts.view:boolean,customer.basic.edit:boolean,customer.basic.view:boolean,customer.portal.chart.fcr:boolean,customer.portal.chart.feed:boolean,customer.portal.chart.gain:boolean,customer.portal.chart.mortality:boolean,customer.portal.chart.standards:boolean,customer.portal.chart.weight:boolean,customer.portal.completion:boolean,customer.portal.completion.report:boolean,customer.portal.dashboard:boolean,customer.portal.dashboard.analysis:boolean,customer.portal.dashboard.compare:boolean,customer.portal.dashboard.export:boolean,customer.portal.documents:boolean,customer.portal.documents.delete:boolean,customer.portal.documents.upload:boolean,customer.portal.farm:boolean,customer.portal.farm.cancel:boolean,customer.portal.farm.request:boolean,customer.portal.flocks:boolean,customer.portal.halls:boolean,customer.portal.menu.dashboard:boolean,customer.portal.menu.dashboard.charts:boolean,customer.portal.menu.dashboard.compare:boolean,customer.portal.menu.farm:boolean,customer.portal.menu.farm.halls:boolean,customer.portal.menu.farm.hygiene:boolean,customer.portal.menu.farm.physical:boolean,customer.portal.menu.farm.systems:boolean,customer.portal.menu.farm.units:boolean,customer.portal.menu.farm.waterFeed:boolean,customer.portal.menu.hatchery:boolean,customer.portal.menu.hatchery.completion:boolean,customer.portal.menu.hatchery.flocks:boolean,customer.portal.menu.hatchery.hygiene:boolean,customer.portal.menu.hatchery.placements:boolean,customer.portal.menu.profile:boolean,customer.portal.menu.profile.documents:boolean,customer.portal.menu.profile.me:boolean,customer.portal.menu.reports:boolean,customer.portal.menu.reports.final:boolean,customer.portal.menu.reports.visits:boolean,customer.portal.menu.tickets:boolean,customer.portal.menu.weekly:boolean,customer.portal.menu.weekly.list:boolean,customer.portal.menu.weekly.trend:boolean,customer.portal.profile:boolean,customer.portal.profile.edit:boolean,customer.portal.tickets:boolean,customer.portal.view:boolean,customer.portal.visit.report:boolean,customer.portal.visits:boolean,customer.portal.weeks:boolean,customer.units.experts:boolean,customer.units.manage:boolean,customer.units.toggle:boolean,customers.delete:boolean,customers.edit:boolean,customers.list.view:boolean,customers.profile.view:boolean,customers.register:boolean,customers.search:boolean,customers.sensitiveFields:boolean,customers.sms.bulk:boolean,customers.sms.send:boolean,customers.sms.welcomeSetting:boolean,customers.toggle:boolean,dashboard.analysis:boolean,dashboard.bulkSms:boolean,dashboard.calendar:boolean,dashboard.charts:boolean,dashboard.customerDetails:boolean,dashboard.flock.hide:boolean,dashboard.flockCards:boolean,dashboard.messages:boolean,dashboard.summary:boolean,dashboard.tasks.danger:boolean,dashboard.tasks.success:boolean,dashboard.view:boolean,dictionary.breed-standards.edit:boolean,dictionary.breed-standards.view:boolean,dictionary.chick-sources.edit:boolean,dictionary.chick-sources.view:boolean,dictionary.chicken-breeds.edit:boolean,dictionary.chicken-breeds.view:boolean,dictionary.cooling-systems.edit:boolean,dictionary.cooling-systems.view:boolean,dictionary.customer-types.edit:boolean,dictionary.customer-types.view:boolean,dictionary.diseases.edit:boolean,dictionary.diseases.view:boolean,dictionary.feed-types.edit:boolean,dictionary.feed-types.view:boolean,dictionary.feeder-types.edit:boolean,dictionary.feeder-types.view:boolean,dictionary.floor-types.edit:boolean,dictionary.floor-types.view:boolean,dictionary.hall-types.edit:boolean,dictionary.hall-types.view:boolean,dictionary.heating-systems.edit:boolean,dictionary.heating-systems.view:boolean,dictionary.lighting-systems.edit:boolean,dictionary.lighting-systems.view:boolean,dictionary.medicines.edit:boolean,dictionary.medicines.view:boolean,dictionary.suggestion-types.edit:boolean,dictionary.suggestion-types.view:boolean,dictionary.unit-statuses.edit:boolean,dictionary.unit-statuses.view:boolean,dictionary.vaccines.edit:boolean,dictionary.vaccines.view:boolean,dictionary.ventilation-types.edit:boolean,dictionary.ventilation-types.view:boolean,dictionary.water-inlet-types.edit:boolean,dictionary.water-inlet-types.view:boolean,dictionary.waterer-types.edit:boolean,dictionary.waterer-types.view:boolean,halls.create:boolean,halls.delete:boolean,halls.edit:boolean,halls.report:boolean,halls.tab.basic:boolean,halls.tab.physical:boolean,halls.tab.systems:boolean,halls.tab.unit:boolean,halls.tab.waterFood:boolean,halls.toggle:boolean,halls.view:boolean,hatchery.calendar:boolean,hatchery.completion.create:boolean,hatchery.completion.delete:boolean,hatchery.completion.edit:boolean,hatchery.hygiene.list:boolean,hatchery.hygiene.schedule:boolean,hatchery.placement.create:boolean,hatchery.placement.delete:boolean,hatchery.placement.edit:boolean,hatchery.placement.list:boolean,hatchery.placement.toggle:boolean,hatchery.report:boolean,hatchery.view:boolean,portal.requests.review:boolean,portal.requests.view:boolean,releases.manage:boolean,releases.view:boolean,roles.audit.view:boolean,roles.matrix.view:boolean,roles.permissions.edit:boolean,settings.edit:boolean,settings.view:boolean,site.content.edit:boolean,site.content.view:boolean,sms.bulk:boolean,sms.credit:boolean,sms.history:boolean,sms.lines:boolean,sms.received:boolean,sms.send:boolean,sms.sendToRecipient:boolean,sms.status.refresh:boolean,sms.templates:boolean,sms.test:boolean,sms.verify:boolean,suggestions.admin.view:boolean,suggestions.delete:boolean,suggestions.reply:boolean,suggestions.status:boolean,units.create:boolean,units.delete:boolean,units.edit:boolean,units.experts:boolean,units.toggle:boolean,units.view:boolean,users.activity.view:boolean,users.create:boolean,users.customer.link:boolean,users.delete:boolean,users.edit:boolean,users.list.view:boolean,users.onlineStatus.view:boolean,users.permissions.edit:boolean,users.registrations.review:boolean,users.registrations.view:boolean,users.role.assign:boolean,users.sessions.revoke:boolean,users.superadmin.manage:boolean,users.token.reset:boolean,users.token.view:boolean,users.unlock:boolean,visit.attachment.delete:boolean,visit.attachment.download:boolean,visit.create:boolean,visit.delete:boolean,visit.edit:boolean,visit.status:boolean,visit.view:boolean,weekly.aggregate:boolean,weekly.create:boolean,weekly.delete:boolean,weekly.edit:boolean,weekly.medical:boolean,weekly.metrics:boolean,weekly.report:boolean,weekly.view:boolean},total:number,user:{fullName:string,id:number,role:string,status:string,username:string}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 17
+    },
+    {
+      "id": "GET /api/units",
+      "module": "unitRoutes",
+      "actor": "sa",
+      "url": "/api/units",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "55059cba",
+      "shape": "{data:{pagination:{limit:number,page:number,total:number,totalPages:number},units:array<{address:null,capacity:number,createdAt:string,customer:{farm_name:null,full_name:string,id:number,mobile_number:string},customer_personal_information_id:number,deletedAt:null,experts:array<empty>,hall_count:number,id:number,is_active:boolean,latitude:null,longitude:null,manager_name:null,manager_phone:null,status:null,unit_name:string,unit_status_id:null,updatedAt:string}>},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 25
+    },
+    {
+      "id": "GET /api/units/statuses",
+      "module": "unitRoutes",
+      "actor": "sa",
+      "url": "/api/units/statuses",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/units/:id",
+      "module": "unitRoutes",
+      "actor": "sa",
+      "url": "/api/units/20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "274a9540",
+      "shape": "{data:{address:null,capacity:number,createdAt:string,customer:{farm_name:null,full_name:string,id:number,mobile_number:string},customer_personal_information_id:number,deletedAt:null,experts:array<empty>,hall_count:number,halls:array<{hall_name:string,hall_number:string,id:number,is_active:boolean}>,id:number,is_active:boolean,latitude:null,longitude:null,manager_name:null,manager_phone:null,status:null,unit_name:string,unit_status_id:null,updatedAt:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 39
+    },
+    {
+      "id": "GET /api/units/:unitId/experts",
+      "module": "unitRoutes",
+      "actor": "sa",
+      "url": "/api/units/20325/experts",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 19
+    },
+    {
+      "id": "GET /api/halls",
+      "module": "hallRoutes",
+      "actor": "sa",
+      "url": "/api/halls",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "88de650f",
+      "shape": "{data:array<{CustomerPersonalInfo:{farm_name:null,full_name:string,id:number},altitude_above_sea:null,construction_year:null,createdAt:string,customer_id:number,deletedAt:null,hall_name:string,hall_number:string,hall_order:number,hall_type_id:null,id:number,is_active:boolean,nominal_capacity:number,operator_name:null,service_expert_id:null,unit:{address:null,id:number,unit_name:string},unit_id:number,updatedAt:string}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 1536
+    },
+    {
+      "id": "GET /api/halls/capacity-summary/:customerId",
+      "module": "hallRoutes",
+      "actor": "sa",
+      "url": "/api/halls/capacity-summary/333",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "19940705",
+      "shape": "{data:array<{activePlacementCount:number,hallCount:number,occupiedCapacity:number,occupiedHallCount:number,remainingCapacity:number,totalCapacity:number,unitCapacity:number,unitId:number,unitName:string}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/halls/:id",
+      "module": "hallRoutes",
+      "actor": "sa",
+      "url": "/api/halls/20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "20058d3e",
+      "shape": "{data:{CustomerPersonalInfo:{farm_name:null,full_name:string},altitude_above_sea:null,construction_year:null,createdAt:string,customer_id:number,deletedAt:null,hall_name:string,hall_number:string,hall_order:number,hall_type_id:null,id:number,is_active:boolean,nominal_capacity:number,operator_name:null,service_expert_id:null,unit:{address:null,unit_name:string},unit_id:number,updatedAt:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/halls/full-info/:id",
+      "module": "hallRoutes",
+      "actor": "sa",
+      "url": "/api/halls/full-info/20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "246256a4",
+      "shape": "{data:{CustomerPersonalInfo:{farm_name:null,full_name:string,id:number,mobile_number:string},HallHygienes:array<empty>,HallPhysicalInfo:null,HallSystem:null,HallWaterFeed:null,altitude_above_sea:null,construction_year:null,createdAt:string,customer_id:number,deletedAt:null,hall_name:string,hall_number:string,hall_order:number,hall_type_id:null,id:number,is_active:boolean,nominal_capacity:number,operator_name:null,service_expert_id:null,unit:{address:null,id:number,is_active:boolean,unit_name:string},unit_id:number,updatedAt:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/hall-physical-info/:hall_id",
+      "module": "hallPhysicalInfoRoutes",
+      "actor": "sa",
+      "url": "/api/hall-physical-info/20325",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "e72feb8e",
+      "shape": "{data:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 8
+    },
+    {
+      "id": "GET /api/hall-systems/:hall_id",
+      "module": "hallSystemRoutes",
+      "actor": "sa",
+      "url": "/api/hall-systems/20325",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "e72feb8e",
+      "shape": "{data:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 8
+    },
+    {
+      "id": "GET /api/hall-water-feed/:hall_id",
+      "module": "hallWaterFeedRoutes",
+      "actor": "sa",
+      "url": "/api/hall-water-feed/20325",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "e72feb8e",
+      "shape": "{data:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/hall-hygiene/:hall_id",
+      "module": "hallHygieneRoutes",
+      "actor": "sa",
+      "url": "/api/hall-hygiene/20325",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 8
+    },
+    {
+      "id": "GET /api/chick-placements",
+      "module": "chickPlacementRoutes",
+      "actor": "sa",
+      "url": "/api/chick-placements",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "5f638565",
+      "shape": "{data:{pagination:{limit:number,page:number,total:number,totalPages:number},placements:array<{avg_initial_weight:null,breed:{code:string,id:number,name:string},breed_id:number,chick_age_on_arrival:number,chick_source_id:number,createdAt:string,customer_id:number,flock_id:number,flock_number:number,hall_id:number,id:number,is_active:boolean,placement_date:string,placement_density:null,total_chicks_count:number,unit_id:number,updatedAt:string}>},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 60
+    },
+    {
+      "id": "GET /api/chick-placements/by-hall/:hall_id",
+      "module": "chickPlacementRoutes",
+      "actor": "sa",
+      "url": "/api/chick-placements/by-hall/20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "10a8730a",
+      "shape": "{data:{avg_initial_weight:null,breed_id:number,chick_age_on_arrival:number,chick_source_id:number,createdAt:string,customer_id:number,flock_id:number,flock_number:number,hall_id:number,id:number,is_active:boolean,placement_date:string,placement_density:null,total_chicks_count:number,unit_id:number,updatedAt:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 12
+    },
+    {
+      "id": "GET /api/chick-placements/active/by-hall/:hall_id",
+      "module": "chickPlacementRoutes",
+      "actor": "sa",
+      "url": "/api/chick-placements/active/by-hall/20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "10a8730a",
+      "shape": "{data:{avg_initial_weight:null,breed_id:number,chick_age_on_arrival:number,chick_source_id:number,createdAt:string,customer_id:number,flock_id:number,flock_number:number,hall_id:number,id:number,is_active:boolean,placement_date:string,placement_density:null,total_chicks_count:number,unit_id:number,updatedAt:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/chick-placements/:id",
+      "module": "chickPlacementRoutes",
+      "actor": "sa",
+      "url": "/api/chick-placements/20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "10a8730a",
+      "shape": "{data:{avg_initial_weight:null,breed_id:number,chick_age_on_arrival:number,chick_source_id:number,createdAt:string,customer_id:number,flock_id:number,flock_number:number,hall_id:number,id:number,is_active:boolean,placement_date:string,placement_density:null,total_chicks_count:number,unit_id:number,updatedAt:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/flocks",
+      "module": "flockRoutes",
+      "actor": "sa",
+      "url": "/api/flocks",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "7edabb3d",
+      "shape": "{data:{flocks:array<{createdAt:string,customer_id:number,ended_at:null,flock_number:number,id:number,notes:null,placement_date:string,placements:array<{Hall:object,avg_initial_weight:null,breed:object,breed_id:number,chick_age_on_arrival:number,chick_source_id:number,createdAt:string,customer_id:number,flock_id:number,flock_number:number,hall_id:number,id:number,is_active:boolean,placement_date:string,placement_density:null,total_chicks_count:number,unit_id:number,updatedAt:string}>,status:string,unit:{capacity:number,id:number,unit_name:string},unit_id:number,updatedAt:string}>,pagination:{limit:number,page:number,total:number,totalPages:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 39
+    },
+    {
+      "id": "GET /api/flocks/:id",
+      "module": "flockRoutes",
+      "actor": "sa",
+      "url": "/api/flocks/20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "aa4b71c4",
+      "shape": "{data:{completions:array<empty>,createdAt:string,customer_id:number,ended_at:null,flock_number:number,id:number,notes:null,placement_date:string,placements:array<{Hall:{hall_name:string,id:number,nominal_capacity:number},avg_initial_weight:null,breed:{id:number,name:string},breed_id:number,chick_age_on_arrival:number,chick_source_id:number,createdAt:string,customer_id:number,flock_id:number,flock_number:number,hall_id:number,id:number,is_active:boolean,placement_date:string,placement_density:null,total_chicks_count:number,unit_id:number,updatedAt:string}>,status:string,summary:{activeHalls:number,totalChicks:number,totalHalls:number},unit:{address:null,capacity:number,id:number,unit_name:string},unit_id:number,updatedAt:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 20
+    },
+    {
+      "id": "GET /api/weekly",
+      "module": "weeklyRoutes",
+      "actor": "sa",
+      "url": "/api/weekly",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "adbe1677",
+      "shape": "{data:{pagination:{limit:number,page:number,total:number,totalPages:number},records:array<{additional_notes:null,blackout_hours:string,chick_placement_id:number,createdAt:string,customer_id:number,daily_feed_intake:null,disease_ids:array<empty>,diseases:array<empty>,expertName:string,feedTypes:array<empty>,feed_type_ids:array<empty>,flock_age_days:number,hall_id:number,id:number,is_active:boolean,medicine_ids:array<empty>,medicines:array<empty>,service_expert_id:null,status:string,suggestion_ids:array<empty>,suggestions:array<empty>,unit_id:number,updatedAt:string,vaccine_ids:array<empty>,vaccines:array<empty>,week_end_date:string,week_number:number,week_start_date:string,weekly_feed_intake:string,weekly_mortality:number,weekly_weight:string}>},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 109
+    },
+    {
+      "id": "GET /api/weekly/flock/:chick_placement_id",
+      "module": "weeklyRoutes",
+      "actor": "sa",
+      "url": "/api/weekly/flock/20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "c46625bb",
+      "shape": "{data:array<{additional_notes:null,blackout_hours:string,chick_placement_id:number,createdAt:string,customer_id:number,daily_feed_intake:null,disease_ids:array<empty>,diseases:array<empty>,expertName:string,feedTypes:array<empty>,feed_type_ids:array<empty>,flock_age_days:number,hall_id:number,id:number,is_active:boolean,medicine_ids:array<empty>,medicines:array<empty>,service_expert_id:null,status:string,suggestion_ids:array<empty>,suggestions:array<empty>,unit_id:number,updatedAt:string,vaccine_ids:array<empty>,vaccines:array<empty>,week_end_date:string,week_number:number,week_start_date:string,weekly_feed_intake:string,weekly_mortality:number,weekly_weight:string}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 19
+    },
+    {
+      "id": "GET /api/weekly/:id",
+      "module": "weeklyRoutes",
+      "actor": "sa",
+      "url": "/api/weekly/208005",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "d55e4bac",
+      "shape": "{data:{additional_notes:null,blackout_hours:string,chick_placement_id:number,createdAt:string,customer_id:number,daily_feed_intake:null,disease_ids:array<empty>,feed_type_ids:array<empty>,flock_age_days:number,hall_id:number,id:number,is_active:boolean,medicine_ids:array<empty>,service_expert_id:null,status:string,suggestion_ids:array<empty>,unit_id:number,updatedAt:string,vaccine_ids:array<empty>,week_end_date:string,week_number:number,week_start_date:string,weekly_feed_intake:string,weekly_mortality:number,weekly_weight:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 13
+    },
+    {
+      "id": "GET /api/breed-standards",
+      "module": "breedStandardRoutes",
+      "actor": "sa",
+      "url": "/api/breed-standards",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/breed-standards/:id",
+      "module": "breedStandardRoutes",
+      "actor": "sa",
+      "url": "/api/breed-standards/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 7
+    },
+    {
+      "id": "GET /api/visit-reports/:id",
+      "module": "visitReportRoutes",
+      "actor": "sa",
+      "url": "/api/visit-reports/721",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "ef0e3ec9",
+      "shape": "{data:{CreatedBy:null,Halls:array<empty>,attachments:array<empty>,createdAt:string,created_by:null,customer_id:number,experts:array<empty>,forward_to:null,id:number,report_text:string,status:string,unit:{address:null,id:number,unit_name:string},unit_id:number,updatedAt:string,visit_date:string},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 16
+    },
+    {
+      "id": "GET /api/visit-reports/customer/:customerId",
+      "module": "visitReportRoutes",
+      "actor": "sa",
+      "url": "/api/visit-reports/customer/333",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "524912fa",
+      "shape": "{data:array<{CreatedBy:null,Halls:array<empty>,attachments:array<empty>,createdAt:string,created_by:null,customer_id:number,experts:array<empty>,forward_to:null,id:number,report_text:string,status:string,unit:{address:null,id:number,unit_name:string},unit_id:number,updatedAt:string,visit_date:string}>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 12
+    },
+    {
+      "id": "GET /api/visit-reports/download/:id",
+      "module": "visitReportRoutes",
+      "actor": "sa",
+      "url": "/api/visit-reports/download/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/sms/recent",
+      "module": "smsRoutes",
+      "actor": "sa",
+      "url": "/api/sms/recent",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 18
+    },
+    {
+      "id": "GET /api/sms/log/:customerId",
+      "module": "smsRoutes",
+      "actor": "sa",
+      "url": "/api/sms/log/333",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/dashboard/flocks",
+      "module": "dashboardRoutes",
+      "actor": "sa",
+      "url": "/api/dashboard/flocks",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "708cd028",
+      "shape": "{data:{flocks:array<{customer:{city:string,farmName:string,id:number,name:string,phone:string,province:string},flock:{bookmarkCount:number,breedName:string,completedWeeks:array<number>,daysRemaining:number,flockAge:number,flockNumber:number,hallName:string,id:number,placementDate:string,status:string,unitName:string,weekEndDate:string,weekNumber:number,weekStartDate:string},smsLog:null}>,pagination:{limit:number,page:number,total:number,totalPages:number},summary:{dangerCount:number,normalCount:number,successCount:number,totalActiveFlocks:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 16
+    },
+    {
+      "id": "GET /api/dashboard/flock-cards",
+      "module": "dashboardRoutes",
+      "actor": "sa",
+      "url": "/api/dashboard/flock-cards",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "fee52a07",
+      "shape": "{data:{flocks:array<{customer:{city:string,farmName:string,id:number,name:string,phone:string},flock:{experts:array<empty>,flockAge:number,flockNumber:number,halls:array<object>,id:number,placementDate:string,smsToday:{allSent:boolean,count:number,latest:null,remaining:array,roles:array},status:string,unitId:number,unitName:string,weekEndDate:string,weekNumber:number,weekStartDate:string}}>,pagination:{limit:number,page:number,total:number,totalPages:number},summary:{dangerCount:number,normalCount:number,successCount:number,total:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 21
+    },
+    {
+      "id": "GET /api/dashboard/customer/:id/details",
+      "module": "dashboardRoutes",
+      "actor": "sa",
+      "url": "/api/dashboard/customer/333/details",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "a5152686",
+      "shape": "{data:{customer:{address:string,city:string,farmName:null,full_name:string,id:number,name:string,phone:string,province:string},flocks:array<{breed:string,breedId:number,flockAge:number,flockNumber:number,hallName:string,id:number,isActive:boolean,placementDate:string,totalChicks:number,weekEndDate:string,weekNumber:number,weekStartDate:string}>,halls:array<{capacity:number,id:number,name:string}>,units:array<{address:string,id:number,is_active:boolean,name:string,statusBg:string,statusColor:string,statusText:string}>,weeklyHistory:array<{additionalNotes:string,blackoutHours:string,dailyFeedIntake:number,diseases:string,endDate:string,expertName:string,feedIntake:string,feedTypes:string,flockAgeDays:number,medicines:string,mortality:number,startDate:string,suggestions:string,vaccines:string,weekNumber:number,weight:string}>},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 25
+    },
+    {
+      "id": "GET /api/dashboard/customer/:id/performance",
+      "module": "dashboardRoutes",
+      "actor": "sa",
+      "url": "/api/dashboard/customer/333/performance",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "97c82c97",
+      "shape": "{data:{customer:{address:null,collectionName:null,county:null,customerCode:number,customerType:string,farmName:null,fullName:string,id:number,nationalCode:null,phone:string,province:null},economics:null,flocks:array<{completion:null,economics:null,endDate:null,flockId:number,flockNumber:number,halls:array<{chicks:number,completion:null,economics:null,fcr:number,feed:number,finalChicks:number,hallId:number,hallName:string,hasWeeklyData:boolean,lastAgeDays:number,lastWeight:number,mortality:number,mortalityRate:number,placementId:number,survivalRate:number,weeksCount:number}>,isActive:boolean,key:string,kpi:{ageDays:number,fcr:number,finalChicks:number,initialChicks:number,lastWeekNumber:number,lastWeight:number,mortalityRate:number,survivalRate:number,totalFeed:number,totalMortality:number,weeksCount:number},lastWeekEndDate:string,singleHall:boolean,startDate:string,status:string,trend:{dates:array<string>,fcr:array<number>,feed:array<number>,mortality:array<number>,weeks:array<number>,weight:array<number>},unitId:number,unitName:string}>,focus:null,halls:array<{avgFcr:null,avgMortalityRate:number,capacity:number,completedFlocks:number,economics:null,flocks:array<{ageDays:number,endDate:null,flockKey:string,flockNumber:number,isActive:boolean,lastWeekEndDate:string,placementDate:string,status:string,unitName:string,weeksCount:number}>,flocksCount:number,hallId:number,hallName:string,lastPlacementDate:string,lastWeight:number}>,summary:{avgFcr:null,flocksActive:number,flocksCompleted:number,flocksTotal:number,hallsCount:number,lastPlacementDate:string,lastWeight:number,mortalityRate:number,survivalRate:number,totalChicks:number,totalFeed:number,totalMortality:number,totalWeeks:number,unitsCount:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 19
+    },
+    {
+      "id": "GET /api/dashboard/summary",
+      "module": "dashboardRoutes",
+      "actor": "sa",
+      "url": "/api/dashboard/summary",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "6f5cdbe1",
+      "shape": "{data:{activeFlocks:number,dangerCount:number,normalCount:number,successCount:number,todayTasks:number,totalCustomers:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/dashboard/charts",
+      "module": "dashboardRoutes",
+      "actor": "sa",
+      "url": "/api/dashboard/charts",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "fe1170d5",
+      "shape": "{data:{customerId:string,flockId:null,flocks:array<{data:{feed:array<number>,loss:array<number>,weekLabels:array<string>,weekNumbers:array<number>,weighting:array<number>},flockInfo:{customerName:string,farmName:string,flockNumber:number,hallName:string,id:number,isActive:boolean,placementDate:string,totalChicks:number},summary:{avgFeed:string,avgLoss:string,avgWeight:string,maxWeight:string,totalFeed:number,totalLoss:number,totalWeeks:number}}>,totalFlocks:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14622
+    },
+    {
+      "id": "GET /api/dashboard/analysis",
+      "module": "dashboardRoutes",
+      "actor": "sa",
+      "url": "/api/dashboard/analysis",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "b7306fc0",
+      "shape": "{data:{flocks:array<{flock:{avgInitialWeightGrams:null,breedId:number,breedName:string,customerName:string,farmName:string,flockNumber:number,groupId:number,hallId:number,hallName:string,id:number,isActive:boolean,placementDate:string,placementId:number,totalChicks:number},standards:array<empty>,weeks:array<{blackout_hours:number,daily_feed_intake:null,flock_age_days:number,week_end_date:string,week_number:number,week_start_date:string,weekly_feed_intake:number,weekly_mortality:number,weekly_weight:number}>}>},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 15789
+    },
+    {
+      "id": "GET /api/dashboard/bookmarks",
+      "module": "dashboardRoutes",
+      "actor": "sa",
+      "url": "/api/dashboard/bookmarks",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "7e829e4b",
+      "shape": "text/html:non-empty",
+      "contentType": "text/html",
+      "ms": 22
+    },
+    {
+      "id": "GET /api/dashboard/messages",
+      "module": "dashboardRoutes",
+      "actor": "sa",
+      "url": "/api/dashboard/messages",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "7e829e4b",
+      "shape": "text/html:non-empty",
+      "contentType": "text/html",
+      "ms": 17
+    },
+    {
+      "id": "GET /api/dashboard/calendar",
+      "module": "dashboardRoutes",
+      "actor": "sa",
+      "url": "/api/dashboard/calendar",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "7e829e4b",
+      "shape": "text/html:non-empty",
+      "contentType": "text/html",
+      "ms": 9
+    },
+    {
+      "id": "GET /api/bookmarks",
+      "module": "bookmarkRoutes",
+      "actor": "sa",
+      "url": "/api/bookmarks",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "26a3307a",
+      "shape": "{data:{bookmarks:array<empty>,pagination:{limit:number,page:number,total:number,totalPages:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 44
+    },
+    {
+      "id": "GET /api/bookmarks/stats",
+      "module": "bookmarkRoutes",
+      "actor": "sa",
+      "url": "/api/bookmarks/stats",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "13cb1c5a",
+      "shape": "{data:{active:number,bookmarks:number,completed:number,critical:number,read:number,reminders:number,total:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/bookmarks/:id",
+      "module": "bookmarkRoutes",
+      "actor": "sa",
+      "url": "/api/bookmarks/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 23
+    },
+    {
+      "id": "GET /api/customer-header/:id/header",
+      "module": "customerHeaderRoutes",
+      "actor": "sa",
+      "url": "/api/customer-header/333/header",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "57a4f0ab",
+      "shape": "{data:{customer:{active:boolean,collection_name:null,county:null,created_at:string,created_by:null,creator:null,customer_code:number,email:string,farm_name:null,full_name:string,id:number,is_updated:boolean,mobile_number:string,province:null,registered_at_formatted:string,status:string,updated_at:string,updated_at_formatted:null,updated_by:null,updater:null,updater_display_name:null},stats:{activeFlocks:number,activeUnits:number,remainingChicks:number,totalChicks:number,totalHalls:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 37
+    },
+    {
+      "id": "GET /api/flock-completions",
+      "module": "flockCompletionRoutes",
+      "actor": "sa",
+      "url": "/api/flock-completions",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "bc7271d4",
+      "shape": "{data:{completions:array<empty>,pagination:{limit:number,page:number,total:number,totalPages:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 18
+    },
+    {
+      "id": "GET /api/flock-completions/preview/:flockId",
+      "module": "flockCompletionRoutes",
+      "actor": "sa",
+      "url": "/api/flock-completions/preview/20325",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "61986cfc",
+      "shape": "{data:{flock:{customer_name:string,flock_number:number,id:number,placement_date:string,status:string,unit_name:string},halls:array<{chick_placement_id:number,customer_id:number,final_avg_weight:number,final_chicks_count:number,final_week_number:number,flock_id:number,hall_id:number,hall_name:string,initial_avg_weight:number,initial_chicks_count:number,mortality_rate:number,slaughter_age_days:number,system_fcr:number,system_last_weight:number,system_total_feed:number,total_feed_intake:number,total_mortality:number,unit_id:number}>,summary:{final_avg_weight:number,final_chicks_count:number,final_week_number:number,initial_avg_weight:number,initial_chicks_count:number,mortality_rate:number,slaughter_age_days:number,system_fcr:number,system_last_weight:number,system_total_feed:number,total_feed_intake:number,total_mortality:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 24
+    },
+    {
+      "id": "GET /api/flock-completions/unit/:unitId",
+      "module": "flockCompletionRoutes",
+      "actor": "sa",
+      "url": "/api/flock-completions/unit/20325",
+      "status": 200,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "0e103f57",
+      "shape": "{data:array<empty>,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 17
+    },
+    {
+      "id": "GET /api/flock-completions/flock/:flockId",
+      "module": "flockCompletionRoutes",
+      "actor": "sa",
+      "url": "/api/flock-completions/flock/20325",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/flock-completions/:id",
+      "module": "flockCompletionRoutes",
+      "actor": "sa",
+      "url": "/api/flock-completions/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/portal/me",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/me",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "fc654e41",
+      "shape": "{data:{counters:{active_flocks:number,active_halls:number,halls:number,unread_visits:number,weeks_recorded:number},customer:{active:boolean,county:string,customer_code:number,farm_name:string,full_name:string,id:number,mobile_number:string,province:string,status:string},features:{can_edit_profile:boolean,completion_report:boolean,dashboard_analysis:boolean,dashboard_compare:boolean,dashboard_export:boolean,documents_delete:boolean,documents_upload:boolean,farm_cancel:boolean,farm_request:boolean,tickets:boolean},latest:{flocks:array<{flock_number:number,id:number,placement_date:string,status:string}>,visits:array<{id:number,status:string,visit_date:string}>,weeks:array<{id:number,week_end_date:string,week_number:number,week_start_date:string,weekly_mortality:number,weekly_weight:number}>},link:{customer_id:number,linked:boolean,user_id:number},meta:{generated_at:string,scope:string},sections:{completion:boolean,dashboard:boolean,farm:boolean,finalReport:boolean,flocks:boolean,halls:boolean,hygiene:boolean,profile:boolean,visits:boolean,weeks:boolean}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 60
+    },
+    {
+      "id": "GET /api/portal/halls",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/halls",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "f46263bb",
+      "shape": "{data:{items:array<{hall_name:string,hall_number:string,id:number,is_active:boolean,nominal_capacity:number}>,meta:{generated_at:string,scope:string},pagination:{limit:number,page:number,pages:number,total:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 28
+    },
+    {
+      "id": "GET /api/portal/flocks",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/flocks",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "9dc6245f",
+      "shape": "{data:{items:array<{ended_at:null,flock_number:number,id:number,placement_date:string,status:string}>,meta:{generated_at:string,scope:string},pagination:{limit:number,page:number,pages:number,total:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 18
+    },
+    {
+      "id": "GET /api/portal/weeks",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/weeks",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "fdcd6519",
+      "shape": "{data:{items:array<{avg_initial_weight:null,chick_placement_id:number,flock_age_days:number,flock_group_id:number,flock_number:number,hall_name:string,id:number,is_active:boolean,placement_date:string,suggestions:array<empty>,total_chicks_count:number,week_end_date:string,week_number:number,week_start_date:string,weekly_feed_intake:number,weekly_mortality:number,weekly_weight:number}>,meta:{generated_at:string,scope:string},pagination:{limit:number,page:number,pages:number,total:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 23
+    },
+    {
+      "id": "GET /api/portal/visits",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/visits",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "ceb39c0d",
+      "shape": "{data:{items:array<{attachment_count:number,has_report:boolean,id:number,status:string,visit_date:string}>,meta:{generated_at:string,scope:string},pagination:{limit:number,page:number,pages:number,total:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 24
+    },
+    {
+      "id": "GET /api/portal/weeks/:id",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/weeks/208005",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "45355438",
+      "shape": "{data:{meta:{generated_at:string,scope:string},week:{avg_initial_weight:null,chick_placement_id:null,diseases:array<empty>,feeds:array<empty>,flock_age_days:number,flock_group_id:null,flock_number:null,hall_name:string,id:number,is_active:null,medicines:array<empty>,placement_date:null,suggestions:array<empty>,total_chicks_count:null,vaccines:array<empty>,week_end_date:string,week_number:number,week_start_date:string,weekly_feed_intake:number,weekly_mortality:number,weekly_weight:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 38
+    },
+    {
+      "id": "GET /api/portal/visits/:id",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/visits/721",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "99634deb",
+      "shape": "{data:{attachments:array<empty>,meta:{generated_at:string,scope:string},visit:{hall_names:array<empty>,id:number,report_text:string,status:string,visit_date:string}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 25
+    },
+    {
+      "id": "GET /api/portal/visits/:id/attachments/:attachmentId",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/visits/721/attachments/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 25
+    },
+    {
+      "id": "GET /api/portal/profile",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/profile",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "3cc5c12c",
+      "shape": "{data:{can_edit:boolean,editable_fields:array<string>,locked_fields:array<string>,meta:{generated_at:string,scope:string},profile:{active:boolean,customer_code:number,customer_type:{id:number,name:string},edited_by_customer:boolean,fields:{collection_name:string,county:string,date_of_birth:string,education_level:string,email:string,experience_years:string,farm_address:string,farm_name:string,full_name:string,gender:string,messaging_number:string,national_code:string,postal_code:string,province:string,skb_how_know:string},id:number,mobile:{change_requires_otp:boolean,masked:string},status:string,updated_at:string}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 29
+    },
+    {
+      "id": "GET /api/portal/dashboard/options",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/dashboard/options",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "8f9dbb64",
+      "shape": "{data:{charts:{fcr:boolean,feed:boolean,gain:boolean,mortality:boolean,standards:boolean,weight:boolean},flocks:array<{flock_number:number,id:number,is_active:boolean,placement_date:string,status:string}>,halls:array<{flock_id:number,hall_id:number,hall_name:string,id:number,is_active:boolean,placement_date:string}>,meta:{generated_at:string,scope:string}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 18
+    },
+    {
+      "id": "GET /api/portal/dashboard/summary",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/dashboard/summary",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "250bf57f",
+      "shape": "{data:{active_flocks:number,avg_weekly_weight:number,halls:number,latest_week:number,meta:{generated_at:string,scope:string},total_feed:number,total_mortality:number,weeks_recorded:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 39
+    },
+    {
+      "id": "GET /api/portal/dashboard/charts",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/dashboard/charts",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "fe1170d5",
+      "shape": "{data:{customerId:string,flockId:null,flocks:array<{data:{feed:array<number>,loss:array<number>,weekLabels:array<string>,weekNumbers:array<number>,weighting:array<number>},flockInfo:{customerName:string,farmName:string,flockNumber:number,hallName:string,id:number,isActive:boolean,placementDate:string,totalChicks:number},summary:{avgFeed:string,avgLoss:string,avgWeight:string,maxWeight:string,totalFeed:number,totalLoss:number,totalWeeks:number}}>,totalFlocks:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 33
+    },
+    {
+      "id": "GET /api/portal/dashboard/analysis",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/dashboard/analysis",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "b7306fc0",
+      "shape": "{data:{flocks:array<{flock:{avgInitialWeightGrams:null,breedId:number,breedName:string,customerName:string,farmName:string,flockNumber:number,groupId:number,hallId:number,hallName:string,id:number,isActive:boolean,placementDate:string,placementId:number,totalChicks:number},standards:array<empty>,weeks:array<{blackout_hours:number,daily_feed_intake:null,flock_age_days:number,week_end_date:string,week_number:number,week_start_date:string,weekly_feed_intake:number,weekly_mortality:number,weekly_weight:number}>}>},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 19
+    },
+    {
+      "id": "GET /api/portal/documents",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/documents",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "783d7f2b",
+      "shape": "{data:{items:array<{created_at:string,file_name:string,file_size:number,file_size_label:string,id:number,is_image:boolean,kind:string,kind_label:string,mime_type:string,title:string}>,meta:{count:number,kinds:array<{key:string,label:string}>,max_count:number,max_file_bytes:number,max_total_bytes:number,total_bytes:number},pagination:{limit:number,page:number,pages:number,total:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 14
+    },
+    {
+      "id": "GET /api/portal/documents/:id/file",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/documents/481/file",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "8b4239b9",
+      "shape": "application/pdf:non-empty",
+      "contentType": "application/pdf",
+      "ms": 10
+    },
+    {
+      "id": "GET /api/portal/farm/options",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/farm/options",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "03cf4577",
+      "shape": "{data:{meta:{counts:{approved:number,cancelled:number,pending:number,rejected:number,total:number},limits:{max_note_length:number,max_payload_bytes:number,max_pending:number,max_reason_length:number,min_reason_length:number},statuses:array<{key:string,label:string,tone:string}>,types:array<{description:string,destructive:boolean,icon:string,key:string,label:string,target:null}|{description:string,destructive:boolean,icon:string,key:string,label:string,target:string}>},options:{dictionaries:{breeds:array<{id:number,name:string}>,chick_sources:array<{id:number,name:string}>,cooling_systems:array<empty>,diseases:array<empty>,feed_types:array<empty>,feeder_types:array<empty>,floor_types:array<empty>,hall_types:array<empty>,heating_systems:array<empty>,lighting_systems:array<empty>,medicines:array<empty>,suggestion_types:array<empty>,vaccines:array<empty>,ventilation_types:array<empty>,water_inlet_types:array<empty>,waterer_types:array<empty>},flocks:array<{ended_at:null,flock_number:number,id:number,placement_date:string,status:string,unit_id:number}>,halls:array<{altitude_above_sea:null,construction_year:null,hall_name:string,hall_number:string,hall_type_id:null,has_hygiene:boolean,has_physical:boolean,has_system:boolean,has_water_feed:boolean,hygiene:null,id:number,is_active:boolean,nominal_capacity:number,operator_name:null,unit_id:number}>,placements:array<{flock_id:number,flock_number:number,hall_id:number,id:number,is_active:boolean,placement_date:string,total_chicks_count:number,unit_id:number}>,units:array<{address:null,capacity:number,hall_count:number,id:number,is_active:boolean,latitude:null,longitude:null,manager_name:null,manager_phone:null,unit_name:string}>}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 53
+    },
+    {
+      "id": "GET /api/portal/farm/halls/:id",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/farm/halls/20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "123e1c52",
+      "shape": "{data:{details:{hygiene:null,physical:null,system:null,water_feed:null},flags:{has_hygiene:boolean,has_physical:boolean,has_system:boolean,has_water_feed:boolean},hall:{altitude_above_sea:null,construction_year:null,hall_name:string,hall_number:string,hall_type_id:null,id:number,is_active:boolean,nominal_capacity:number,operator_name:null,unit_id:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 46
+    },
+    {
+      "id": "GET /api/portal/farm/placements/:id",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/farm/placements/20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "d1701861",
+      "shape": "{data:{placement:{avg_initial_weight:null,breed_id:number,chick_age_on_arrival:number,chick_source_id:number,flock_number:number,hall_id:number,id:number,is_active:boolean,placement_date:string,placement_density:null,total_chicks_count:number,unit_id:number},weeklies:array<{flock_age_days:number,id:number,is_active:boolean,week_end_date:string,week_number:number,week_start_date:string,weekly_mortality:number,weekly_weight:string}>},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 30
+    },
+    {
+      "id": "GET /api/portal/farm/weeklies/:id",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/farm/weeklies/208005",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "1acfb11b",
+      "shape": "{data:{weekly:{additional_notes:null,blackout_hours:string,chick_placement_id:number,createdAt:string,customer_id:number,daily_feed_intake:null,disease_ids:array<empty>,feed_type_ids:array<empty>,flock_age_days:number,hall_id:number,id:number,is_active:boolean,medicine_ids:array<empty>,service_expert_id:null,status:string,suggestion_ids:array<empty>,unit_id:number,updatedAt:string,vaccine_ids:array<empty>,week_end_date:string,week_number:number,week_start_date:string,weekly_feed_intake:string,weekly_mortality:number,weekly_weight:string}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 30
+    },
+    {
+      "id": "GET /api/portal/farm/requests",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/farm/requests",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "810306e9",
+      "shape": "{data:{group:null,items:array<empty>,meta:{counts:{approved:number,cancelled:number,pending:number,rejected:number,total:number},limits:{max_note_length:number,max_payload_bytes:number,max_pending:number,max_reason_length:number,min_reason_length:number},statuses:array<{key:string,label:string,tone:string}>,types:array<{description:string,destructive:boolean,icon:string,key:string,label:string,target:null}|{description:string,destructive:boolean,icon:string,key:string,label:string,target:string}>},pagination:{limit:number,page:number,pages:number,total:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 21
+    },
+    {
+      "id": "GET /api/portal/completions",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/completions",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "51184d51",
+      "shape": "{data:{items:array<empty>,meta:{hall_metrics:array<{digits:number,key:string,kind:string,label:string,unit:string}|{key:string,kind:string,label:string,unit:string}>,metrics:array<{digits:number,key:string,kind:string,label:string,unit:string}|{key:string,kind:string,label:string,unit:string}>,scope:string,types:array<{key:string,label:string,tone:string}>},pagination:{limit:number,page:number,pages:number,total:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 26
+    },
+    {
+      "id": "GET /api/portal/completions/preview",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/completions/preview?flock_id=20325",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "4a3a4ae4",
+      "shape": "{data:{flock:{flock_number:number,id:number,placement_date:string,status:string},halls:array<{chick_placement_id:number,customer_id:number,final_avg_weight:number,final_chicks_count:number,final_week_number:number,flock_id:number,hall_id:number,hall_name:string,initial_avg_weight:number,initial_chicks_count:number,mortality_rate:number,slaughter_age_days:number,system_fcr:number,system_last_weight:number,system_total_feed:number,total_feed_intake:number,total_mortality:number,unit_id:number}>,summary:{final_avg_weight:number,final_chicks_count:number,final_week_number:number,initial_avg_weight:number,initial_chicks_count:number,mortality_rate:number,slaughter_age_days:number,system_fcr:number,system_last_weight:number,system_total_feed:number,total_feed_intake:number,total_mortality:number}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 19
+    },
+    {
+      "id": "GET /api/portal/completions/:id",
+      "module": "portalRoutes",
+      "actor": "c0001",
+      "url": "/api/portal/completions/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "068d6268",
+      "shape": "{code:string,message:string,reason:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 13
+    },
+    {
+      "id": "GET /api/portal-requests/pending-count",
+      "module": "portalRequestRoutes",
+      "actor": "sa",
+      "url": "/api/portal-requests/pending-count",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "1fcc1aa7",
+      "shape": "{data:{pending:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 13
+    },
+    {
+      "id": "GET /api/portal-requests/dictionaries",
+      "module": "portalRequestRoutes",
+      "actor": "sa",
+      "url": "/api/portal-requests/dictionaries",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "5834c45c",
+      "shape": "{data:{dictionaries:{breeds:array<{id:number,name:string}>,chick_sources:array<{id:number,name:string}>,cooling_systems:array<empty>,diseases:array<empty>,feed_types:array<empty>,feeder_types:array<empty>,floor_types:array<empty>,hall_types:array<empty>,heating_systems:array<empty>,lighting_systems:array<empty>,medicines:array<empty>,suggestion_types:array<empty>,vaccines:array<empty>,ventilation_types:array<empty>,water_inlet_types:array<empty>,waterer_types:array<empty>}},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 22
+    },
+    {
+      "id": "GET /api/portal-requests",
+      "module": "portalRequestRoutes",
+      "actor": "sa",
+      "url": "/api/portal-requests",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "hash": "f17b4d25",
+      "shape": "{data:{items:array<{applied_at:null,created_at:null,customer_id:number,id:number,note:null,payload:{},reject_reason:null,result_entity_id:null,result_summary:null,reviewed_at:null,reviewed_by:null,status:string,status_label:string,submitted_by:null,type:string,type_label:string}>,meta:{limits:{max_note_length:number,max_payload_bytes:number,max_pending:number,max_reason_length:number,min_reason_length:number},statuses:array<{key:string,label:string,tone:string}>,types:array<{destructive:boolean,key:string,label:string,target:null}|{destructive:boolean,key:string,label:string,target:string}>},pagination:{limit:number,page:number,pages:number,total:number},pending:number},message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 37
+    },
+    {
+      "id": "GET /api/portal-requests/:id",
+      "module": "portalRequestRoutes",
+      "actor": "sa",
+      "url": "/api/portal-requests/999999999",
+      "status": 404,
+      "expect": [
+        200,
+        404
+      ],
+      "hash": "82e743b5",
+      "shape": "{errors:null,message:string,success:boolean,timestamp:string}",
+      "contentType": "application/json",
+      "ms": 15
+    }
+  ],
+  "skipped": [
+    {
+      "id": "GET /api/weather/customer/:customerId",
+      "module": "weatherRoutes",
+      "skip": {
+        "id": "GET /api/weather/customer/:customerId",
+        "module": "weatherRoutes",
+        "reason": "external_weather_api",
+        "note": "api.open-meteo.com (8s timeout, 20m cache)"
+      }
+    },
+    {
+      "id": "GET /api/sms/credit",
+      "module": "smsRoutes",
+      "skip": {
+        "id": "GET /api/sms/credit",
+        "module": "smsRoutes",
+        "reason": "external_sms_provider",
+        "note": "sms.ir /credit"
+      }
+    },
+    {
+      "id": "GET /api/sms/status/:messageId",
+      "module": "smsRoutes",
+      "skip": {
+        "id": "GET /api/sms/status/:messageId",
+        "module": "smsRoutes",
+        "reason": "external_sms_provider",
+        "note": "sms.ir /send/:id"
+      }
+    },
+    {
+      "id": "GET /api/sms/lines",
+      "module": "smsRoutes",
+      "skip": {
+        "id": "GET /api/sms/lines",
+        "module": "smsRoutes",
+        "reason": "external_sms_provider",
+        "note": "sms.ir /line"
+      }
+    },
+    {
+      "id": "GET /api/sms/received",
+      "module": "smsRoutes",
+      "skip": {
+        "id": "GET /api/sms/received",
+        "module": "smsRoutes",
+        "reason": "external_sms_provider",
+        "note": "sms.ir /receive/latest"
+      }
+    },
+    {
+      "id": "GET /api/sms/check-status/:messageId",
+      "module": "smsRoutes",
+      "skip": {
+        "id": "GET /api/sms/check-status/:messageId",
+        "module": "smsRoutes",
+        "reason": "external_sms_provider",
+        "note": "sms.ir lookup"
+      }
+    },
+    {
+      "id": "GET /api/sms/update-status/:messageId",
+      "module": "smsRoutes",
+      "skip": {
+        "id": "GET /api/sms/update-status/:messageId",
+        "module": "smsRoutes",
+        "reason": "state_changing_get",
+        "note": "GET mutates sms_logs + calls provider"
+      }
+    },
+    {
+      "id": "GET /api/sms/update-status/flock/:customerId/:flockId",
+      "module": "smsRoutes",
+      "skip": {
+        "id": "GET /api/sms/update-status/flock/:customerId/:flockId",
+        "module": "smsRoutes",
+        "reason": "state_changing_get",
+        "note": "GET mutates delivery state"
+      }
+    },
+    {
+      "id": "GET /api/sms/update-status/customer/:customerId",
+      "module": "smsRoutes",
+      "skip": {
+        "id": "GET /api/sms/update-status/customer/:customerId",
+        "module": "smsRoutes",
+        "reason": "state_changing_get",
+        "note": "GET mutates delivery state"
+      }
+    }
+  ]
+}

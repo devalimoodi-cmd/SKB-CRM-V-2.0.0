@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261119-091836",
+  "runTag": "20261119-091836",
+  "checkedAt": "2026-11-19T09:18:36.725Z",
+  "baseUrl": "http://127.0.0.1:5100",
+  "port": 5100,
+  "database": {
+    "name": "SKB-CRM-loadtest",
+    "host": "localhost",
+    "port": 5432,
+    "user": "postgres",
+    "identity": {
+      "database": "SKB-CRM-loadtest",
+      "user": "postgres",
+      "host": "::1/128",
+      "port": 5432,
+      "version": "18.1"
+    }
+  },
+  "host": {
+    "node": "24.13.0",
+    "platform": "win32",
+    "k6": "k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)"
+  },
+  "matrixLocked": true,
+  "backendProbe": {
+    "status": 200,
+    "ms": 53
+  },
+  "checks": [
+    {
+      "name": "node",
+      "status": "pass",
+      "detail": "v24.13.0"
+    },
+    {
+      "name": "env-file",
+      "status": "pass",
+      "detail": "C:\\Users\\RayanPartov\\Desktop\\SKB-CRM-V 2.0.0\\tools\\load-tests\\config\\env.loadtest"
+    },
+    {
+      "name": "db-target",
+      "status": "pass",
+      "detail": "DB=SKB-CRM-loadtest@localhost:5432 (production guard: SKB-CRM)"
+    },
+    {
+      "name": "db-identity",
+      "status": "pass",
+      "detail": "current_database=SKB-CRM-loadtest user=postgres server=18.1",
+      "identity": {
+        "database": "SKB-CRM-loadtest",
+        "user": "postgres",
+        "host": "::1/128",
+        "port": 5432,
+        "version": "18.1"
+      }
+    },
+    {
+      "name": "db-write-probe",
+      "status": "pass",
+      "detail": "temp-table insert inside rolled-back transaction"
+    },
+    {
+      "name": "pg_stat_statements",
+      "status": "warn",
+      "detail": "extension not installed (needs shared_preload_libraries + PG restart)"
+    },
+    {
+      "name": "leftover-fixtures",
+      "status": "pass",
+      "detail": "no lt* fixtures present"
+    },
+    {
+      "name": "backend",
+      "status": 200,
+      "detail": "http://127.0.0.1:5100/api/captcha → 200 in 53ms",
+      "ms": 53,
+      "sample": "{\"success\":true,\"message\":\"کپچا غیرفعال است\",\"data\":{\"enabled\":false},\"timestamp\":\"2026-11-19T09:18:36.321Z\"}"
+    },
+    {
+      "name": "uploads",
+      "status": "pass",
+      "detail": "C:\\Users\\RayanPartov\\Desktop\\SKB-CRM-V 2.0.0\\Backend\\uploads + C:\\Users\\RayanPartov\\Desktop\\SKB-CRM-V 2.0.0\\Backend\\private\\portal_documents"
+    },
+    {
+      "name": "k6",
+      "status": "pass",
+      "detail": "k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)"
+    },
+    {
+      "name": "endpoint-matrix",
+      "status": "pass",
+      "detail": "147 GET / 174 writes locked (34 routers)"
+    }
+  ],
+  "ok": true,
+  "failed": [],
+  "warnings": [
+    "pg_stat_statements"
+  ]
+}

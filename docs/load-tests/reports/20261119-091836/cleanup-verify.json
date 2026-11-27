@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261119-091836",
+  "mode": "verify",
+  "startedAt": "2026-11-19T11:13:04.421Z",
+  "finishedAt": "2026-11-19T11:13:05.112Z",
+  "database": "SKB-CRM-loadtest",
+  "tagPrefix": "lt20261119091836_",
+  "scope": {
+    "customers": 124,
+    "users": 132,
+    "bulkCustomers": 0,
+    "includeBulk": false,
+    "allRuns": false
+  },
+  "steps": [],
+  "rows": {
+    "remaining": 4949,
+    "perTable": {
+      "portal_documents": 240,
+      "visit_report_attachments": 0,
+      "visit_report_experts": 0,
+      "visit_report_halls": 0,
+      "visit_reports": 360,
+      "weekly_diseases": 0,
+      "weekly_feeds": 0,
+      "weekly_medicines": 0,
+      "weekly_suggestions": 0,
+      "weekly_vaccines": 0,
+      "weekly_management": 3602,
+      "crop_test": 0,
+      "flock_completion_halls": 0,
+      "flock_completions": 0,
+      "hall_hygiene": 0,
+      "hall_physical_info": 0,
+      "hall_systems": 0,
+      "hall_system_items": 0,
+      "hall_water_feed": 0,
+      "periods": 0,
+      "bookmarks": 0,
+      "sms_logs": 0,
+      "chick_placements": 122,
+      "flocks": 122,
+      "halls": 122,
+      "units": 122,
+      "portal_requests": 0,
+      "user_sessions": 3,
+      "login_challenges": 0,
+      "hall_types": 0,
+      "chick_sources": 0,
+      "chicken_breeds": 0,
+      "cooling_system_types": 0,
+      "diseases": 0,
+      "feed_types": 0,
+      "feeder_types": 0,
+      "floor_types": 0,
+      "heating_system_types": 0,
+      "lighting_system_types": 0,
+      "medicines": 0,
+      "suggestion_types": 0,
+      "vaccines": 0,
+      "ventilation_types": 0,
+      "water_inlet_types": 0,
+      "waterer_types": 0,
+      "unit_statuses": 0,
+      "customer_types": 0,
+      "users": 132,
+      "customer_personal_information": 124
+    },
+    "details": [
+      {
+        "table": "portal_documents",
+        "where": "customer_id = any($1::int[])",
+        "remaining": 240
+      },
+      {
+        "table": "visit_reports",
+        "where": "customer_id = any($1::int[])",
+        "remaining": 360
+      },
+      {
+        "table": "weekly_management",
+        "where": "customer_id = any($1::int[])",
+        "remaining": 3602
+      },
+      {
+        "table": "chick_placements",
+        "where": "customer_id = any($1::int[])",
+        "remaining": 122
+      },
+      {
+        "table": "flocks",
+        "where": "customer_id = any($1::int[])",
+        "remaining": 122
+      },
+      {
+        "table": "halls",
+        "where": "customer_id = any($1::int[])",
+        "remaining": 122
+      },
+      {
+        "table": "units",
+        "where": "customer_personal_information_id = any($1::int[])",
+        "remaining": 122
+      },
+      {
+        "table": "user_sessions",
+        "where": "user_id = any($1::int[])",
+        "remaining": 3
+      },
+      {
+        "table": "users",
+        "where": "left(username, length($1)) = $1",
+        "remaining": 132
+      },
+      {
+        "table": "customer_personal_information",
+        "where": "left(email, length($1)) = $1 or left(full_name, length($1)) = $1",
+        "remaining": 124
+      }
+    ]
+  },
+  "snapshots": {
+    "file": "tools\\load-tests\\.run\\20261119-091836\\snapshots.json",
+    "total": 0,
+    "restored": 0,
+    "matched": 0,
+    "mismatches": [],
+    "note": "no snapshots.json — nothing to restore"
+  },
+  "files": {
+    "scanned": 240,
+    "removed": 0,
+    "dirsRemoved": [],
+    "remaining": 240,
+    "remainingPaths": [
+      "Backend\\private\\portal_documents\\customer_333\\lt20261119091836_doc_333_1.pdf",
+      "Backend\\private\\portal_documents\\customer_333\\lt20261119091836_doc_333_2.pdf",
+      "Backend\\private\\portal_documents\\customer_334\\lt20261119091836_doc_334_1.pdf",
+      "Backend\\private\\portal_documents\\customer_334\\lt20261119091836_doc_334_2.pdf",
+      "Backend\\private\\portal_documents\\customer_335\\lt20261119091836_doc_335_1.pdf",
+      "Backend\\private\\portal_documents\\customer_335\\lt20261119091836_doc_335_2.pdf",
+      "Backend\\private\\portal_documents\\customer_336\\lt20261119091836_doc_336_1.pdf",
+      "Backend\\private\\portal_documents\\customer_336\\lt20261119091836_doc_336_2.pdf",
+      "Backend\\private\\portal_documents\\customer_337\\lt20261119091836_doc_337_1.pdf",
+      "Backend\\private\\portal_documents\\customer_337\\lt20261119091836_doc_337_2.pdf",
+      "Backend\\private\\portal_documents\\customer_338\\lt20261119091836_doc_338_1.pdf",
+      "Backend\\private\\portal_documents\\customer_338\\lt20261119091836_doc_338_2.pdf",
+      "Backend\\private\\portal_documents\\customer_339\\lt20261119091836_doc_339_1.pdf",
+      "Backend\\private\\portal_documents\\customer_339\\lt20261119091836_doc_339_2.pdf",
+      "Backend\\private\\portal_documents\\customer_340\\lt20261119091836_doc_340_1.pdf",
+      "Backend\\private\\portal_documents\\customer_340\\lt20261119091836_doc_340_2.pdf",
+      "Backend\\private\\portal_documents\\customer_341\\lt20261119091836_doc_341_1.pdf",
+      "Backend\\private\\portal_documents\\customer_341\\lt20261119091836_doc_341_2.pdf",
+      "Backend\\private\\portal_documents\\customer_342\\lt20261119091836_doc_342_1.pdf",
+      "Backend\\private\\portal_documents\\customer_342\\lt20261119091836_doc_342_2.pdf"
+    ]
+  },
+  "invariants": {
+    "dbRowsLeftAfterCleanup": 4949,
+    "filesLeftAfterCleanup": 240
+  },
+  "ok": false
+}

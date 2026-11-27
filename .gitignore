@@ -109,4 +109,6 @@ backups/
 
 # ==== load tests (local only) ====
 tools/load-tests/
+# Bearer tokens must never be committed, even if a report dir is added by hand.
+docs/load-tests/reports/*/jwts.json
 

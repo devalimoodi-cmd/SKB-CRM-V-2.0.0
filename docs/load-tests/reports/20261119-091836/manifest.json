@@ -1,0 +1,1321 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261119-091836",
+  "runTag": "20261119-091836",
+  "startedAt": "2026-11-19T09:18:36.725Z",
+  "gitCommit": "bb45004",
+  "fixtures": {
+    "staff": [
+      {
+        "suffix": "sa",
+        "role": "super_admin",
+        "label": "full access",
+        "username": "lt20261119091836_sa",
+        "userId": 481
+      },
+      {
+        "suffix": "ad",
+        "role": "admin",
+        "label": "admin baseline",
+        "username": "lt20261119091836_ad",
+        "userId": 482
+      },
+      {
+        "suffix": "sub",
+        "role": "sub_admin",
+        "label": "sub admin baseline",
+        "username": "lt20261119091836_sub",
+        "userId": 483
+      },
+      {
+        "suffix": "ex1",
+        "role": "expert",
+        "label": "expert baseline",
+        "username": "lt20261119091836_ex1",
+        "userId": 484
+      },
+      {
+        "suffix": "ex2",
+        "role": "expert",
+        "label": "expert baseline (second)",
+        "username": "lt20261119091836_ex2",
+        "userId": 485
+      },
+      {
+        "suffix": "ro",
+        "role": "admin",
+        "label": "read-only admin (permission override: view only)",
+        "username": "lt20261119091836_ro",
+        "userId": 486
+      }
+    ],
+    "negatives": [
+      {
+        "suffix": "nolink",
+        "role": "customer",
+        "status": "active",
+        "customerId": null,
+        "username": "lt20261119091836_nolink",
+        "userId": 487,
+        "expect": "403 LINK_MISSING on every /api/portal/*"
+      },
+      {
+        "suffix": "inactive",
+        "role": "customer",
+        "status": "inactive",
+        "customerId": 329,
+        "username": "lt20261119091836_inactive",
+        "userId": 488,
+        "expect": "403 on every protected route"
+      },
+      {
+        "suffix": "pending",
+        "role": "customer",
+        "status": "pending",
+        "customerId": 330,
+        "username": "lt20261119091836_pending",
+        "userId": 489,
+        "expect": "403 on every protected route"
+      },
+      {
+        "suffix": "blocked",
+        "role": "admin",
+        "status": "blocked",
+        "customerId": null,
+        "username": "lt20261119091836_blocked",
+        "userId": 490,
+        "expect": "403 on every protected route"
+      }
+    ],
+    "ownership": {
+      "pairA": {
+        "key": "pairA",
+        "customerId": 331,
+        "userId": 491,
+        "username": "lt20261119091836_pa"
+      },
+      "pairB": {
+        "key": "pairB",
+        "customerId": 332,
+        "userId": 492,
+        "username": "lt20261119091836_pb"
+      },
+      "expectStatus": 404
+    },
+    "portalUsers": [
+      {
+        "index": 1,
+        "customerId": 333,
+        "userId": 493,
+        "username": "lt20261119091836_c0001"
+      },
+      {
+        "index": 2,
+        "customerId": 334,
+        "userId": 494,
+        "username": "lt20261119091836_c0002"
+      },
+      {
+        "index": 3,
+        "customerId": 335,
+        "userId": 495,
+        "username": "lt20261119091836_c0003"
+      },
+      {
+        "index": 4,
+        "customerId": 336,
+        "userId": 496,
+        "username": "lt20261119091836_c0004"
+      },
+      {
+        "index": 5,
+        "customerId": 337,
+        "userId": 497,
+        "username": "lt20261119091836_c0005"
+      },
+      {
+        "index": 6,
+        "customerId": 338,
+        "userId": 498,
+        "username": "lt20261119091836_c0006"
+      },
+      {
+        "index": 7,
+        "customerId": 339,
+        "userId": 499,
+        "username": "lt20261119091836_c0007"
+      },
+      {
+        "index": 8,
+        "customerId": 340,
+        "userId": 500,
+        "username": "lt20261119091836_c0008"
+      },
+      {
+        "index": 9,
+        "customerId": 341,
+        "userId": 501,
+        "username": "lt20261119091836_c0009"
+      },
+      {
+        "index": 10,
+        "customerId": 342,
+        "userId": 502,
+        "username": "lt20261119091836_c0010"
+      },
+      {
+        "index": 11,
+        "customerId": 343,
+        "userId": 503,
+        "username": "lt20261119091836_c0011"
+      },
+      {
+        "index": 12,
+        "customerId": 344,
+        "userId": 504,
+        "username": "lt20261119091836_c0012"
+      },
+      {
+        "index": 13,
+        "customerId": 345,
+        "userId": 505,
+        "username": "lt20261119091836_c0013"
+      },
+      {
+        "index": 14,
+        "customerId": 346,
+        "userId": 506,
+        "username": "lt20261119091836_c0014"
+      },
+      {
+        "index": 15,
+        "customerId": 347,
+        "userId": 507,
+        "username": "lt20261119091836_c0015"
+      },
+      {
+        "index": 16,
+        "customerId": 348,
+        "userId": 508,
+        "username": "lt20261119091836_c0016"
+      },
+      {
+        "index": 17,
+        "customerId": 349,
+        "userId": 509,
+        "username": "lt20261119091836_c0017"
+      },
+      {
+        "index": 18,
+        "customerId": 350,
+        "userId": 510,
+        "username": "lt20261119091836_c0018"
+      },
+      {
+        "index": 19,
+        "customerId": 351,
+        "userId": 511,
+        "username": "lt20261119091836_c0019"
+      },
+      {
+        "index": 20,
+        "customerId": 352,
+        "userId": 512,
+        "username": "lt20261119091836_c0020"
+      },
+      {
+        "index": 21,
+        "customerId": 353,
+        "userId": 513,
+        "username": "lt20261119091836_c0021"
+      },
+      {
+        "index": 22,
+        "customerId": 354,
+        "userId": 514,
+        "username": "lt20261119091836_c0022"
+      },
+      {
+        "index": 23,
+        "customerId": 355,
+        "userId": 515,
+        "username": "lt20261119091836_c0023"
+      },
+      {
+        "index": 24,
+        "customerId": 356,
+        "userId": 516,
+        "username": "lt20261119091836_c0024"
+      },
+      {
+        "index": 25,
+        "customerId": 357,
+        "userId": 517,
+        "username": "lt20261119091836_c0025"
+      },
+      {
+        "index": 26,
+        "customerId": 358,
+        "userId": 518,
+        "username": "lt20261119091836_c0026"
+      },
+      {
+        "index": 27,
+        "customerId": 359,
+        "userId": 519,
+        "username": "lt20261119091836_c0027"
+      },
+      {
+        "index": 28,
+        "customerId": 360,
+        "userId": 520,
+        "username": "lt20261119091836_c0028"
+      },
+      {
+        "index": 29,
+        "customerId": 361,
+        "userId": 521,
+        "username": "lt20261119091836_c0029"
+      },
+      {
+        "index": 30,
+        "customerId": 362,
+        "userId": 522,
+        "username": "lt20261119091836_c0030"
+      },
+      {
+        "index": 31,
+        "customerId": 363,
+        "userId": 523,
+        "username": "lt20261119091836_c0031"
+      },
+      {
+        "index": 32,
+        "customerId": 364,
+        "userId": 524,
+        "username": "lt20261119091836_c0032"
+      },
+      {
+        "index": 33,
+        "customerId": 365,
+        "userId": 525,
+        "username": "lt20261119091836_c0033"
+      },
+      {
+        "index": 34,
+        "customerId": 366,
+        "userId": 526,
+        "username": "lt20261119091836_c0034"
+      },
+      {
+        "index": 35,
+        "customerId": 367,
+        "userId": 527,
+        "username": "lt20261119091836_c0035"
+      },
+      {
+        "index": 36,
+        "customerId": 368,
+        "userId": 528,
+        "username": "lt20261119091836_c0036"
+      },
+      {
+        "index": 37,
+        "customerId": 369,
+        "userId": 529,
+        "username": "lt20261119091836_c0037"
+      },
+      {
+        "index": 38,
+        "customerId": 370,
+        "userId": 530,
+        "username": "lt20261119091836_c0038"
+      },
+      {
+        "index": 39,
+        "customerId": 371,
+        "userId": 531,
+        "username": "lt20261119091836_c0039"
+      },
+      {
+        "index": 40,
+        "customerId": 372,
+        "userId": 532,
+        "username": "lt20261119091836_c0040"
+      },
+      {
+        "index": 41,
+        "customerId": 373,
+        "userId": 533,
+        "username": "lt20261119091836_c0041"
+      },
+      {
+        "index": 42,
+        "customerId": 374,
+        "userId": 534,
+        "username": "lt20261119091836_c0042"
+      },
+      {
+        "index": 43,
+        "customerId": 375,
+        "userId": 535,
+        "username": "lt20261119091836_c0043"
+      },
+      {
+        "index": 44,
+        "customerId": 376,
+        "userId": 536,
+        "username": "lt20261119091836_c0044"
+      },
+      {
+        "index": 45,
+        "customerId": 377,
+        "userId": 537,
+        "username": "lt20261119091836_c0045"
+      },
+      {
+        "index": 46,
+        "customerId": 378,
+        "userId": 538,
+        "username": "lt20261119091836_c0046"
+      },
+      {
+        "index": 47,
+        "customerId": 379,
+        "userId": 539,
+        "username": "lt20261119091836_c0047"
+      },
+      {
+        "index": 48,
+        "customerId": 380,
+        "userId": 540,
+        "username": "lt20261119091836_c0048"
+      },
+      {
+        "index": 49,
+        "customerId": 381,
+        "userId": 541,
+        "username": "lt20261119091836_c0049"
+      },
+      {
+        "index": 50,
+        "customerId": 382,
+        "userId": 542,
+        "username": "lt20261119091836_c0050"
+      },
+      {
+        "index": 51,
+        "customerId": 383,
+        "userId": 543,
+        "username": "lt20261119091836_c0051"
+      },
+      {
+        "index": 52,
+        "customerId": 384,
+        "userId": 544,
+        "username": "lt20261119091836_c0052"
+      },
+      {
+        "index": 53,
+        "customerId": 385,
+        "userId": 545,
+        "username": "lt20261119091836_c0053"
+      },
+      {
+        "index": 54,
+        "customerId": 386,
+        "userId": 546,
+        "username": "lt20261119091836_c0054"
+      },
+      {
+        "index": 55,
+        "customerId": 387,
+        "userId": 547,
+        "username": "lt20261119091836_c0055"
+      },
+      {
+        "index": 56,
+        "customerId": 388,
+        "userId": 548,
+        "username": "lt20261119091836_c0056"
+      },
+      {
+        "index": 57,
+        "customerId": 389,
+        "userId": 549,
+        "username": "lt20261119091836_c0057"
+      },
+      {
+        "index": 58,
+        "customerId": 390,
+        "userId": 550,
+        "username": "lt20261119091836_c0058"
+      },
+      {
+        "index": 59,
+        "customerId": 391,
+        "userId": 551,
+        "username": "lt20261119091836_c0059"
+      },
+      {
+        "index": 60,
+        "customerId": 392,
+        "userId": 552,
+        "username": "lt20261119091836_c0060"
+      },
+      {
+        "index": 61,
+        "customerId": 393,
+        "userId": 553,
+        "username": "lt20261119091836_c0061"
+      },
+      {
+        "index": 62,
+        "customerId": 394,
+        "userId": 554,
+        "username": "lt20261119091836_c0062"
+      },
+      {
+        "index": 63,
+        "customerId": 395,
+        "userId": 555,
+        "username": "lt20261119091836_c0063"
+      },
+      {
+        "index": 64,
+        "customerId": 396,
+        "userId": 556,
+        "username": "lt20261119091836_c0064"
+      },
+      {
+        "index": 65,
+        "customerId": 397,
+        "userId": 557,
+        "username": "lt20261119091836_c0065"
+      },
+      {
+        "index": 66,
+        "customerId": 398,
+        "userId": 558,
+        "username": "lt20261119091836_c0066"
+      },
+      {
+        "index": 67,
+        "customerId": 399,
+        "userId": 559,
+        "username": "lt20261119091836_c0067"
+      },
+      {
+        "index": 68,
+        "customerId": 400,
+        "userId": 560,
+        "username": "lt20261119091836_c0068"
+      },
+      {
+        "index": 69,
+        "customerId": 401,
+        "userId": 561,
+        "username": "lt20261119091836_c0069"
+      },
+      {
+        "index": 70,
+        "customerId": 402,
+        "userId": 562,
+        "username": "lt20261119091836_c0070"
+      },
+      {
+        "index": 71,
+        "customerId": 403,
+        "userId": 563,
+        "username": "lt20261119091836_c0071"
+      },
+      {
+        "index": 72,
+        "customerId": 404,
+        "userId": 564,
+        "username": "lt20261119091836_c0072"
+      },
+      {
+        "index": 73,
+        "customerId": 405,
+        "userId": 565,
+        "username": "lt20261119091836_c0073"
+      },
+      {
+        "index": 74,
+        "customerId": 406,
+        "userId": 566,
+        "username": "lt20261119091836_c0074"
+      },
+      {
+        "index": 75,
+        "customerId": 407,
+        "userId": 567,
+        "username": "lt20261119091836_c0075"
+      },
+      {
+        "index": 76,
+        "customerId": 408,
+        "userId": 568,
+        "username": "lt20261119091836_c0076"
+      },
+      {
+        "index": 77,
+        "customerId": 409,
+        "userId": 569,
+        "username": "lt20261119091836_c0077"
+      },
+      {
+        "index": 78,
+        "customerId": 410,
+        "userId": 570,
+        "username": "lt20261119091836_c0078"
+      },
+      {
+        "index": 79,
+        "customerId": 411,
+        "userId": 571,
+        "username": "lt20261119091836_c0079"
+      },
+      {
+        "index": 80,
+        "customerId": 412,
+        "userId": 572,
+        "username": "lt20261119091836_c0080"
+      },
+      {
+        "index": 81,
+        "customerId": 413,
+        "userId": 573,
+        "username": "lt20261119091836_c0081"
+      },
+      {
+        "index": 82,
+        "customerId": 414,
+        "userId": 574,
+        "username": "lt20261119091836_c0082"
+      },
+      {
+        "index": 83,
+        "customerId": 415,
+        "userId": 575,
+        "username": "lt20261119091836_c0083"
+      },
+      {
+        "index": 84,
+        "customerId": 416,
+        "userId": 576,
+        "username": "lt20261119091836_c0084"
+      },
+      {
+        "index": 85,
+        "customerId": 417,
+        "userId": 577,
+        "username": "lt20261119091836_c0085"
+      },
+      {
+        "index": 86,
+        "customerId": 418,
+        "userId": 578,
+        "username": "lt20261119091836_c0086"
+      },
+      {
+        "index": 87,
+        "customerId": 419,
+        "userId": 579,
+        "username": "lt20261119091836_c0087"
+      },
+      {
+        "index": 88,
+        "customerId": 420,
+        "userId": 580,
+        "username": "lt20261119091836_c0088"
+      },
+      {
+        "index": 89,
+        "customerId": 421,
+        "userId": 581,
+        "username": "lt20261119091836_c0089"
+      },
+      {
+        "index": 90,
+        "customerId": 422,
+        "userId": 582,
+        "username": "lt20261119091836_c0090"
+      },
+      {
+        "index": 91,
+        "customerId": 423,
+        "userId": 583,
+        "username": "lt20261119091836_c0091"
+      },
+      {
+        "index": 92,
+        "customerId": 424,
+        "userId": 584,
+        "username": "lt20261119091836_c0092"
+      },
+      {
+        "index": 93,
+        "customerId": 425,
+        "userId": 585,
+        "username": "lt20261119091836_c0093"
+      },
+      {
+        "index": 94,
+        "customerId": 426,
+        "userId": 586,
+        "username": "lt20261119091836_c0094"
+      },
+      {
+        "index": 95,
+        "customerId": 427,
+        "userId": 587,
+        "username": "lt20261119091836_c0095"
+      },
+      {
+        "index": 96,
+        "customerId": 428,
+        "userId": 588,
+        "username": "lt20261119091836_c0096"
+      },
+      {
+        "index": 97,
+        "customerId": 429,
+        "userId": 589,
+        "username": "lt20261119091836_c0097"
+      },
+      {
+        "index": 98,
+        "customerId": 430,
+        "userId": 590,
+        "username": "lt20261119091836_c0098"
+      },
+      {
+        "index": 99,
+        "customerId": 431,
+        "userId": 591,
+        "username": "lt20261119091836_c0099"
+      },
+      {
+        "index": 100,
+        "customerId": 432,
+        "userId": 592,
+        "username": "lt20261119091836_c0100"
+      },
+      {
+        "index": 101,
+        "customerId": 433,
+        "userId": 593,
+        "username": "lt20261119091836_c0101"
+      },
+      {
+        "index": 102,
+        "customerId": 434,
+        "userId": 594,
+        "username": "lt20261119091836_c0102"
+      },
+      {
+        "index": 103,
+        "customerId": 435,
+        "userId": 595,
+        "username": "lt20261119091836_c0103"
+      },
+      {
+        "index": 104,
+        "customerId": 436,
+        "userId": 596,
+        "username": "lt20261119091836_c0104"
+      },
+      {
+        "index": 105,
+        "customerId": 437,
+        "userId": 597,
+        "username": "lt20261119091836_c0105"
+      },
+      {
+        "index": 106,
+        "customerId": 438,
+        "userId": 598,
+        "username": "lt20261119091836_c0106"
+      },
+      {
+        "index": 107,
+        "customerId": 439,
+        "userId": 599,
+        "username": "lt20261119091836_c0107"
+      },
+      {
+        "index": 108,
+        "customerId": 440,
+        "userId": 600,
+        "username": "lt20261119091836_c0108"
+      },
+      {
+        "index": 109,
+        "customerId": 441,
+        "userId": 601,
+        "username": "lt20261119091836_c0109"
+      },
+      {
+        "index": 110,
+        "customerId": 442,
+        "userId": 602,
+        "username": "lt20261119091836_c0110"
+      },
+      {
+        "index": 111,
+        "customerId": 443,
+        "userId": 603,
+        "username": "lt20261119091836_c0111"
+      },
+      {
+        "index": 112,
+        "customerId": 444,
+        "userId": 604,
+        "username": "lt20261119091836_c0112"
+      },
+      {
+        "index": 113,
+        "customerId": 445,
+        "userId": 605,
+        "username": "lt20261119091836_c0113"
+      },
+      {
+        "index": 114,
+        "customerId": 446,
+        "userId": 606,
+        "username": "lt20261119091836_c0114"
+      },
+      {
+        "index": 115,
+        "customerId": 447,
+        "userId": 607,
+        "username": "lt20261119091836_c0115"
+      },
+      {
+        "index": 116,
+        "customerId": 448,
+        "userId": 608,
+        "username": "lt20261119091836_c0116"
+      },
+      {
+        "index": 117,
+        "customerId": 449,
+        "userId": 609,
+        "username": "lt20261119091836_c0117"
+      },
+      {
+        "index": 118,
+        "customerId": 450,
+        "userId": 610,
+        "username": "lt20261119091836_c0118"
+      },
+      {
+        "index": 119,
+        "customerId": 451,
+        "userId": 611,
+        "username": "lt20261119091836_c0119"
+      },
+      {
+        "index": 120,
+        "customerId": 452,
+        "userId": 612,
+        "username": "lt20261119091836_c0120"
+      }
+    ],
+    "counts": {
+      "users.super_admin": 1,
+      "users.admin": 2,
+      "users.sub_admin": 1,
+      "users.expert": 2,
+      "users.customer": 123,
+      "customers.created": 124,
+      "users.customer.inactive": 1,
+      "users.customer.pending": 1,
+      "users.admin.blocked": 1,
+      "units.created": 120,
+      "halls.created": 120,
+      "flocks.created": 120,
+      "chickPlacements.created": 120,
+      "weeklyManagement.created": 3600,
+      "visitReports.created": 360,
+      "pairFarm.created": 4,
+      "portalDocuments.created": 240
+    }
+  },
+  "siteAssets": [],
+  "documents": [
+    "customer_333/lt20261119091836_doc_333_1.pdf",
+    "customer_333/lt20261119091836_doc_333_2.pdf",
+    "customer_334/lt20261119091836_doc_334_1.pdf",
+    "customer_334/lt20261119091836_doc_334_2.pdf",
+    "customer_335/lt20261119091836_doc_335_1.pdf",
+    "customer_335/lt20261119091836_doc_335_2.pdf",
+    "customer_336/lt20261119091836_doc_336_1.pdf",
+    "customer_336/lt20261119091836_doc_336_2.pdf",
+    "customer_337/lt20261119091836_doc_337_1.pdf",
+    "customer_337/lt20261119091836_doc_337_2.pdf",
+    "customer_338/lt20261119091836_doc_338_1.pdf",
+    "customer_338/lt20261119091836_doc_338_2.pdf",
+    "customer_339/lt20261119091836_doc_339_1.pdf",
+    "customer_339/lt20261119091836_doc_339_2.pdf",
+    "customer_340/lt20261119091836_doc_340_1.pdf",
+    "customer_340/lt20261119091836_doc_340_2.pdf",
+    "customer_341/lt20261119091836_doc_341_1.pdf",
+    "customer_341/lt20261119091836_doc_341_2.pdf",
+    "customer_342/lt20261119091836_doc_342_1.pdf",
+    "customer_342/lt20261119091836_doc_342_2.pdf",
+    "customer_343/lt20261119091836_doc_343_1.pdf",
+    "customer_343/lt20261119091836_doc_343_2.pdf",
+    "customer_344/lt20261119091836_doc_344_1.pdf",
+    "customer_344/lt20261119091836_doc_344_2.pdf",
+    "customer_345/lt20261119091836_doc_345_1.pdf",
+    "customer_345/lt20261119091836_doc_345_2.pdf",
+    "customer_346/lt20261119091836_doc_346_1.pdf",
+    "customer_346/lt20261119091836_doc_346_2.pdf",
+    "customer_347/lt20261119091836_doc_347_1.pdf",
+    "customer_347/lt20261119091836_doc_347_2.pdf",
+    "customer_348/lt20261119091836_doc_348_1.pdf",
+    "customer_348/lt20261119091836_doc_348_2.pdf",
+    "customer_349/lt20261119091836_doc_349_1.pdf",
+    "customer_349/lt20261119091836_doc_349_2.pdf",
+    "customer_350/lt20261119091836_doc_350_1.pdf",
+    "customer_350/lt20261119091836_doc_350_2.pdf",
+    "customer_351/lt20261119091836_doc_351_1.pdf",
+    "customer_351/lt20261119091836_doc_351_2.pdf",
+    "customer_352/lt20261119091836_doc_352_1.pdf",
+    "customer_352/lt20261119091836_doc_352_2.pdf",
+    "customer_353/lt20261119091836_doc_353_1.pdf",
+    "customer_353/lt20261119091836_doc_353_2.pdf",
+    "customer_354/lt20261119091836_doc_354_1.pdf",
+    "customer_354/lt20261119091836_doc_354_2.pdf",
+    "customer_355/lt20261119091836_doc_355_1.pdf",
+    "customer_355/lt20261119091836_doc_355_2.pdf",
+    "customer_356/lt20261119091836_doc_356_1.pdf",
+    "customer_356/lt20261119091836_doc_356_2.pdf",
+    "customer_357/lt20261119091836_doc_357_1.pdf",
+    "customer_357/lt20261119091836_doc_357_2.pdf",
+    "customer_358/lt20261119091836_doc_358_1.pdf",
+    "customer_358/lt20261119091836_doc_358_2.pdf",
+    "customer_359/lt20261119091836_doc_359_1.pdf",
+    "customer_359/lt20261119091836_doc_359_2.pdf",
+    "customer_360/lt20261119091836_doc_360_1.pdf",
+    "customer_360/lt20261119091836_doc_360_2.pdf",
+    "customer_361/lt20261119091836_doc_361_1.pdf",
+    "customer_361/lt20261119091836_doc_361_2.pdf",
+    "customer_362/lt20261119091836_doc_362_1.pdf",
+    "customer_362/lt20261119091836_doc_362_2.pdf",
+    "customer_363/lt20261119091836_doc_363_1.pdf",
+    "customer_363/lt20261119091836_doc_363_2.pdf",
+    "customer_364/lt20261119091836_doc_364_1.pdf",
+    "customer_364/lt20261119091836_doc_364_2.pdf",
+    "customer_365/lt20261119091836_doc_365_1.pdf",
+    "customer_365/lt20261119091836_doc_365_2.pdf",
+    "customer_366/lt20261119091836_doc_366_1.pdf",
+    "customer_366/lt20261119091836_doc_366_2.pdf",
+    "customer_367/lt20261119091836_doc_367_1.pdf",
+    "customer_367/lt20261119091836_doc_367_2.pdf",
+    "customer_368/lt20261119091836_doc_368_1.pdf",
+    "customer_368/lt20261119091836_doc_368_2.pdf",
+    "customer_369/lt20261119091836_doc_369_1.pdf",
+    "customer_369/lt20261119091836_doc_369_2.pdf",
+    "customer_370/lt20261119091836_doc_370_1.pdf",
+    "customer_370/lt20261119091836_doc_370_2.pdf",
+    "customer_371/lt20261119091836_doc_371_1.pdf",
+    "customer_371/lt20261119091836_doc_371_2.pdf",
+    "customer_372/lt20261119091836_doc_372_1.pdf",
+    "customer_372/lt20261119091836_doc_372_2.pdf",
+    "customer_373/lt20261119091836_doc_373_1.pdf",
+    "customer_373/lt20261119091836_doc_373_2.pdf",
+    "customer_374/lt20261119091836_doc_374_1.pdf",
+    "customer_374/lt20261119091836_doc_374_2.pdf",
+    "customer_375/lt20261119091836_doc_375_1.pdf",
+    "customer_375/lt20261119091836_doc_375_2.pdf",
+    "customer_376/lt20261119091836_doc_376_1.pdf",
+    "customer_376/lt20261119091836_doc_376_2.pdf",
+    "customer_377/lt20261119091836_doc_377_1.pdf",
+    "customer_377/lt20261119091836_doc_377_2.pdf",
+    "customer_378/lt20261119091836_doc_378_1.pdf",
+    "customer_378/lt20261119091836_doc_378_2.pdf",
+    "customer_379/lt20261119091836_doc_379_1.pdf",
+    "customer_379/lt20261119091836_doc_379_2.pdf",
+    "customer_380/lt20261119091836_doc_380_1.pdf",
+    "customer_380/lt20261119091836_doc_380_2.pdf",
+    "customer_381/lt20261119091836_doc_381_1.pdf",
+    "customer_381/lt20261119091836_doc_381_2.pdf",
+    "customer_382/lt20261119091836_doc_382_1.pdf",
+    "customer_382/lt20261119091836_doc_382_2.pdf",
+    "customer_383/lt20261119091836_doc_383_1.pdf",
+    "customer_383/lt20261119091836_doc_383_2.pdf",
+    "customer_384/lt20261119091836_doc_384_1.pdf",
+    "customer_384/lt20261119091836_doc_384_2.pdf",
+    "customer_385/lt20261119091836_doc_385_1.pdf",
+    "customer_385/lt20261119091836_doc_385_2.pdf",
+    "customer_386/lt20261119091836_doc_386_1.pdf",
+    "customer_386/lt20261119091836_doc_386_2.pdf",
+    "customer_387/lt20261119091836_doc_387_1.pdf",
+    "customer_387/lt20261119091836_doc_387_2.pdf",
+    "customer_388/lt20261119091836_doc_388_1.pdf",
+    "customer_388/lt20261119091836_doc_388_2.pdf",
+    "customer_389/lt20261119091836_doc_389_1.pdf",
+    "customer_389/lt20261119091836_doc_389_2.pdf",
+    "customer_390/lt20261119091836_doc_390_1.pdf",
+    "customer_390/lt20261119091836_doc_390_2.pdf",
+    "customer_391/lt20261119091836_doc_391_1.pdf",
+    "customer_391/lt20261119091836_doc_391_2.pdf",
+    "customer_392/lt20261119091836_doc_392_1.pdf",
+    "customer_392/lt20261119091836_doc_392_2.pdf",
+    "customer_393/lt20261119091836_doc_393_1.pdf",
+    "customer_393/lt20261119091836_doc_393_2.pdf",
+    "customer_394/lt20261119091836_doc_394_1.pdf",
+    "customer_394/lt20261119091836_doc_394_2.pdf",
+    "customer_395/lt20261119091836_doc_395_1.pdf",
+    "customer_395/lt20261119091836_doc_395_2.pdf",
+    "customer_396/lt20261119091836_doc_396_1.pdf",
+    "customer_396/lt20261119091836_doc_396_2.pdf",
+    "customer_397/lt20261119091836_doc_397_1.pdf",
+    "customer_397/lt20261119091836_doc_397_2.pdf",
+    "customer_398/lt20261119091836_doc_398_1.pdf",
+    "customer_398/lt20261119091836_doc_398_2.pdf",
+    "customer_399/lt20261119091836_doc_399_1.pdf",
+    "customer_399/lt20261119091836_doc_399_2.pdf",
+    "customer_400/lt20261119091836_doc_400_1.pdf",
+    "customer_400/lt20261119091836_doc_400_2.pdf",
+    "customer_401/lt20261119091836_doc_401_1.pdf",
+    "customer_401/lt20261119091836_doc_401_2.pdf",
+    "customer_402/lt20261119091836_doc_402_1.pdf",
+    "customer_402/lt20261119091836_doc_402_2.pdf",
+    "customer_403/lt20261119091836_doc_403_1.pdf",
+    "customer_403/lt20261119091836_doc_403_2.pdf",
+    "customer_404/lt20261119091836_doc_404_1.pdf",
+    "customer_404/lt20261119091836_doc_404_2.pdf",
+    "customer_405/lt20261119091836_doc_405_1.pdf",
+    "customer_405/lt20261119091836_doc_405_2.pdf",
+    "customer_406/lt20261119091836_doc_406_1.pdf",
+    "customer_406/lt20261119091836_doc_406_2.pdf",
+    "customer_407/lt20261119091836_doc_407_1.pdf",
+    "customer_407/lt20261119091836_doc_407_2.pdf",
+    "customer_408/lt20261119091836_doc_408_1.pdf",
+    "customer_408/lt20261119091836_doc_408_2.pdf",
+    "customer_409/lt20261119091836_doc_409_1.pdf",
+    "customer_409/lt20261119091836_doc_409_2.pdf",
+    "customer_410/lt20261119091836_doc_410_1.pdf",
+    "customer_410/lt20261119091836_doc_410_2.pdf",
+    "customer_411/lt20261119091836_doc_411_1.pdf",
+    "customer_411/lt20261119091836_doc_411_2.pdf",
+    "customer_412/lt20261119091836_doc_412_1.pdf",
+    "customer_412/lt20261119091836_doc_412_2.pdf",
+    "customer_413/lt20261119091836_doc_413_1.pdf",
+    "customer_413/lt20261119091836_doc_413_2.pdf",
+    "customer_414/lt20261119091836_doc_414_1.pdf",
+    "customer_414/lt20261119091836_doc_414_2.pdf",
+    "customer_415/lt20261119091836_doc_415_1.pdf",
+    "customer_415/lt20261119091836_doc_415_2.pdf",
+    "customer_416/lt20261119091836_doc_416_1.pdf",
+    "customer_416/lt20261119091836_doc_416_2.pdf",
+    "customer_417/lt20261119091836_doc_417_1.pdf",
+    "customer_417/lt20261119091836_doc_417_2.pdf",
+    "customer_418/lt20261119091836_doc_418_1.pdf",
+    "customer_418/lt20261119091836_doc_418_2.pdf",
+    "customer_419/lt20261119091836_doc_419_1.pdf",
+    "customer_419/lt20261119091836_doc_419_2.pdf",
+    "customer_420/lt20261119091836_doc_420_1.pdf",
+    "customer_420/lt20261119091836_doc_420_2.pdf",
+    "customer_421/lt20261119091836_doc_421_1.pdf",
+    "customer_421/lt20261119091836_doc_421_2.pdf",
+    "customer_422/lt20261119091836_doc_422_1.pdf",
+    "customer_422/lt20261119091836_doc_422_2.pdf",
+    "customer_423/lt20261119091836_doc_423_1.pdf",
+    "customer_423/lt20261119091836_doc_423_2.pdf",
+    "customer_424/lt20261119091836_doc_424_1.pdf",
+    "customer_424/lt20261119091836_doc_424_2.pdf",
+    "customer_425/lt20261119091836_doc_425_1.pdf",
+    "customer_425/lt20261119091836_doc_425_2.pdf",
+    "customer_426/lt20261119091836_doc_426_1.pdf",
+    "customer_426/lt20261119091836_doc_426_2.pdf",
+    "customer_427/lt20261119091836_doc_427_1.pdf",
+    "customer_427/lt20261119091836_doc_427_2.pdf",
+    "customer_428/lt20261119091836_doc_428_1.pdf",
+    "customer_428/lt20261119091836_doc_428_2.pdf",
+    "customer_429/lt20261119091836_doc_429_1.pdf",
+    "customer_429/lt20261119091836_doc_429_2.pdf",
+    "customer_430/lt20261119091836_doc_430_1.pdf",
+    "customer_430/lt20261119091836_doc_430_2.pdf",
+    "customer_431/lt20261119091836_doc_431_1.pdf",
+    "customer_431/lt20261119091836_doc_431_2.pdf",
+    "customer_432/lt20261119091836_doc_432_1.pdf",
+    "customer_432/lt20261119091836_doc_432_2.pdf",
+    "customer_433/lt20261119091836_doc_433_1.pdf",
+    "customer_433/lt20261119091836_doc_433_2.pdf",
+    "customer_434/lt20261119091836_doc_434_1.pdf",
+    "customer_434/lt20261119091836_doc_434_2.pdf",
+    "customer_435/lt20261119091836_doc_435_1.pdf",
+    "customer_435/lt20261119091836_doc_435_2.pdf",
+    "customer_436/lt20261119091836_doc_436_1.pdf",
+    "customer_436/lt20261119091836_doc_436_2.pdf",
+    "customer_437/lt20261119091836_doc_437_1.pdf",
+    "customer_437/lt20261119091836_doc_437_2.pdf",
+    "customer_438/lt20261119091836_doc_438_1.pdf",
+    "customer_438/lt20261119091836_doc_438_2.pdf",
+    "customer_439/lt20261119091836_doc_439_1.pdf",
+    "customer_439/lt20261119091836_doc_439_2.pdf",
+    "customer_440/lt20261119091836_doc_440_1.pdf",
+    "customer_440/lt20261119091836_doc_440_2.pdf",
+    "customer_441/lt20261119091836_doc_441_1.pdf",
+    "customer_441/lt20261119091836_doc_441_2.pdf",
+    "customer_442/lt20261119091836_doc_442_1.pdf",
+    "customer_442/lt20261119091836_doc_442_2.pdf",
+    "customer_443/lt20261119091836_doc_443_1.pdf",
+    "customer_443/lt20261119091836_doc_443_2.pdf",
+    "customer_444/lt20261119091836_doc_444_1.pdf",
+    "customer_444/lt20261119091836_doc_444_2.pdf",
+    "customer_445/lt20261119091836_doc_445_1.pdf",
+    "customer_445/lt20261119091836_doc_445_2.pdf",
+    "customer_446/lt20261119091836_doc_446_1.pdf",
+    "customer_446/lt20261119091836_doc_446_2.pdf",
+    "customer_447/lt20261119091836_doc_447_1.pdf",
+    "customer_447/lt20261119091836_doc_447_2.pdf",
+    "customer_448/lt20261119091836_doc_448_1.pdf",
+    "customer_448/lt20261119091836_doc_448_2.pdf",
+    "customer_449/lt20261119091836_doc_449_1.pdf",
+    "customer_449/lt20261119091836_doc_449_2.pdf",
+    "customer_450/lt20261119091836_doc_450_1.pdf",
+    "customer_450/lt20261119091836_doc_450_2.pdf",
+    "customer_451/lt20261119091836_doc_451_1.pdf",
+    "customer_451/lt20261119091836_doc_451_2.pdf",
+    "customer_452/lt20261119091836_doc_452_1.pdf",
+    "customer_452/lt20261119091836_doc_452_2.pdf"
+  ],
+  "artifacts": {
+    "preflight": "preflight.json",
+    "jwtsMeta": "jwts.meta.json",
+    "verifyFixtures": "verify-fixtures.json",
+    "coverage": "coverage.json",
+    "roleMatrix": "role-matrix.json",
+    "writeClasses": "write-classes.json"
+  },
+  "steps": {
+    "preflight": {
+      "ok": true,
+      "checkedAt": "2026-11-19T09:18:36.725Z",
+      "failures": [],
+      "warnings": [
+        "pg_stat_statements"
+      ]
+    },
+    "seedPortal": {
+      "ok": true,
+      "seededAt": "2026-11-19T09:19:29.495Z",
+      "dataset": "portal120-bulk10k",
+      "portalUsers": 120,
+      "weeks": 30,
+      "visits": 3,
+      "documents": 2,
+      "counts": {
+        "users.super_admin": 1,
+        "users.admin": 2,
+        "users.sub_admin": 1,
+        "users.expert": 2,
+        "users.customer": 123,
+        "customers.created": 124,
+        "users.customer.inactive": 1,
+        "users.customer.pending": 1,
+        "users.admin.blocked": 1,
+        "units.created": 120,
+        "halls.created": 120,
+        "flocks.created": 120,
+        "chickPlacements.created": 120,
+        "weeklyManagement.created": 3600,
+        "visitReports.created": 360,
+        "pairFarm.created": 4,
+        "portalDocuments.created": 240
+      }
+    },
+    "makeJwt": {
+      "ok": true,
+      "generatedAt": "2026-11-19T09:19:53.706Z",
+      "ttl": "6h",
+      "counts": {
+        "staff": 6,
+        "negatives": 4,
+        "ownership": 2,
+        "portal": 120
+      }
+    },
+    "seedBulk": {
+      "ok": true,
+      "seededAt": "2026-11-19T09:21:02.976Z",
+      "customers": 10000,
+      "weeks": 10,
+      "idRange": [
+        1000001,
+        1010000
+      ]
+    },
+    "verifyFixtures": {
+      "ok": true,
+      "checkedAt": "2026-11-19T09:21:12.581Z",
+      "counts": {
+        "staff": 132,
+        "portalLinked": 120,
+        "distinctLinks": 120,
+        "weeks": 3600,
+        "visits": 360,
+        "documents": 240,
+        "orphanCustomers": 0,
+        "statuses": 3,
+        "bulkCustomers": 10000,
+        "bulkWeekly": 100000
+      }
+    },
+    "coverage": {
+      "ok": true,
+      "counts": {
+        "planned": 138,
+        "executed": 138,
+        "skipped": 9,
+        "passed": 138,
+        "failed": 0,
+        "missing": 0
+      },
+      "statuses": {
+        "200": 120,
+        "404": 18
+      },
+      "drift": 0,
+      "baseline": null,
+      "goldenAccepted": true,
+      "goldenGeneratedAt": "2026-11-19T09:24:05.725Z"
+    },
+    "roleMatrix": {
+      "ok": true,
+      "suite": "02-role-matrix",
+      "counts": {
+        "total": 838,
+        "passed": 838,
+        "failed": 0,
+        "crossTenantLeaks": 0,
+        "mismatches": 0,
+        "absent": 0
+      },
+      "k6ExitCode": 0
+    },
+    "cleanupVerify": {
+      "ok": false,
+      "rowsLeft": 4949,
+      "filesLeft": 240,
+      "snapshotMismatches": 0,
+      "finishedAt": "2026-11-19T11:13:05.112Z"
+    },
+    "writeClasses": {
+      "ok": true,
+      "suite": "03-write-classes",
+      "counts": {
+        "total": 72,
+        "passed": 72,
+        "failed": 0,
+        "crossTenantLeaks": 0,
+        "mismatches": 0,
+        "absent": 1
+      },
+      "k6ExitCode": 0
+    }
+  },
+  "status": "verified",
+  "baseUrl": "http://127.0.0.1:5100",
+  "database": "SKB-CRM-loadtest",
+  "dataset": "portal120-bulk10k",
+  "profiles": "tools/load-tests/config/profiles.json",
+  "thresholds": {
+    "hash": "b025697af8a530fd1b471ad179ee3c28f1ca06296a1ea70416868aa2752b6d34",
+    "revision": 1,
+    "status": "provisional",
+    "gate": false,
+    "file": "tools/load-tests/config/thresholds.mjs"
+  },
+  "thresholdsHash": "b025697af8a530fd1b471ad179ee3c28f1ca06296a1ea70416868aa2752b6d34",
+  "thresholdsRevision": 1,
+  "planned": {
+    "preflight": "preflight.json",
+    "verifyFixtures": "verify-fixtures.json",
+    "jwtsMeta": "jwts.meta.json",
+    "coverage": "coverage.json",
+    "golden": "golden.json",
+    "roleMatrix": "role-matrix.json",
+    "writeClasses": "write-classes.json",
+    "uploads": "uploads.json",
+    "journeys": "journeys.json",
+    "capacity": "capacity.json",
+    "analysis": "analysis.json",
+    "cleanup": "cleanup.json"
+  },
+  "required": [
+    "preflight",
+    "verifyFixtures",
+    "coverage",
+    "roleMatrix",
+    "writeClasses",
+    "uploads",
+    "journeys",
+    "capacity",
+    "analysis",
+    "cleanup"
+  ],
+  "seededAt": "2026-11-19T09:19:29.495Z",
+  "jwt": {
+    "generatedAt": "2026-11-19T09:19:53.706Z",
+    "ttl": "6h",
+    "counts": {
+      "staff": 6,
+      "negatives": 4,
+      "ownership": 2,
+      "portal": 120
+    },
+    "path": "tools/load-tests/.run/20261119-091836/jwts.json"
+  },
+  "bulk": {
+    "seededAt": "2026-11-19T09:21:02.976Z",
+    "runId": "20261119-091836",
+    "customers": 10000,
+    "weeks": 10,
+    "idRange": [
+      1000001,
+      1010000
+    ],
+    "counts": {
+      "bulk_requests": 10000,
+      "bulk_placements": 10000,
+      "bulk_customers": 10000,
+      "bulk_weekly": 100000
+    },
+    "command": "node tools/load-tests/setup/seed-bulk.mjs --count 10000 --weeks 10"
+  },
+  "verifiedAt": "2026-11-19T09:21:12.581Z",
+  "verifiedCounts": {
+    "staff": 132,
+    "portalLinked": 120,
+    "distinctLinks": 120,
+    "weeks": 3600,
+    "visits": 360,
+    "documents": 240,
+    "orphanCustomers": 0,
+    "statuses": 3,
+    "bulkCustomers": 10000,
+    "bulkWeekly": 100000
+  },
+  "updatedAt": "2026-11-19T11:25:01.137Z",
+  "invariants": {
+    "dbRowsLeftAfterCleanup": 4949,
+    "filesLeftAfterCleanup": 240
+  },
+  "cleanup": {
+    "ok": false,
+    "mode": "verify",
+    "tagPrefix": "lt20261119091836_",
+    "rowsLeft": 4949,
+    "filesLeft": 240,
+    "snapshotMismatches": 0,
+    "artifact": "cleanup.json"
+  }
+}

@@ -1,0 +1,1457 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261119-091836",
+  "suite": "03-write-classes",
+  "generatedAt": "2026-11-19T11:13:04.241Z",
+  "baseUrl": "http://127.0.0.1:5100",
+  "k6": {
+    "exitCode": 0,
+    "bin": "k6"
+  },
+  "counts": {
+    "total": 72,
+    "passed": 72,
+    "failed": 0,
+    "crossTenantLeaks": 0,
+    "mismatches": 0,
+    "absent": 1
+  },
+  "failures": [],
+  "mismatches": [],
+  "absentCases": [
+    {
+      "id": "POST /api/dashboard/send-bulk-sms",
+      "actor": "ex1",
+      "url": "/api/dashboard/send-bulk-sms",
+      "expect": [
+        403
+      ],
+      "status": 404,
+      "note": null
+    }
+  ],
+  "results": [
+    {
+      "id": "POST /api/dictionary/hall-types",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/hall-types",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:hall-types",
+        "missing": false
+      },
+      "note": null,
+      "ms": 24
+    },
+    {
+      "id": "PUT /api/dictionary/hall-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/hall-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 24
+    },
+    {
+      "id": "DELETE /api/dictionary/hall-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/hall-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 24
+    },
+    {
+      "id": "POST /api/dictionary/chick-sources",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/chick-sources",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:chick-sources",
+        "missing": false
+      },
+      "note": null,
+      "ms": 27
+    },
+    {
+      "id": "PUT /api/dictionary/chick-sources/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/chick-sources/5",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 26
+    },
+    {
+      "id": "DELETE /api/dictionary/chick-sources/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/chick-sources/5",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 24
+    },
+    {
+      "id": "POST /api/dictionary/chicken-breeds",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/chicken-breeds",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:chicken-breeds",
+        "missing": false
+      },
+      "note": null,
+      "ms": 20
+    },
+    {
+      "id": "PUT /api/dictionary/chicken-breeds/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/chicken-breeds/5",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 21
+    },
+    {
+      "id": "DELETE /api/dictionary/chicken-breeds/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/chicken-breeds/5",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 25
+    },
+    {
+      "id": "POST /api/dictionary/cooling-systems",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/cooling-systems",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:cooling-systems",
+        "missing": false
+      },
+      "note": null,
+      "ms": 23
+    },
+    {
+      "id": "PUT /api/dictionary/cooling-systems/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/cooling-systems/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 28
+    },
+    {
+      "id": "DELETE /api/dictionary/cooling-systems/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/cooling-systems/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 19
+    },
+    {
+      "id": "POST /api/dictionary/diseases",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/diseases",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:diseases",
+        "missing": false
+      },
+      "note": null,
+      "ms": 22
+    },
+    {
+      "id": "PUT /api/dictionary/diseases/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/diseases/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 24
+    },
+    {
+      "id": "DELETE /api/dictionary/diseases/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/diseases/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 20
+    },
+    {
+      "id": "POST /api/dictionary/feed-types",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/feed-types",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:feed-types",
+        "missing": false
+      },
+      "note": null,
+      "ms": 19
+    },
+    {
+      "id": "PUT /api/dictionary/feed-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/feed-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 20
+    },
+    {
+      "id": "DELETE /api/dictionary/feed-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/feed-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 20
+    },
+    {
+      "id": "POST /api/dictionary/feeder-types",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/feeder-types",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:feeder-types",
+        "missing": false
+      },
+      "note": null,
+      "ms": 18
+    },
+    {
+      "id": "PUT /api/dictionary/feeder-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/feeder-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 18
+    },
+    {
+      "id": "DELETE /api/dictionary/feeder-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/feeder-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 17
+    },
+    {
+      "id": "POST /api/dictionary/floor-types",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/floor-types",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:floor-types",
+        "missing": false
+      },
+      "note": null,
+      "ms": 18
+    },
+    {
+      "id": "PUT /api/dictionary/floor-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/floor-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 22
+    },
+    {
+      "id": "DELETE /api/dictionary/floor-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/floor-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 20
+    },
+    {
+      "id": "POST /api/dictionary/heating-systems",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/heating-systems",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:heating-systems",
+        "missing": false
+      },
+      "note": null,
+      "ms": 17
+    },
+    {
+      "id": "PUT /api/dictionary/heating-systems/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/heating-systems/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 18
+    },
+    {
+      "id": "DELETE /api/dictionary/heating-systems/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/heating-systems/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 16
+    },
+    {
+      "id": "POST /api/dictionary/lighting-systems",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/lighting-systems",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:lighting-systems",
+        "missing": false
+      },
+      "note": null,
+      "ms": 18
+    },
+    {
+      "id": "PUT /api/dictionary/lighting-systems/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/lighting-systems/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 20
+    },
+    {
+      "id": "DELETE /api/dictionary/lighting-systems/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/lighting-systems/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 17
+    },
+    {
+      "id": "POST /api/dictionary/medicines",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/medicines",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:medicines",
+        "missing": false
+      },
+      "note": null,
+      "ms": 11
+    },
+    {
+      "id": "PUT /api/dictionary/medicines/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/medicines/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 26
+    },
+    {
+      "id": "DELETE /api/dictionary/medicines/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/medicines/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 19
+    },
+    {
+      "id": "POST /api/dictionary/suggestion-types",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/suggestion-types",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:suggestion-types",
+        "missing": false
+      },
+      "note": null,
+      "ms": 15
+    },
+    {
+      "id": "PUT /api/dictionary/suggestion-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/suggestion-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 19
+    },
+    {
+      "id": "DELETE /api/dictionary/suggestion-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/suggestion-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 21
+    },
+    {
+      "id": "POST /api/dictionary/vaccines",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/vaccines",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:vaccines",
+        "missing": false
+      },
+      "note": null,
+      "ms": 22
+    },
+    {
+      "id": "PUT /api/dictionary/vaccines/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/vaccines/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 28
+    },
+    {
+      "id": "DELETE /api/dictionary/vaccines/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/vaccines/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 29
+    },
+    {
+      "id": "POST /api/dictionary/ventilation-types",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/ventilation-types",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:ventilation-types",
+        "missing": false
+      },
+      "note": null,
+      "ms": 23
+    },
+    {
+      "id": "PUT /api/dictionary/ventilation-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/ventilation-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 22
+    },
+    {
+      "id": "DELETE /api/dictionary/ventilation-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/ventilation-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 21
+    },
+    {
+      "id": "POST /api/dictionary/water-inlet-types",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/water-inlet-types",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:water-inlet-types",
+        "missing": false
+      },
+      "note": null,
+      "ms": 17
+    },
+    {
+      "id": "PUT /api/dictionary/water-inlet-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/water-inlet-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 20
+    },
+    {
+      "id": "DELETE /api/dictionary/water-inlet-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/water-inlet-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 15
+    },
+    {
+      "id": "POST /api/dictionary/waterer-types",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/waterer-types",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:waterer-types",
+        "missing": false
+      },
+      "note": null,
+      "ms": 16
+    },
+    {
+      "id": "PUT /api/dictionary/waterer-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/waterer-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 20
+    },
+    {
+      "id": "DELETE /api/dictionary/waterer-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/waterer-types/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 15
+    },
+    {
+      "id": "POST /api/dictionary/unit-statuses",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/unit-statuses",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:unit-statuses",
+        "missing": false
+      },
+      "note": null,
+      "ms": 17
+    },
+    {
+      "id": "PUT /api/dictionary/unit-statuses/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/unit-statuses/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 18
+    },
+    {
+      "id": "DELETE /api/dictionary/unit-statuses/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/unit-statuses/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 21
+    },
+    {
+      "id": "POST /api/dictionary/customer-types",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/dictionary/customer-types",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "dict:customer-types",
+        "missing": false
+      },
+      "note": null,
+      "ms": 16
+    },
+    {
+      "id": "PUT /api/dictionary/customer-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/dictionary/customer-types/12",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 16
+    },
+    {
+      "id": "DELETE /api/dictionary/customer-types/:id",
+      "class": "B",
+      "family": "dictionary",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dictionary/customer-types/12",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 48
+    },
+    {
+      "id": "DELETE /api/customers/:id",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "DELETE",
+      "url": "/api/customers/999999999",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 9
+    },
+    {
+      "id": "DELETE /api/users/:id",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "DELETE",
+      "url": "/api/users/999999999",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 8
+    },
+    {
+      "id": "PUT /api/permissions/roles/:role",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "PUT",
+      "url": "/api/permissions/roles/expert",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 9
+    },
+    {
+      "id": "POST /api/permissions/roles/:role/reset",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "POST",
+      "url": "/api/permissions/roles/expert/reset",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 8
+    },
+    {
+      "id": "PUT /api/permissions/users/:id",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "PUT",
+      "url": "/api/permissions/users/999999999",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 8
+    },
+    {
+      "id": "DELETE /api/permissions/users/:id",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "DELETE",
+      "url": "/api/permissions/users/999999999",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 8
+    },
+    {
+      "id": "POST /api/sms/verify",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "POST",
+      "url": "/api/sms/verify",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 8
+    },
+    {
+      "id": "POST /api/sms/test",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "POST",
+      "url": "/api/sms/test",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 8
+    },
+    {
+      "id": "POST /api/sms/send",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "POST",
+      "url": "/api/sms/send",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 10
+    },
+    {
+      "id": "POST /api/sms/week-register",
+      "class": "D",
+      "family": "denied",
+      "actor": "c0001",
+      "role": "customer",
+      "method": "POST",
+      "url": "/api/sms/week-register",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 8
+    },
+    {
+      "id": "POST /api/sms/week-reminder",
+      "class": "D",
+      "family": "denied",
+      "actor": "c0001",
+      "role": "customer",
+      "method": "POST",
+      "url": "/api/sms/week-reminder",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 8
+    },
+    {
+      "id": "POST /api/sms/flock-reminder",
+      "class": "D",
+      "family": "denied",
+      "actor": "c0001",
+      "role": "customer",
+      "method": "POST",
+      "url": "/api/sms/flock-reminder",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 8
+    },
+    {
+      "id": "POST /api/sms/send-recipient",
+      "class": "D",
+      "family": "denied",
+      "actor": "c0001",
+      "role": "customer",
+      "method": "POST",
+      "url": "/api/sms/send-recipient",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 9
+    },
+    {
+      "id": "POST /api/sms/send-to-customer",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "POST",
+      "url": "/api/sms/send-to-customer",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 10
+    },
+    {
+      "id": "POST /api/sms/send-bulk-to-customers",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "POST",
+      "url": "/api/sms/send-bulk-to-customers",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 12
+    },
+    {
+      "id": "POST /api/sms/log",
+      "class": "D",
+      "family": "denied",
+      "actor": "c0001",
+      "role": "customer",
+      "method": "POST",
+      "url": "/api/sms/log",
+      "expect": [
+        403
+      ],
+      "status": 403,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 22
+    },
+    {
+      "id": "POST /api/dashboard/send-bulk-sms",
+      "class": "D",
+      "family": "denied",
+      "actor": "ex1",
+      "role": "expert",
+      "method": "POST",
+      "url": "/api/dashboard/send-bulk-sms",
+      "expect": [
+        403
+      ],
+      "status": 404,
+      "ok": true,
+      "absent": true,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 20
+    },
+    {
+      "id": "POST /api/users/setup-admin",
+      "class": "D",
+      "family": "denied",
+      "actor": "anonymous",
+      "role": "anonymous",
+      "method": "POST",
+      "url": "/api/users/setup-admin",
+      "expect": [
+        400
+      ],
+      "status": 400,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": "bootstrap already completed — 400 before insert",
+      "ms": 52
+    }
+  ]
+}

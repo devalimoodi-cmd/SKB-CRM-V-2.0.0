@@ -1,0 +1,703 @@
+{
+  "runId": "20261119-091836",
+  "generatedAt": "2026-11-19T09:19:53.706Z",
+  "ttl": "6h",
+  "redacted": true,
+  "note": "bearer tokens live in tools/load-tests/.run/<runTag>/jwts.json (0600, git-ignored)",
+  "counts": {
+    "staff": 6,
+    "negatives": 4,
+    "ownership": 2,
+    "portal": 120
+  },
+  "staff": [
+    {
+      "key": "sa",
+      "id": 481,
+      "username": "lt20261119091836_sa",
+      "role": "super_admin"
+    },
+    {
+      "key": "ad",
+      "id": 482,
+      "username": "lt20261119091836_ad",
+      "role": "admin"
+    },
+    {
+      "key": "sub",
+      "id": 483,
+      "username": "lt20261119091836_sub",
+      "role": "sub_admin"
+    },
+    {
+      "key": "ex1",
+      "id": 484,
+      "username": "lt20261119091836_ex1",
+      "role": "expert"
+    },
+    {
+      "key": "ex2",
+      "id": 485,
+      "username": "lt20261119091836_ex2",
+      "role": "expert"
+    },
+    {
+      "key": "ro",
+      "id": 486,
+      "username": "lt20261119091836_ro",
+      "role": "admin"
+    }
+  ],
+  "negatives": [
+    {
+      "key": "nolink",
+      "id": 487,
+      "username": "lt20261119091836_nolink",
+      "role": "customer",
+      "status": "active"
+    },
+    {
+      "key": "inactive",
+      "id": 488,
+      "username": "lt20261119091836_inactive",
+      "role": "customer",
+      "status": "inactive"
+    },
+    {
+      "key": "pending",
+      "id": 489,
+      "username": "lt20261119091836_pending",
+      "role": "customer",
+      "status": "pending"
+    },
+    {
+      "key": "blocked",
+      "id": 490,
+      "username": "lt20261119091836_blocked",
+      "role": "admin",
+      "status": "blocked"
+    }
+  ],
+  "ownership": [
+    {
+      "key": "pairA",
+      "id": 491,
+      "customerId": 331,
+      "username": "lt20261119091836_pa"
+    },
+    {
+      "key": "pairB",
+      "id": 492,
+      "customerId": 332,
+      "username": "lt20261119091836_pb"
+    }
+  ],
+  "portal": [
+    {
+      "id": 493,
+      "customerId": 333,
+      "username": "lt20261119091836_c0001"
+    },
+    {
+      "id": 494,
+      "customerId": 334,
+      "username": "lt20261119091836_c0002"
+    },
+    {
+      "id": 495,
+      "customerId": 335,
+      "username": "lt20261119091836_c0003"
+    },
+    {
+      "id": 496,
+      "customerId": 336,
+      "username": "lt20261119091836_c0004"
+    },
+    {
+      "id": 497,
+      "customerId": 337,
+      "username": "lt20261119091836_c0005"
+    },
+    {
+      "id": 498,
+      "customerId": 338,
+      "username": "lt20261119091836_c0006"
+    },
+    {
+      "id": 499,
+      "customerId": 339,
+      "username": "lt20261119091836_c0007"
+    },
+    {
+      "id": 500,
+      "customerId": 340,
+      "username": "lt20261119091836_c0008"
+    },
+    {
+      "id": 501,
+      "customerId": 341,
+      "username": "lt20261119091836_c0009"
+    },
+    {
+      "id": 502,
+      "customerId": 342,
+      "username": "lt20261119091836_c0010"
+    },
+    {
+      "id": 503,
+      "customerId": 343,
+      "username": "lt20261119091836_c0011"
+    },
+    {
+      "id": 504,
+      "customerId": 344,
+      "username": "lt20261119091836_c0012"
+    },
+    {
+      "id": 505,
+      "customerId": 345,
+      "username": "lt20261119091836_c0013"
+    },
+    {
+      "id": 506,
+      "customerId": 346,
+      "username": "lt20261119091836_c0014"
+    },
+    {
+      "id": 507,
+      "customerId": 347,
+      "username": "lt20261119091836_c0015"
+    },
+    {
+      "id": 508,
+      "customerId": 348,
+      "username": "lt20261119091836_c0016"
+    },
+    {
+      "id": 509,
+      "customerId": 349,
+      "username": "lt20261119091836_c0017"
+    },
+    {
+      "id": 510,
+      "customerId": 350,
+      "username": "lt20261119091836_c0018"
+    },
+    {
+      "id": 511,
+      "customerId": 351,
+      "username": "lt20261119091836_c0019"
+    },
+    {
+      "id": 512,
+      "customerId": 352,
+      "username": "lt20261119091836_c0020"
+    },
+    {
+      "id": 513,
+      "customerId": 353,
+      "username": "lt20261119091836_c0021"
+    },
+    {
+      "id": 514,
+      "customerId": 354,
+      "username": "lt20261119091836_c0022"
+    },
+    {
+      "id": 515,
+      "customerId": 355,
+      "username": "lt20261119091836_c0023"
+    },
+    {
+      "id": 516,
+      "customerId": 356,
+      "username": "lt20261119091836_c0024"
+    },
+    {
+      "id": 517,
+      "customerId": 357,
+      "username": "lt20261119091836_c0025"
+    },
+    {
+      "id": 518,
+      "customerId": 358,
+      "username": "lt20261119091836_c0026"
+    },
+    {
+      "id": 519,
+      "customerId": 359,
+      "username": "lt20261119091836_c0027"
+    },
+    {
+      "id": 520,
+      "customerId": 360,
+      "username": "lt20261119091836_c0028"
+    },
+    {
+      "id": 521,
+      "customerId": 361,
+      "username": "lt20261119091836_c0029"
+    },
+    {
+      "id": 522,
+      "customerId": 362,
+      "username": "lt20261119091836_c0030"
+    },
+    {
+      "id": 523,
+      "customerId": 363,
+      "username": "lt20261119091836_c0031"
+    },
+    {
+      "id": 524,
+      "customerId": 364,
+      "username": "lt20261119091836_c0032"
+    },
+    {
+      "id": 525,
+      "customerId": 365,
+      "username": "lt20261119091836_c0033"
+    },
+    {
+      "id": 526,
+      "customerId": 366,
+      "username": "lt20261119091836_c0034"
+    },
+    {
+      "id": 527,
+      "customerId": 367,
+      "username": "lt20261119091836_c0035"
+    },
+    {
+      "id": 528,
+      "customerId": 368,
+      "username": "lt20261119091836_c0036"
+    },
+    {
+      "id": 529,
+      "customerId": 369,
+      "username": "lt20261119091836_c0037"
+    },
+    {
+      "id": 530,
+      "customerId": 370,
+      "username": "lt20261119091836_c0038"
+    },
+    {
+      "id": 531,
+      "customerId": 371,
+      "username": "lt20261119091836_c0039"
+    },
+    {
+      "id": 532,
+      "customerId": 372,
+      "username": "lt20261119091836_c0040"
+    },
+    {
+      "id": 533,
+      "customerId": 373,
+      "username": "lt20261119091836_c0041"
+    },
+    {
+      "id": 534,
+      "customerId": 374,
+      "username": "lt20261119091836_c0042"
+    },
+    {
+      "id": 535,
+      "customerId": 375,
+      "username": "lt20261119091836_c0043"
+    },
+    {
+      "id": 536,
+      "customerId": 376,
+      "username": "lt20261119091836_c0044"
+    },
+    {
+      "id": 537,
+      "customerId": 377,
+      "username": "lt20261119091836_c0045"
+    },
+    {
+      "id": 538,
+      "customerId": 378,
+      "username": "lt20261119091836_c0046"
+    },
+    {
+      "id": 539,
+      "customerId": 379,
+      "username": "lt20261119091836_c0047"
+    },
+    {
+      "id": 540,
+      "customerId": 380,
+      "username": "lt20261119091836_c0048"
+    },
+    {
+      "id": 541,
+      "customerId": 381,
+      "username": "lt20261119091836_c0049"
+    },
+    {
+      "id": 542,
+      "customerId": 382,
+      "username": "lt20261119091836_c0050"
+    },
+    {
+      "id": 543,
+      "customerId": 383,
+      "username": "lt20261119091836_c0051"
+    },
+    {
+      "id": 544,
+      "customerId": 384,
+      "username": "lt20261119091836_c0052"
+    },
+    {
+      "id": 545,
+      "customerId": 385,
+      "username": "lt20261119091836_c0053"
+    },
+    {
+      "id": 546,
+      "customerId": 386,
+      "username": "lt20261119091836_c0054"
+    },
+    {
+      "id": 547,
+      "customerId": 387,
+      "username": "lt20261119091836_c0055"
+    },
+    {
+      "id": 548,
+      "customerId": 388,
+      "username": "lt20261119091836_c0056"
+    },
+    {
+      "id": 549,
+      "customerId": 389,
+      "username": "lt20261119091836_c0057"
+    },
+    {
+      "id": 550,
+      "customerId": 390,
+      "username": "lt20261119091836_c0058"
+    },
+    {
+      "id": 551,
+      "customerId": 391,
+      "username": "lt20261119091836_c0059"
+    },
+    {
+      "id": 552,
+      "customerId": 392,
+      "username": "lt20261119091836_c0060"
+    },
+    {
+      "id": 553,
+      "customerId": 393,
+      "username": "lt20261119091836_c0061"
+    },
+    {
+      "id": 554,
+      "customerId": 394,
+      "username": "lt20261119091836_c0062"
+    },
+    {
+      "id": 555,
+      "customerId": 395,
+      "username": "lt20261119091836_c0063"
+    },
+    {
+      "id": 556,
+      "customerId": 396,
+      "username": "lt20261119091836_c0064"
+    },
+    {
+      "id": 557,
+      "customerId": 397,
+      "username": "lt20261119091836_c0065"
+    },
+    {
+      "id": 558,
+      "customerId": 398,
+      "username": "lt20261119091836_c0066"
+    },
+    {
+      "id": 559,
+      "customerId": 399,
+      "username": "lt20261119091836_c0067"
+    },
+    {
+      "id": 560,
+      "customerId": 400,
+      "username": "lt20261119091836_c0068"
+    },
+    {
+      "id": 561,
+      "customerId": 401,
+      "username": "lt20261119091836_c0069"
+    },
+    {
+      "id": 562,
+      "customerId": 402,
+      "username": "lt20261119091836_c0070"
+    },
+    {
+      "id": 563,
+      "customerId": 403,
+      "username": "lt20261119091836_c0071"
+    },
+    {
+      "id": 564,
+      "customerId": 404,
+      "username": "lt20261119091836_c0072"
+    },
+    {
+      "id": 565,
+      "customerId": 405,
+      "username": "lt20261119091836_c0073"
+    },
+    {
+      "id": 566,
+      "customerId": 406,
+      "username": "lt20261119091836_c0074"
+    },
+    {
+      "id": 567,
+      "customerId": 407,
+      "username": "lt20261119091836_c0075"
+    },
+    {
+      "id": 568,
+      "customerId": 408,
+      "username": "lt20261119091836_c0076"
+    },
+    {
+      "id": 569,
+      "customerId": 409,
+      "username": "lt20261119091836_c0077"
+    },
+    {
+      "id": 570,
+      "customerId": 410,
+      "username": "lt20261119091836_c0078"
+    },
+    {
+      "id": 571,
+      "customerId": 411,
+      "username": "lt20261119091836_c0079"
+    },
+    {
+      "id": 572,
+      "customerId": 412,
+      "username": "lt20261119091836_c0080"
+    },
+    {
+      "id": 573,
+      "customerId": 413,
+      "username": "lt20261119091836_c0081"
+    },
+    {
+      "id": 574,
+      "customerId": 414,
+      "username": "lt20261119091836_c0082"
+    },
+    {
+      "id": 575,
+      "customerId": 415,
+      "username": "lt20261119091836_c0083"
+    },
+    {
+      "id": 576,
+      "customerId": 416,
+      "username": "lt20261119091836_c0084"
+    },
+    {
+      "id": 577,
+      "customerId": 417,
+      "username": "lt20261119091836_c0085"
+    },
+    {
+      "id": 578,
+      "customerId": 418,
+      "username": "lt20261119091836_c0086"
+    },
+    {
+      "id": 579,
+      "customerId": 419,
+      "username": "lt20261119091836_c0087"
+    },
+    {
+      "id": 580,
+      "customerId": 420,
+      "username": "lt20261119091836_c0088"
+    },
+    {
+      "id": 581,
+      "customerId": 421,
+      "username": "lt20261119091836_c0089"
+    },
+    {
+      "id": 582,
+      "customerId": 422,
+      "username": "lt20261119091836_c0090"
+    },
+    {
+      "id": 583,
+      "customerId": 423,
+      "username": "lt20261119091836_c0091"
+    },
+    {
+      "id": 584,
+      "customerId": 424,
+      "username": "lt20261119091836_c0092"
+    },
+    {
+      "id": 585,
+      "customerId": 425,
+      "username": "lt20261119091836_c0093"
+    },
+    {
+      "id": 586,
+      "customerId": 426,
+      "username": "lt20261119091836_c0094"
+    },
+    {
+      "id": 587,
+      "customerId": 427,
+      "username": "lt20261119091836_c0095"
+    },
+    {
+      "id": 588,
+      "customerId": 428,
+      "username": "lt20261119091836_c0096"
+    },
+    {
+      "id": 589,
+      "customerId": 429,
+      "username": "lt20261119091836_c0097"
+    },
+    {
+      "id": 590,
+      "customerId": 430,
+      "username": "lt20261119091836_c0098"
+    },
+    {
+      "id": 591,
+      "customerId": 431,
+      "username": "lt20261119091836_c0099"
+    },
+    {
+      "id": 592,
+      "customerId": 432,
+      "username": "lt20261119091836_c0100"
+    },
+    {
+      "id": 593,
+      "customerId": 433,
+      "username": "lt20261119091836_c0101"
+    },
+    {
+      "id": 594,
+      "customerId": 434,
+      "username": "lt20261119091836_c0102"
+    },
+    {
+      "id": 595,
+      "customerId": 435,
+      "username": "lt20261119091836_c0103"
+    },
+    {
+      "id": 596,
+      "customerId": 436,
+      "username": "lt20261119091836_c0104"
+    },
+    {
+      "id": 597,
+      "customerId": 437,
+      "username": "lt20261119091836_c0105"
+    },
+    {
+      "id": 598,
+      "customerId": 438,
+      "username": "lt20261119091836_c0106"
+    },
+    {
+      "id": 599,
+      "customerId": 439,
+      "username": "lt20261119091836_c0107"
+    },
+    {
+      "id": 600,
+      "customerId": 440,
+      "username": "lt20261119091836_c0108"
+    },
+    {
+      "id": 601,
+      "customerId": 441,
+      "username": "lt20261119091836_c0109"
+    },
+    {
+      "id": 602,
+      "customerId": 442,
+      "username": "lt20261119091836_c0110"
+    },
+    {
+      "id": 603,
+      "customerId": 443,
+      "username": "lt20261119091836_c0111"
+    },
+    {
+      "id": 604,
+      "customerId": 444,
+      "username": "lt20261119091836_c0112"
+    },
+    {
+      "id": 605,
+      "customerId": 445,
+      "username": "lt20261119091836_c0113"
+    },
+    {
+      "id": 606,
+      "customerId": 446,
+      "username": "lt20261119091836_c0114"
+    },
+    {
+      "id": 607,
+      "customerId": 447,
+      "username": "lt20261119091836_c0115"
+    },
+    {
+      "id": 608,
+      "customerId": 448,
+      "username": "lt20261119091836_c0116"
+    },
+    {
+      "id": 609,
+      "customerId": 449,
+      "username": "lt20261119091836_c0117"
+    },
+    {
+      "id": 610,
+      "customerId": 450,
+      "username": "lt20261119091836_c0118"
+    },
+    {
+      "id": 611,
+      "customerId": 451,
+      "username": "lt20261119091836_c0119"
+    },
+    {
+      "id": 612,
+      "customerId": 452,
+      "username": "lt20261119091836_c0120"
+    }
+  ],
+  "invalid": {
+    "expired": "<redacted>",
+    "wrongSecret": "<redacted>",
+    "garbage": "<redacted>",
+    "unknownUser": "<redacted>"
+  }
+}

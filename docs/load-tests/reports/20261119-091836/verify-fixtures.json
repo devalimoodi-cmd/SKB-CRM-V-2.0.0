@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261119-091836",
+  "checkedAt": "2026-11-19T09:21:12.581Z",
+  "database": "SKB-CRM-loadtest",
+  "baseUrl": "http://127.0.0.1:5100",
+  "counts": {
+    "staff": 132,
+    "portalLinked": 120,
+    "distinctLinks": 120,
+    "weeks": 3600,
+    "visits": 360,
+    "documents": 240,
+    "orphanCustomers": 0,
+    "statuses": 3,
+    "bulkCustomers": 10000,
+    "bulkWeekly": 100000
+  },
+  "checks": [
+    {
+      "name": "total fixtures",
+      "ok": true,
+      "detail": "132/132 lt* accounts"
+    },
+    {
+      "name": "portal users linked & active",
+      "ok": true,
+      "detail": "120/120"
+    },
+    {
+      "name": "customer links are 1:1",
+      "ok": true,
+      "detail": "120/120 distinct customer_id"
+    },
+    {
+      "name": "weekly history",
+      "ok": true,
+      "detail": "3600/3600"
+    },
+    {
+      "name": "visit reports",
+      "ok": true,
+      "detail": "360/360"
+    },
+    {
+      "name": "portal documents",
+      "ok": true,
+      "detail": "240/240"
+    },
+    {
+      "name": "non-active fixtures",
+      "ok": true,
+      "detail": "3/3 (inactive, pending, blocked)"
+    },
+    {
+      "name": "no unexpected unlinked customers",
+      "ok": true,
+      "detail": "0 orphan(s)"
+    },
+    {
+      "name": "bulk dataset (seed-bulk.mjs)",
+      "ok": true,
+      "detail": "10000/10000 customers · 100000 weekly rows"
+    },
+    {
+      "name": "API↔DB binding (staff login)",
+      "ok": true,
+      "detail": "POST /api/users/login lt20261119091836_sa → 200 in 240ms"
+    },
+    {
+      "name": "dashboard summary",
+      "ok": true,
+      "detail": "GET /api/dashboard/summary → 200"
+    },
+    {
+      "name": "portal login",
+      "ok": true,
+      "detail": "POST /api/users/login lt20261119091836_c0001 → 200"
+    },
+    {
+      "name": "portal /me returns own customer",
+      "ok": true,
+      "detail": "→ 200 customer_id=333 (expected 333)"
+    },
+    {
+      "name": "portal weeks readable",
+      "ok": true,
+      "detail": "GET /api/portal/weeks → 200"
+    },
+    {
+      "name": "portal documents readable",
+      "ok": true,
+      "detail": "GET /api/portal/documents → 200"
+    },
+    {
+      "name": "anonymous portal denied",
+      "ok": true,
+      "detail": "GET /api/portal/me without token → 401"
+    },
+    {
+      "name": "inactive login denied",
+      "ok": true,
+      "detail": "→ 403 (protect returns 403)"
+    },
+    {
+      "name": "unlinked customer denied",
+      "ok": true,
+      "detail": "GET /api/portal/me → 403"
+    },
+    {
+      "name": "unknown user rejected",
+      "ok": true,
+      "detail": "→ 401"
+    },
+    {
+      "name": "minted staff token authenticates",
+      "ok": true,
+      "detail": "GET /api/dashboard/summary → 200"
+    },
+    {
+      "name": "minted portal token authenticates",
+      "ok": true,
+      "detail": "GET /api/portal/me → 200"
+    },
+    {
+      "name": "minted token of inactive user → 403",
+      "ok": true,
+      "detail": "→ 403"
+    },
+    {
+      "name": "invalid.expired → 401",
+      "ok": true,
+      "detail": "→ 401"
+    },
+    {
+      "name": "invalid.wrongSecret → 401",
+      "ok": true,
+      "detail": "→ 401"
+    },
+    {
+      "name": "invalid.garbage → 401",
+      "ok": true,
+      "detail": "→ 401"
+    },
+    {
+      "name": "invalid.unknownUser → 401",
+      "ok": true,
+      "detail": "→ 401"
+    }
+  ],
+  "ok": true
+}
