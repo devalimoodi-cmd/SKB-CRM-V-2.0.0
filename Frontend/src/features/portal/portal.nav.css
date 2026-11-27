@@ -297,7 +297,10 @@
    ============================================================ */
 @media (min-width: 1025px) {
   .portal-shell {
-    grid-template-columns: 268px minmax(0, 1fr);
+    /* ⚠️ مقدار مؤثر همان است که portal.app.css می‌دهد (آخرین فایل لینک‌شده،
+       ۲۳۶px در min-width: 1024). اینجا هم همان عدد گذاشته شد تا دو فایل
+       واگرا نمانند (قبلاً ۲۶۸px بود و هرگز اعمال نمی‌شد). */
+    grid-template-columns: 236px minmax(0, 1fr);
     align-items: start;
   }
 
