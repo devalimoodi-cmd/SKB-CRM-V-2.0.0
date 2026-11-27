@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 113, "denied": 18, "delegated": 12, "pending": 49 },
+  "counts": { "writes": 174, "executed": 115, "denied": 18, "delegated": 12, "pending": 47 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **113 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **115 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -460,12 +460,16 @@ Blockers recorded for the remaining 52 (all listed in `pending`):
   `validate.min: 0`, and a valid `0.18` is still rejected with
   «حداقل وزن نمیتواند منفی باشد» — the suite therefore omits those two optional
   fields until the model validator is fixed.
-* **sessions (2)** — **verified destructive**: running
-  `POST /api/sessions/users/:userId/revoke-all` in the suite made every later
-  case answer **401** (the backend does invalidate on session revocation), so the
-  case was removed again and the fixtures were re-minted. Both session routes
-  need a dedicated throw-away actor (its own user + token) before they can run
-  inside a shared suite.
+* **sessions (2)** — **executed**. The earlier «verified destructive» note was
+  wrong: `auth.js` only consults `user_sessions` when the JWT carries a `sid`
+  claim, and `make-jwt` signs fixture tokens without one, so closing sessions
+  cannot invalidate them (the 401 cascade seen once came from stale fixtures and
+  disappeared after re-minting). `make-jwt` now inserts — and re-opens on every
+  run — one probe row in `user_sessions` (`sid = lt<tag>_probe_session`),
+  `build-coverage-plan` exposes its id as `probeSessionId`, and the suite runs
+  `POST /api/sessions/:id/revoke` on that row followed by
+  `POST /api/sessions/users/:userId/revoke-all` for the seeded expert. Two
+  consecutive runs stayed green (115/115), so the probe is re-runnable.
 * **visit reports (3)** — `DELETE /api/visit-reports/:id` would remove a seeded
   row that the GET coverage plan and its golden fingerprints depend on.
 * **suggestions (1)** — `DELETE …/messages/:messageId` needs a message id that no
