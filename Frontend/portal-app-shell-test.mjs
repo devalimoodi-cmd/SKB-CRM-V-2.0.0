@@ -39,6 +39,9 @@ const FILES = {
   service: "Frontend/src/features/portal/portal.service.js",
   renderer: "Frontend/src/features/portal/portal.renderer.js",
   extra: "Frontend/src/features/portal/portal.extra.js",
+  // ✅ بازبینی UI — گروه «داشبورد تحلیلی» فایل جدا شد ولی از نظر معنایی
+  //    هنوز بخشی از «extra» است؛ گاردها هر دو را یک واحد می‌بینند.
+  extraDashboard: "Frontend/src/features/portal/portal.extra.dashboard.js",
   menu: "Frontend/src/features/portal/portal.menu.js",
   packageJson: "Frontend/package.json",
   gateMjs: "tools/gate.mjs",
@@ -48,6 +51,8 @@ const FILES = {
 const SRC = Object.fromEntries(
   Object.entries(FILES).map(([key, rel]) => [key, read(rel)]),
 );
+// «extra» = پروفایل/نصب اپ + گروه داشبورد (یک واحد معنایی)
+SRC.extra = SRC.extra + "\n" + SRC.extraDashboard;
 
 const countOf = (text, re) => (text.match(re) || []).length;
 

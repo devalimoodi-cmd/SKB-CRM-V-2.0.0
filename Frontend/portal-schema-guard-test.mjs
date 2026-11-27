@@ -69,6 +69,8 @@ const FILES = {
   payload: "Frontend/src/features/portal/portal.payload.js",
   documents: "Frontend/src/features/portal/portal.documents.js",
   extra: "Frontend/src/features/portal/portal.extra.js",
+  // ✅ بازبینی UI — گروه «داشبورد تحلیلی» فایل جدا شد؛ گارد هر دو را می‌خواند
+  extraDashboard: "Frontend/src/features/portal/portal.extra.dashboard.js",
   farm: "Frontend/src/features/portal/portal.farm.js",
   packageJson: "Frontend/package.json",
   gateMjs: "tools/gate.mjs",
@@ -380,7 +382,9 @@ check(
 // ------------------------------------------------------------
 // ۴.۱) دو گیت تازهٔ ۱۳.۲۰ — «سرور اول، کلاینت fallback»
 // ------------------------------------------------------------
-const extraClean = stripComments(read(FILES.extra));
+const extraClean = stripComments(
+  read(FILES.extra) + "\n" + read(FILES.extraDashboard),
+);
 const viewsClean = stripComments(read(FILES.views));
 const ANALYSIS_CALL = 'getDashboardAnalysis({ scope: "all" })';
 const analysisGateAt = extraClean.indexOf("this.canOpenDashboardAnalysis()");

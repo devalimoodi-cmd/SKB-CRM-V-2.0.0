@@ -39,6 +39,12 @@ const CHARTS = read("Frontend/src/features/portal/portal.charts.js");
 const CSS = read("Frontend/src/features/portal/portal.charts.css");
 const SERVICE = read("Frontend/src/features/portal/portal.service.js");
 const EXTRA = read("Frontend/src/features/portal/portal.extra.js");
+// ✅ بازبینی UI — گروه «داشبورد تحلیلی» در فایل جدا است؛ هر دو با هم
+//    سنجیده می‌شوند (یک واحد معنایی).
+const EXTRA_DASH = read(
+  "Frontend/src/features/portal/portal.extra.dashboard.js",
+);
+const EXTRA_ALL = EXTRA + "\n" + EXTRA_DASH;
 const RENDERER = read("Frontend/src/features/portal/portal.renderer.js");
 const PKG = read("Frontend/package.json");
 const GATE = read("tools/gate.mjs");
@@ -544,7 +550,7 @@ check(
     ) &&
     /export const ensureChartJs/.test(CHARTS) &&
     /await ensureChartJs\(\)/.test(SERVICE) &&
-    /await ensureChartJs\(\)/.test(EXTRA) &&
+    /await ensureChartJs\(\)/.test(EXTRA_ALL) &&
     !/\b(apexcharts|echarts|highcharts)\b|\bd3\b/i.test(HTML),
 );
 
@@ -566,14 +572,14 @@ check(
 
 check(
   "۱۴.۱ · داشبورد: نمودارها/استاندارد/روند live هستند و SVG fallback دارند",
-  /renderDashboardLiveCharts\(state\.charts, allowed\)/.test(EXTRA) &&
-    /mountDashboardLiveCharts\(state\.charts, allowed\)/.test(EXTRA) &&
-    /renderStandardsLiveChart\(state\.analysis \|\| \{\}, allowed, options\)/.test(EXTRA) &&
-    /mountStandardsLiveChart\(state\.analysis \|\| \{\}, allowed, options\)/.test(EXTRA) &&
-    /renderTrendLiveChart\(trend\.weeks, trend\)/.test(EXTRA) &&
-    /mountTrendLiveChart\(trend\.weeks, trend\)/.test(EXTRA) &&
-    /destroyChartsIn\(chartsBox\)/.test(EXTRA) &&
-    /renderDashboardCharts\(state\.charts, \{ charts: allowed \}\)/.test(EXTRA),
+  /renderDashboardLiveCharts\(state\.charts, allowed\)/.test(EXTRA_ALL) &&
+    /mountDashboardLiveCharts\(state\.charts, allowed\)/.test(EXTRA_ALL) &&
+    /renderStandardsLiveChart\(state\.analysis \|\| \{\}, allowed, options\)/.test(EXTRA_ALL) &&
+    /mountStandardsLiveChart\(state\.analysis \|\| \{\}, allowed, options\)/.test(EXTRA_ALL) &&
+    /renderTrendLiveChart\(trend\.weeks, trend\)/.test(EXTRA_ALL) &&
+    /mountTrendLiveChart\(trend\.weeks, trend\)/.test(EXTRA_ALL) &&
+    /destroyChartsIn\(chartsBox\)/.test(EXTRA_ALL) &&
+    /renderDashboardCharts\(state\.charts, \{ charts: allowed \}\)/.test(EXTRA_ALL),
 );
 
 check(

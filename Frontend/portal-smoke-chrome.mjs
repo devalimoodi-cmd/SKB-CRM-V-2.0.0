@@ -525,6 +525,37 @@ const run = async () => {
     `exceptions=${exceptions.length} consoleErrors=${consoleErrors.length}`,
   );
 
+  // ===== نمای «داشبورد تحلیلی»: مسیر mixin جدا‌شده =====
+  await evaluate(`(() => { location.hash = "#/dashboard"; return true; })()`);
+  await new Promise((r) => setTimeout(r, 900));
+  const dashboardView = await evaluate(`(() => {
+    const service = window.portalService || {};
+    const panel = document.querySelector('[data-portal-panel="dashboard"]');
+    const body = document.getElementById("portalDashboardBody");
+    return {
+      visible: panel ? !panel.hidden : false,
+      len: body ? body.innerHTML.length : 0,
+      mixin: [
+        "loadDashboardTab",
+        "loadDashboardCharts",
+        "loadDashboardTrend",
+        "exportDashboardCsv",
+      ].filter((name) => typeof service[name] !== "function"),
+    };
+  })()`);
+  check(
+    "نمای «داشبورد تحلیلی» رندر می‌شود (متدهای mixin جدا‌شده)",
+    dashboardView.visible === true &&
+      dashboardView.len > 0 &&
+      dashboardView.mixin.length === 0,
+    `visible=${dashboardView.visible} len=${dashboardView.len} missing=${(dashboardView.mixin || []).join(",")}`,
+  );
+  check(
+    "پس از باز کردن داشبورد تحلیلی هم خطای کنسولی/استثنا نداریم",
+    exceptions.length === 0 && consoleErrors.length === 0,
+    `exceptions=${exceptions.length} consoleErrors=${consoleErrors.length}`,
+  );
+
   // ===== سرریز افقی در عرض‌های هدف =====
   // 🔒 اسکن واقعی: هر المانِ نمایان که از لبهٔ چپ/راست بیرون بزند، به‌جز
   //    المان‌های داخل نگه‌دارندهٔ اسکرول‌پذیر (جدول‌های overflow-x: auto) و

@@ -71,6 +71,9 @@ const FILES = {
   portalService: "Frontend/src/features/portal/portal.service.js",
   // ✅ موج ۱۳.۸ — تب‌های «پروفایل من» و «داشبورد تحلیلی» (mixin)
   portalExtra: "Frontend/src/features/portal/portal.extra.js",
+  // ✅ بازبینی UI — گروه «داشبورد تحلیلی» فایل جدا شد (همان mixin)
+  portalExtraDashboard:
+    "Frontend/src/features/portal/portal.extra.dashboard.js",
   portalCss: "Frontend/src/features/portal/portal.css",
   portalHtml: "Frontend/src/pages/portal.html",
   appService: "Frontend/src/core/services/app.service.js",
@@ -183,7 +186,7 @@ const SRC = {
   portalApi: read(FILES.portalApi),
   portalRenderer: read(FILES.portalRenderer),
   portalService: read(FILES.portalService),
-  portalExtra: read(FILES.portalExtra),
+  portalExtra: read(FILES.portalExtra) + "\n" + read(FILES.portalExtraDashboard),
   portalCss: read(FILES.portalCss),
   portalHtml: read(FILES.portalHtml),
   appService: read(FILES.appService),
