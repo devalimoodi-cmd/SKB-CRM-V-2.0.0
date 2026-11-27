@@ -641,6 +641,15 @@ body[data-layout="app"] #portalDenied.portal-page {
     display: none !important;
   }
 
+  /* ✅ مرز ۱۰۲۴: در همین عرض هم portal.nav.css (max-width:1024) و هم این
+     بلوک فعال می‌شوند؛ چون این فایل آخر لینک شده است، چیدمان سایدبار
+     برنده می‌شود. پس دکمهٔ همبرگری هم باید برود — وگرنه shell با
+     navOpen=true تلهٔ فوکوس را روی همان سایدبار فعال می‌کند و Tab
+     روی دسکتاپ/آی‌پد لنداسکیپ قفل می‌شود (کنترل مرده). */
+  .portal-nav__toggle {
+    display: none;
+  }
+
   .portal-nav__panel {
     position: static;
     z-index: auto;

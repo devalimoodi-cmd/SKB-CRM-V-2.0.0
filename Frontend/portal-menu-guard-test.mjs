@@ -126,6 +126,23 @@ check(
     /@media[^{]*max-width/.test(SRC.navCss),
 );
 
+check(
+  "بازبینی UI · مرز ۱۰۲۴px: با سایدبار، همبرگری و backdrop خاموش‌اند (ضد تلهٔ فوکوس)",
+  (() => {
+    // در ۱۰۲۴ هر دو بلوک nav.css (max-width) و app.css (min-width) فعال
+    // می‌شوند؛ چون app.css آخر لینک است سایدبار برنده است و دکمهٔ
+    // همبرگری باید خاموش شود، وگرنه shell تلهٔ فوکوس را روی سایدبار
+    // فعال می‌کند و Tab قفل می‌شود.
+    const appCss = read("Frontend/src/features/portal/portal.app.css");
+    const start = appCss.indexOf("@media (min-width: 1024px)");
+    const slice = start >= 0 ? appCss.slice(start, start + 4000) : "";
+    return (
+      /\.portal-nav__backdrop \{[\s\S]{0,60}?display: none/.test(slice) &&
+      /\.portal-nav__toggle \{[\s\S]{0,60}?display: none/.test(slice)
+    );
+  })(),
+);
+
 // اگر گارد در gate اجرا شود باید اسکریپت npm هم ثبت شده باشد
 const pkg = (() => {
   try {

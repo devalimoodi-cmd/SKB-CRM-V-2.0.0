@@ -269,23 +269,28 @@
 }
 
 /* ===== ریسپانسیو ===== */
+/* ✅ minmax(0, 1fr) و نه 1fr: ستون‌های گرید به‌طور پیش‌فرض
+   min-width: auto دارند و محتوای بلند/نشکستنی می‌تواند ستون را از عرض
+   صفحه بیرون بزند (grid blowout). با minmax(0,1fr) ستون‌ها حتماً
+   در عرض قابل دسترس می‌مانند و همان قاعده‌ای است که لایهٔ
+   ریسپانسیو برای KPIها استفاده کرده است. */
 @media (min-width: 768px) {
   .portal-kpis {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .portal-sections {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1200px) {
   .portal-kpis {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .portal-sections {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 /* ⚠️ موج ۱۳.۲۵ — این `}` جا افتاده بود و همهٔ قواعد بعدی (≈۲۰۹۵ خط،
@@ -2091,6 +2096,9 @@ div.portal-farm__item-row {
   display: flex;
   align-items: center;
   gap: 8px;
+  /* ✅ موبایل ۳۲۰–۳۶۰px: بدون wrap، برچسب + سلکتِ min-width:190px
+     از عرض کارت بیرون می‌زد و متن قطع می‌شد. */
+  flex-wrap: wrap;
   font-size: 0.78rem;
   color: var(--text-muted, #475569);
 }
@@ -2250,7 +2258,12 @@ div.portal-farm__item-row {
   border-radius: 9px;
 }
 .portal-completion__hint { font-size: 0.7rem; color: var(--text-muted, #94a3b8); }
-.portal-completion__table-wrap { overflow-x: auto; }
+.portal-completion__table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
 .portal-completion__table-wrap table { min-width: 620px; }
 .portal-completion__table-wrap input { width: 100%; padding: 5px 7px; border: 1px solid var(--border, #e2e8f0); border-radius: 7px; font-family: inherit; }
 .portal-completion__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

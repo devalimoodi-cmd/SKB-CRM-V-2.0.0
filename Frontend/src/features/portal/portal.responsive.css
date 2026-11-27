@@ -181,6 +181,21 @@ body:has(> .portal-page) {
   outline-offset: 2px;
 }
 
+/* ===== ۹.۵) فیلتر «انتخاب گله» در مدیریت هفتگی (۳۲۰–۴۸۰px) =====
+   سلکت min-width:190px دارد و برچسب کنارش؛ در ۳۲۰–۳۶۰px عرض کارت
+   کافی نیست ⇒ اجازهٔ کوچک‌شدن + تمام‌عرض‌شدن تا هیچ متنی قطع نشود. */
+@media (max-width: 480px) {
+  .portal-page .portal-week-plan__filter {
+    width: 100%;
+  }
+
+  .portal-page .portal-week-plan__filter select {
+    min-width: 0;
+    flex: 1 1 140px;
+    width: 100%;
+  }
+}
+
 /* ===== ۱۰) احترام به کاهش حرکت ===== */
 @media (prefers-reduced-motion: reduce) {
   .portal-page *,
