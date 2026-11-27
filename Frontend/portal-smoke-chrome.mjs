@@ -479,6 +479,29 @@ const run = async () => {
     `calls=${meCalls.length}`,
   );
 
+  // ===== نمای «پایان دوره»: مسیر سازنده‌های گزارش/کارت =====
+  await evaluate(`(() => { location.hash = "#/hatchery/completion"; return true; })()`);
+  await new Promise((r) => setTimeout(r, 900));
+  const completionView = await evaluate(`(() => {
+    const panel = document.querySelector('[data-portal-panel="completion"]');
+    const body = document.getElementById("portalCompletionBody");
+    return {
+      visible: panel ? !panel.hidden : false,
+      len: body ? body.innerHTML.length : 0,
+      err: window.__smokeErrors || 0,
+    };
+  })()`);
+  check(
+    "نمای «پایان دوره» رندر می‌شود (مسیر سازنده‌های گزارش)",
+    completionView.visible === true && completionView.len > 0,
+    `visible=${completionView.visible} len=${completionView.len}`,
+  );
+  check(
+    "پس از باز کردن نمای پایان دوره هم خطای کنسولی/استثنا نداریم",
+    exceptions.length === 0 && consoleErrors.length === 0,
+    `exceptions=${exceptions.length} consoleErrors=${consoleErrors.length}`,
+  );
+
   // ===== سرریز افقی در عرض‌های هدف =====
   // 🔒 اسکن واقعی: هر المانِ نمایان که از لبهٔ چپ/راست بیرون بزند، به‌جز
   //    المان‌های داخل نگه‌دارندهٔ اسکرول‌پذیر (جدول‌های overflow-x: auto) و
