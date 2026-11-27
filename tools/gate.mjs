@@ -70,6 +70,8 @@ const STEPS = [
   'test:portal-polish',
   'test:portal-ui',
   'test:portal-app',
+  // behavioral smoke test over Chrome/CDP; self-skips when Chrome is absent
+  'test:portal-smoke',
   'test:portal-tickets',
   'test:registration',
   'test:api-base',

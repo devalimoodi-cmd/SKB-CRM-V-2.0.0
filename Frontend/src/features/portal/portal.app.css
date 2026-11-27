@@ -41,6 +41,10 @@ body[data-layout="app"] #portalDenied.portal-page {
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  /* ✅ ستون ضمنی گرید هم صریح minmax(0,1fr) است (هم‌قاعده با سایر
+     گریدهای پورتال): ستون auto می‌توانست به max-content فرزندان
+     بزرگ‌تر شود و با overflow:hidden، محتوا به‌جای اسکرول «بریده» شود. */
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   background: var(--bg-body);
 }

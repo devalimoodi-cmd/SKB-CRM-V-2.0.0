@@ -35,6 +35,7 @@
     "test:portal-polish": "node portal-wave1325-test.mjs",
     "test:portal-ui": "node portal-ui-test.mjs",
     "test:portal-app": "node portal-app-shell-test.mjs",
+    "test:portal-smoke": "node portal-smoke-chrome.mjs",
     "test:portal-tickets": "node ../Backend/portal-tickets-test.mjs",
     "test:registration": "node registration-guard-test.mjs",
     "test:api-base": "node api-base-test.mjs",

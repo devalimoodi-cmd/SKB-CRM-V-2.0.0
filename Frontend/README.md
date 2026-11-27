@@ -625,9 +625,26 @@ await loaderService.hydrate(container);
 ### ۵) گاردها
 
 `test:cache` (فشرده‌سازی + CSP/nonce + HSTS)، `test:portal-charts` (بارگذاری تنبل)،
-`test:customer-portal` (escape یکسان)، `test:portal-menu` (ترتیب ماژول‌ها)،
+`test:customer-portal` (escape یکسان)، `test:portal-menu` (ترتیب ماژول‌ها + مرز ۱۰۲۴px)،
 `test:portal-wave1325` (نبود هندلر inline/`aria-selected`)، `test:api-base`
 (تایم‌اوت/تلاش دوباره)، `test:pwa` (چوک‌پوینت واحد تزریق).
+
+### ۶) تست دودی رفتاری با Chrome (`npm run test:portal-smoke`)
+
+گاردهای بالا **متن** فایل را می‌سنجند؛ یک رگرسیون رفتاری (مثل شکستن import/export یا
+حذف یک تابع) را نمی‌بینند. jsdom هم پورتال را بوت نمی‌کند (ماژول‌های ES را اجرا نمی‌کند)،
+پس `portal-smoke-chrome.mjs` همان کار را با **Chrome/Edge نصب‌شده** و پروتکل DevTools
+انجام می‌دهد — بدون هیچ وابستگی npm:
+
+- سرور فرانت را روی پورت موقت بالا می‌آورد و `/api/*` را با **دادهٔ ساختگی** پاسخ می‌دهد
+  (کلیدهای مجوز از کاتالوگ واقعی `Backend/config/permissions.js` گرفته می‌شوند).
+- تضمین می‌کند: بوت تا `data-portal-state="ready"` بدون استثنا/خطای کنسول، رندر نام مشتری،
+  ساخته‌شدن منوی مجاز، پنل تبِ بسته پنهان و **صفر درخواست** برای تبِ بسته،
+  و `/api/portal/me` دقیقاً یک‌بار.
+- در عرض‌های ۳۶۰/۳۹۰/۴۱۴/۷۶۸/۱۰۲۴ اسکن می‌کند که هیچ المانِ نمایانی از viewport
+  بیرون نزند و سند اسکرول افقی نداشته باشد.
+- اگر Chrome/Edge پیدا نشود `SKIP` می‌دهد و exit=0 است (`SMOKE_STRICT=1` آن را سخت می‌کند).
+  در `tools/gate.mjs` هم ثبت شده است.
 
 ---
 
