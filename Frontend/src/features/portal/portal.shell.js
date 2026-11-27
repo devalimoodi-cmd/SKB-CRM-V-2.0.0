@@ -440,7 +440,7 @@ export const portalShellMixin = {
     if (bottomNav) {
       bottomNav.addEventListener("click", (event) => {
         const link = event.target.closest("[data-portal-route]");
-        if (!link) return null;
+        if (!link || link.getAttribute("aria-disabled") === "true") return null;
         event.preventDefault();
         return this.goToRoute(link.getAttribute("data-portal-route"));
       });
@@ -451,7 +451,7 @@ export const portalShellMixin = {
     if (main) {
       main.addEventListener("click", (event) => {
         const link = event.target.closest("[data-portal-route]");
-        if (!link) return null;
+        if (!link || link.getAttribute("aria-disabled") === "true") return null;
         event.preventDefault();
         return this.goToRoute(link.getAttribute("data-portal-route"));
       });
@@ -464,7 +464,7 @@ export const portalShellMixin = {
       // هم انجام دهد و ورودی تاریخچهٔ تکراری نسازد)
       list.addEventListener("click", (event) => {
         const link = event.target.closest("[data-portal-route]");
-        if (!link) return null;
+        if (!link || link.getAttribute("aria-disabled") === "true") return null;
         event.preventDefault();
         return this.goToRoute(link.getAttribute("data-portal-route"));
       });

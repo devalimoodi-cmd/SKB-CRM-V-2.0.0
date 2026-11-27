@@ -340,6 +340,8 @@ class PortalService {
       tabs.addEventListener("click", (event) => {
         const button = event.target.closest("[data-portal-tab]");
         if (!button || button.disabled) return;
+        // ✅ تبِ بسته با aria-disabled علامت می‌خورد (نه disabled روی <a>)
+        if (button.getAttribute("aria-disabled") === "true") return;
         // ✅ ۱۳.۱۷: لینک‌های ناوبری (data-portal-route) را پوستهٔ shell
         //    مدیریت می‌کند (hash routing) — این‌جا فقط تب‌های کلاسیک.
         if (button.hasAttribute && button.hasAttribute("data-portal-route")) {
@@ -628,8 +630,20 @@ class PortalService {
 
   // تب‌ها فقط وقتی «پروندهٔ متصل» داریم معنا دارند
   setTabsEnabled(enabled) {
-    this.all("[data-portal-tab]").forEach((button) => {
-      button.disabled = !enabled;
+    // ✅ <a> صفت disabled ندارد؛ انتساب `node.disabled` فقط یک expando
+    //    بی‌اثر می‌ساخت (نه فوکوس را می‌گرفت، نه کلیک را می‌بست).
+    //    حالتِ بسته با aria-disabled + tabindex=-1 + کلاس is-disabled اعلام
+    //    می‌شود و همین صفت در bindTabs و در پوستهٔ ناوبری سنجیده می‌شود.
+    this.all("[data-portal-tab]").forEach((node) => {
+      if (enabled) {
+        node.removeAttribute("aria-disabled");
+        node.removeAttribute("tabindex");
+        node.classList.remove("is-disabled");
+        return;
+      }
+      node.setAttribute("aria-disabled", "true");
+      node.setAttribute("tabindex", "-1");
+      node.classList.add("is-disabled");
     });
     const tabs = this.el("portalTabs");
     if (tabs) tabs.hidden = !enabled;

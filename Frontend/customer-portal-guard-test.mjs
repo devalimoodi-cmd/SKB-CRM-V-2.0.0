@@ -1086,6 +1086,22 @@ check(
 );
 
 check(
+  "بازبینی UI · تبِ بسته با aria-disabled + tabindex=-1 اعلام می‌شود (نه disabled روی <a>)",
+  /setAttribute\("aria-disabled", "true"\)/.test(SRC.portalService) &&
+    /setAttribute\("tabindex", "-1"\)/.test(SRC.portalService) &&
+    !/\.disabled = !enabled/.test(SRC.portalService) &&
+    /aria-disabled/.test(
+      read("Frontend/src/features/portal/portal.shell.js"),
+    ) &&
+    /\.portal-nav__link\.is-disabled/.test(
+      read("Frontend/src/features/portal/portal.nav.css"),
+    ) &&
+    /\.portal-bottomnav__item\.is-disabled/.test(
+      read("Frontend/src/features/portal/portal.app.css"),
+    ),
+);
+
+check(
   "۱۳.۲۱ · صفحهٔ پورتال: تب‌ها و پنل‌های دادهٔ کامل (فقط خواندنی) موجودند",
   [
     'id="portalTabs"',

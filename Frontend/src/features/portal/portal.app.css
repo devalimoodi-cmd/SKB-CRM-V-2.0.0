@@ -192,6 +192,12 @@ body[data-layout="app"] #portalDenied.portal-page {
   color: var(--primary);
 }
 
+/* ✅ حالتِ «بسته»: پایین‌ترین نوار هم همان قاعدهٔ لینک‌ها را دارد */
+.portal-bottomnav__item.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .portal-bottomnav__item.is-active,
 .portal-bottomnav__item[aria-current="page"] {
   color: var(--primary);

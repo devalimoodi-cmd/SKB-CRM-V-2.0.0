@@ -146,6 +146,14 @@
   display: none;
 }
 
+/* ✅ حالتِ «بسته» (بدون پروندهٔ متصل): <a> صفت disabled ندارد،
+   پس همان کلاس/aria است که ظاهر و رفتار را می‌بندد. */
+.portal-nav__link.is-disabled,
+.portal-nav__sublink.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 /* زیرمنوها */
 .portal-nav__sub {
   margin: 2px 0 6px;
