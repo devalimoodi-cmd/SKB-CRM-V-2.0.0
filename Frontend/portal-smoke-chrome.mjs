@@ -469,6 +469,23 @@ const run = async () => {
     `bound=${binders.bound} missing=${(binders.missing || []).join(",")}`,
   );
 
+  // ===== خواننده‌های فرم درون‌خطی (mixin جدا‌شده از portal.farm.js) =====
+  const farmReaders = await evaluate(`(() => {
+    const service = window.portalService || {};
+    return [
+      "readFarmInputs",
+      "readFarmMulti",
+      "readFarmExtraHalls",
+      "readFarmItems",
+      "farmFormError",
+    ].filter((name) => typeof service[name] !== "function");
+  })()`);
+  check(
+    "خواننده‌های فرم درون‌خطی روی سرویس وصل شده‌اند (mixin جدا‌شده)",
+    farmReaders.length === 0,
+    `missing=${(farmReaders || []).join(",")}`,
+  );
+
   // ===== تبِ بسته (کلید محتوایی) هیچ درخواستی نمی‌رود =====
   // منو باز است ولی `customer.portal.halls` در payload نیست ⇒ activateTab
   // باید بدون هیچ درخواستی رد شود.

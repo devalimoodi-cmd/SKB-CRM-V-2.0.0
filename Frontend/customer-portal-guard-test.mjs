@@ -71,6 +71,8 @@ const FILES = {
   portalService: "Frontend/src/features/portal/portal.service.js",
   // ✅ موج ۱۳.۸ — تب‌های «پروفایل من» و «داشبورد تحلیلی» (mixin)
   portalExtra: "Frontend/src/features/portal/portal.extra.js",
+  // ✅ بازبینی UI — هلپرهای فرم درون‌خطی از portal.farm.js جدا شدند
+  portalFarmReaders: "Frontend/src/features/portal/portal.farm.readers.js",
   // ✅ بازبینی UI — گروه «داشبورد تحلیلی» فایل جدا شد (همان mixin)
   portalExtraDashboard:
     "Frontend/src/features/portal/portal.extra.dashboard.js",
@@ -214,7 +216,8 @@ const SRC = {
   portalDashboardController: read(FILES.portalDashboardController),
   dashboardScope: read(FILES.dashboardScope),
   // ✅ موج ۱۳.۱۱ — «درخواست‌های فارم» (الگوی ب)
-  portalFarm: read(FILES.portalFarm),
+  // ✅ «farm» = چرخهٔ فرم + خواننده‌های فرم (یک واحد معنایی)
+  portalFarm: read(FILES.portalFarm) + "\n" + read(FILES.portalFarmReaders),
   portalFarmRenderer: read(FILES.portalFarmRenderer),
   // ✅ موج ۱۳.۱۵
   portalFarmRules: read(FILES.portalFarmRules),

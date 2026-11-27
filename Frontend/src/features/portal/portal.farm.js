@@ -29,7 +29,6 @@ import {
 import {
   FARM_DEFAULT_TYPE,
   FARM_FORM_GROUPS,
-  FARM_MAX_ID_LIST_ITEMS,
   FARM_MAX_LIST_ITEMS,
   farmDefaultTypeOfPanel,
   farmFieldId,
@@ -49,10 +48,12 @@ import {
   weekPlanFor,
   weeklyDateError,
 } from "./portal.farm.weeks.js";
-import { initPortalDatepickers, readPortalDate } from "./portal.datepicker.js";
+import { initPortalDatepickers } from "./portal.datepicker.js";
 import { notificationService } from "../../core/services/notification.service.js";
 // برای واگذاری بارگذاری تب‌های دیگر (پروفایل/داشبورد/مدارک)
 import { portalDocumentsMixin } from "./portal.documents.js";
+// ✅ بازبینی UI — خواننده‌های فرم درون‌خطی (فایل جدا، همان mixin)
+import { portalFarmReadersMixin } from "./portal.farm.readers.js";
 
 // ثبت در همان رجیستری تب‌های خاص (portal.service آن را Object.assign
 // می‌کند) ⇒ چرخهٔ پنهان‌سازی/فعال‌سازی و ALL_TAB_KEYS بدون تغییر دوم.
@@ -1111,98 +1112,6 @@ export const portalFarmMixin = {
     this.renderFarm();
   },
 
-  // ===== خواندن مقدار فرم (بدون <form>) =====
-  readFarmInputs() {
-    const input = {};
-
-    farmSpecOf(this.farm.activeType).forEach((field) => {
-      if (field.type === "multi") {
-        input[field.key] = this.readFarmMulti(field.key);
-        return;
-      }
-      if (field.type === "hall_multi") {
-        input[field.key] = this.readFarmExtraHalls();
-        return;
-      }
-      if (field.type === "items") {
-        input[field.key] = this.readFarmItems();
-        return;
-      }
-      if (field.type === "radio") {
-        const body = this.el("portalFarmBody");
-        const checked = body
-          ? body.querySelector(`[data-farm-radio="${field.key}"] input:checked`)
-          : null;
-        input[field.key] = checked ? checked.value : "";
-        return;
-      }
-
-      const node = this.el(farmFieldId(field.key));
-      if (!node) return;
-      if (field.type === "check") {
-        input[field.key] = Boolean(node.checked);
-        return;
-      }
-      if (field.type === "date") {
-        input[field.key] = readPortalDate(node);
-        return;
-      }
-      input[field.key] = node.value;
-    });
-
-    return input;
-  },
-
-  // پنج گروه شناسهٔ هفتگی
-  readFarmMulti(key) {
-    const body = this.el("portalFarmBody");
-    if (!body) return [];
-    return [...body.querySelectorAll(`[data-farm-multi="${key}"] input:checked`)]
-      .map((node) => node.getAttribute("data-farm-multi-value"))
-      .slice(0, FARM_MAX_ID_LIST_ITEMS);
-  },
-
-  // سالن‌های اضافی جوجه‌ریزی (هر سالن + تعداد جوجه)
-  readFarmExtraHalls() {
-    const body = this.el("portalFarmBody");
-    if (!body) return [];
-    return [...body.querySelectorAll("[data-farm-extra-hall]")]
-      .filter((node) => node.checked)
-      .map((node) => {
-        const hallId = node.getAttribute("data-farm-extra-hall");
-        const count = body.querySelector(
-          `[data-farm-extra-count="${hallId}"]`,
-        );
-        return {
-          hall_id: hallId,
-          total_chicks_count: count ? count.value : "",
-        };
-      })
-      .slice(0, FARM_MAX_LIST_ITEMS);
-  },
-
-  // ردیف‌های تجهیزات (هم‌ترتیب کلیدها با farmItemsOf برای مقایسه)
-  readFarmItems() {
-    const body = this.el("portalFarmBody");
-    if (!body) return [];
-
-    return [...body.querySelectorAll("[data-farm-items] [data-farm-item-row]")].map(
-      (row) => {
-        const read = (key) => {
-          const node = row.querySelector(`[data-farm-item-field="${key}"]`);
-          return node ? String(node.value || "").trim() : "";
-        };
-        return {
-          category: read("category"),
-          type_id: read("type_id"),
-          quantity: read("quantity"),
-          spec: read("spec"),
-          size: read("size"),
-          capacity: read("capacity"),
-        };
-      },
-    );
-  },
 
   // ===== اعتبارسنجی سبک سمت کلاینت (سرور مستقل همان را دارد) =====
   farmFormError() {
@@ -1406,7 +1315,10 @@ export const portalFarmMixin = {
   farmTypes() {
     return FARM_REQUEST_TYPES.map((item) => ({ ...item }));
   },
-};
+}
+// ✅ بازبینی UI — خواننده‌های فرم در فایل جدا هستند؛ همین‌جا روی همان
+//    mixin سوار می‌شوند (⚠️ باید بعد از تعریف portalFarmMixin باشد).
+Object.assign(portalFarmMixin, portalFarmReadersMixin);;
 
 // متدهای این فایل روی PortalService.prototype سوار می‌شوند
 // ⚠️ ترتیب مهم است: بعد از applyPortalDocuments اجرا شود تا
