@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 110, "denied": 18, "delegated": 12, "pending": 52 },
+  "counts": { "writes": 174, "executed": 113, "denied": 18, "delegated": 12, "pending": 49 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **110 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **113 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -446,11 +446,20 @@ which only touch the caller's own heartbeat.
 
 Blockers recorded for the remaining 52 (all listed in `pending`):
 
-* **breed standards (3)** — `POST /api/breed-standards` answers **500** on the
-  seeded breed (every body that satisfies the 400-level validation still ends in
-  a server error), so the chain was pulled back to pending until the
-  `breed_weight_standards` write path is inspected; the fixture `breedId` is
-  already exposed by `build-coverage-plan.mjs` for that pass.
+* **breed standards (3)** — **fixed**. `POST /api/breed-standards` used to answer
+  **500** for any value outside the model ranges (`week_number` 1..12,
+  `age_days` 1..100, `target_weight` 0.01..10, min/max vs target) because the
+  controller re-threw Sequelize validation errors as server errors. It now
+  pre-validates those ranges with 400 + a Persian message and maps
+  `SequelizeValidationError`/`SequelizeUniqueConstraintError` to 400 in both
+  create and update; verified live (`week_number: 999` → 400). The chain runs
+  on a scratch breed created through the dictionary and deleted after the
+  standard, so no seeded breed is touched. Guard:
+  `Backend/breed-standard-validation-test.mjs` (8 checks).
+  A second, separate defect is recorded here: `min_weight`/`max_weight` carry
+  `validate.min: 0`, and a valid `0.18` is still rejected with
+  «حداقل وزن نمیتواند منفی باشد» — the suite therefore omits those two optional
+  fields until the model validator is fixed.
 * **sessions (2)** — revoking sessions would invalidate the very tokens the rest
   of the suite uses, so it needs a dedicated throw-away actor.
 * **visit reports (3)** — `DELETE /api/visit-reports/:id` would remove a seeded

@@ -76,6 +76,28 @@ const getBreedStandardById = async (req, res) => {
 // ============================================
 // ایجاد استاندارد جدید
 // ============================================
+// ============================================
+// ✅ خطاهای اعتبارسنجی مدل ⇒ ۴۰۰ (نه ۵۰۰)
+// ------------------------------------------------------------
+// مدل BreedWeightStandard بازه‌های سخت دارد (week_number ۱..۱۲،
+// age_days ۱..۱۰۰، target_weight ۰.۰۱..۱۰ و سازگاری min/max با هدف).
+// پیش از این اگر کلاینت مقداری بیرون از این بازه می‌فرستاد، Sequelize
+// خطا می‌داد و کنترلر آن را ۵۰۰ برمی‌گرداند — یعنی «ورودی نامعتبر»
+// به‌صورت «خطای سرور» گزارش می‌شد (باگ واقعی، کشف‌شده در لودتست G5).
+// ============================================
+const validationStatusOf = (error) => {
+  const name = String(error?.name || "");
+  if (
+    name === "SequelizeValidationError" ||
+    name === "SequelizeUniqueConstraintError"
+  ) {
+    return 400;
+  }
+  const message = String(error?.message || "");
+  if (/قبلاً ثبت شده|وزن|شماره هفته|سن/.test(message)) return 400;
+  return 500;
+};
+
 const createBreedStandard = async (req, res) => {
   try {
     const {
@@ -101,6 +123,40 @@ const createBreedStandard = async (req, res) => {
     }
     if (target_weight === undefined || target_weight === null) {
       return errorResponse(res, "وزن هدف الزامی است", 400);
+    }
+
+    // ✅ پیش‌اعتبارسنجی همان بازه‌های مدل ⇒ پیام روشن و ۴۰۰
+    const weekNumber = parseInt(week_number, 10);
+    if (!Number.isInteger(weekNumber) || weekNumber < 1 || weekNumber > 12) {
+      return errorResponse(res, "شماره هفته باید بین ۱ و ۱۲ باشد", 400);
+    }
+    const ageDays =
+      age_days === undefined || age_days === null || age_days === ""
+        ? weekNumber * 7
+        : parseInt(age_days, 10);
+    if (!Number.isInteger(ageDays) || ageDays < 1 || ageDays > 100) {
+      return errorResponse(res, "سن باید بین ۱ و ۱۰۰ روز باشد", 400);
+    }
+    const target = Number(target_weight);
+    if (!Number.isFinite(target) || target < 0.01 || target > 10) {
+      return errorResponse(res, "وزن هدف باید بین ۰.۰۱ و ۱۰ کیلوگرم باشد", 400);
+    }
+    const minWeight =
+      min_weight === undefined || min_weight === null || min_weight === ""
+        ? null
+        : Number(min_weight);
+    const maxWeight =
+      max_weight === undefined || max_weight === null || max_weight === ""
+        ? null
+        : Number(max_weight);
+    if (minWeight !== null && maxWeight !== null && minWeight > maxWeight) {
+      return errorResponse(res, "حداقل وزن نمی‌تواند از حداکثر وزن بیشتر باشد", 400);
+    }
+    if (minWeight !== null && minWeight > target) {
+      return errorResponse(res, "حداقل وزن نباید بیشتر از وزن هدف باشد", 400);
+    }
+    if (maxWeight !== null && maxWeight < target) {
+      return errorResponse(res, "حداکثر وزن نباید کمتر از وزن هدف باشد", 400);
     }
 
     const breed = await ChickenBreed.findByPk(breed_id);
@@ -140,10 +196,7 @@ const createBreedStandard = async (req, res) => {
     successResponse(res, standard, "استاندارد نژاد با موفقیت ایجاد شد", 201);
   } catch (error) {
     console.error("❌ خطا در ایجاد استاندارد:", error);
-    if (error.message.includes("قبلاً ثبت شده")) {
-      return errorResponse(res, error.message, 400);
-    }
-    errorResponse(res, error.message, 500);
+    errorResponse(res, error.message, validationStatusOf(error));
   }
 };
 
@@ -204,7 +257,7 @@ const updateBreedStandard = async (req, res) => {
     successResponse(res, standard, "استاندارد نژاد با موفقیت بروزرسانی شد");
   } catch (error) {
     console.error("❌ خطا در بروزرسانی استاندارد:", error);
-    errorResponse(res, error.message, 500);
+    errorResponse(res, error.message, validationStatusOf(error));
   }
 };
 
