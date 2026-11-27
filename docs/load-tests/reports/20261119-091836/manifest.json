@@ -1212,12 +1212,12 @@
       "ok": true,
       "suite": "03-write-classes",
       "counts": {
-        "total": 97,
-        "passed": 97,
+        "total": 108,
+        "passed": 108,
         "failed": 0,
         "crossTenantLeaks": 0,
         "mismatches": 0,
-        "absent": 1
+        "absent": 2
       },
       "k6ExitCode": 0
     }
@@ -1304,7 +1304,7 @@
     "bulkCustomers": 10000,
     "bulkWeekly": 100000
   },
-  "updatedAt": "2026-11-27T13:37:24.296Z",
+  "updatedAt": "2026-11-27T13:52:28.844Z",
   "invariants": {
     "dbRowsLeftAfterCleanup": 4949,
     "filesLeftAfterCleanup": 240

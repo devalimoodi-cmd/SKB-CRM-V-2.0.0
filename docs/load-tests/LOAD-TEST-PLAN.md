@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 97, "denied": 18, "delegated": 12, "pending": 65 },
+  "counts": { "writes": 174, "executed": 108, "denied": 18, "delegated": 12, "pending": 54 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **97 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **108 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -433,7 +433,18 @@ version, plus `PUT /api/site-content/page.help` + its reset and
 observable without changing behaviour). Residue check: 0 release rows, 0 items,
 `page.help` inactive (defaults) and `loader_style = classic`.
 
-The 65 remaining writes are listed in `pending`: suggestions,
+Batch 2 (11 more cases, verified 108/108 in the same run): the customer
+suggestion chain (create as c0001 → reply → mark read → admin reply as sa →
+patch status → delete) and the bookmark chain (create → patch → status=completed
+→ delete) plus `DELETE /api/dashboard/flock/:flockId/hide` on a seeded flock.
+`DELETE /api/suggestions/:id/messages/:messageId` stays pending: no response
+exposes a message id, so it needs a dedicated capture in a later pass. Residue:
+0 suggestions, 0 messages, 0 bookmarks.
+
+The 54 remaining writes are listed in `pending`: breed weight standards,
+weekly management, chick placements, flocks, flock completions, visit reports,
+portal requests, sessions, presence, unit experts, staff users and the
+registration queues,
 staff users, registrations (public + approval queue), weekly management,
 placements/flocks, flock completions, visit reports, app settings, presence,
 sessions, bookmarks, breed standards, site content and portal requests.

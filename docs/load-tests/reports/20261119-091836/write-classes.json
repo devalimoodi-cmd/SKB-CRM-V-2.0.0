@@ -2,23 +2,33 @@
   "schemaVersion": 1,
   "runId": "20261119-091836",
   "suite": "03-write-classes",
-  "generatedAt": "2026-11-27T13:37:24.282Z",
+  "generatedAt": "2026-11-27T13:52:28.826Z",
   "baseUrl": "http://127.0.0.1:5100",
   "k6": {
     "exitCode": 0,
     "bin": "k6"
   },
   "counts": {
-    "total": 97,
-    "passed": 97,
+    "total": 108,
+    "passed": 108,
     "failed": 0,
     "crossTenantLeaks": 0,
     "mismatches": 0,
-    "absent": 1
+    "absent": 2
   },
   "failures": [],
   "mismatches": [],
   "absentCases": [
+    {
+      "id": "DELETE /api/dashboard/flock/:flockId/hide",
+      "actor": "sa",
+      "url": "/api/dashboard/flock/20325/hide",
+      "expect": [
+        200
+      ],
+      "status": 404,
+      "note": null
+    },
     {
       "id": "POST /api/dashboard/send-bulk-sms",
       "actor": "ex1",
@@ -51,7 +61,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 303
+      "ms": 51
     },
     {
       "id": "PUT /api/dictionary/hall-types/:id",
@@ -60,7 +70,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/hall-types/6",
+      "url": "/api/dictionary/hall-types/8",
       "expect": [
         200
       ],
@@ -70,7 +80,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 51
+      "ms": 56
     },
     {
       "id": "DELETE /api/dictionary/hall-types/:id",
@@ -79,7 +89,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/hall-types/6",
+      "url": "/api/dictionary/hall-types/8",
       "expect": [
         200
       ],
@@ -89,7 +99,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 32
+      "ms": 39
     },
     {
       "id": "POST /api/dictionary/chick-sources",
@@ -111,7 +121,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 37
+      "ms": 49
     },
     {
       "id": "PUT /api/dictionary/chick-sources/:id",
@@ -120,7 +130,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/chick-sources/7",
+      "url": "/api/dictionary/chick-sources/9",
       "expect": [
         200
       ],
@@ -130,7 +140,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 37
+      "ms": 42
     },
     {
       "id": "DELETE /api/dictionary/chick-sources/:id",
@@ -139,7 +149,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/chick-sources/7",
+      "url": "/api/dictionary/chick-sources/9",
       "expect": [
         200
       ],
@@ -149,7 +159,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 33
+      "ms": 40
     },
     {
       "id": "POST /api/dictionary/chicken-breeds",
@@ -171,7 +181,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 34
+      "ms": 41
     },
     {
       "id": "PUT /api/dictionary/chicken-breeds/:id",
@@ -180,7 +190,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/chicken-breeds/7",
+      "url": "/api/dictionary/chicken-breeds/9",
       "expect": [
         200
       ],
@@ -190,7 +200,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 35
+      "ms": 45
     },
     {
       "id": "DELETE /api/dictionary/chicken-breeds/:id",
@@ -199,7 +209,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/chicken-breeds/7",
+      "url": "/api/dictionary/chicken-breeds/9",
       "expect": [
         200
       ],
@@ -209,7 +219,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 67
+      "ms": 47
     },
     {
       "id": "POST /api/dictionary/cooling-systems",
@@ -231,7 +241,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 34
+      "ms": 52
     },
     {
       "id": "PUT /api/dictionary/cooling-systems/:id",
@@ -240,7 +250,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/cooling-systems/6",
+      "url": "/api/dictionary/cooling-systems/8",
       "expect": [
         200
       ],
@@ -250,7 +260,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 34
+      "ms": 41
     },
     {
       "id": "DELETE /api/dictionary/cooling-systems/:id",
@@ -259,7 +269,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/cooling-systems/6",
+      "url": "/api/dictionary/cooling-systems/8",
       "expect": [
         200
       ],
@@ -269,7 +279,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 29
+      "ms": 32
     },
     {
       "id": "POST /api/dictionary/diseases",
@@ -291,7 +301,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 35
+      "ms": 41
     },
     {
       "id": "PUT /api/dictionary/diseases/:id",
@@ -300,7 +310,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/diseases/6",
+      "url": "/api/dictionary/diseases/8",
       "expect": [
         200
       ],
@@ -310,7 +320,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 31
+      "ms": 50
     },
     {
       "id": "DELETE /api/dictionary/diseases/:id",
@@ -319,7 +329,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/diseases/6",
+      "url": "/api/dictionary/diseases/8",
       "expect": [
         200
       ],
@@ -329,7 +339,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 45
+      "ms": 44
     },
     {
       "id": "POST /api/dictionary/feed-types",
@@ -351,7 +361,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 32
+      "ms": 37
     },
     {
       "id": "PUT /api/dictionary/feed-types/:id",
@@ -360,7 +370,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/feed-types/6",
+      "url": "/api/dictionary/feed-types/8",
       "expect": [
         200
       ],
@@ -370,7 +380,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 31
+      "ms": 43
     },
     {
       "id": "DELETE /api/dictionary/feed-types/:id",
@@ -379,7 +389,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/feed-types/6",
+      "url": "/api/dictionary/feed-types/8",
       "expect": [
         200
       ],
@@ -389,7 +399,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 36
+      "ms": 44
     },
     {
       "id": "POST /api/dictionary/feeder-types",
@@ -411,7 +421,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 30
+      "ms": 44
     },
     {
       "id": "PUT /api/dictionary/feeder-types/:id",
@@ -420,7 +430,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/feeder-types/6",
+      "url": "/api/dictionary/feeder-types/8",
       "expect": [
         200
       ],
@@ -430,7 +440,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 32
+      "ms": 39
     },
     {
       "id": "DELETE /api/dictionary/feeder-types/:id",
@@ -439,7 +449,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/feeder-types/6",
+      "url": "/api/dictionary/feeder-types/8",
       "expect": [
         200
       ],
@@ -449,7 +459,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 30
+      "ms": 34
     },
     {
       "id": "POST /api/dictionary/floor-types",
@@ -471,7 +481,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 29
+      "ms": 36
     },
     {
       "id": "PUT /api/dictionary/floor-types/:id",
@@ -480,7 +490,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/floor-types/6",
+      "url": "/api/dictionary/floor-types/8",
       "expect": [
         200
       ],
@@ -490,7 +500,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 31
+      "ms": 37
     },
     {
       "id": "DELETE /api/dictionary/floor-types/:id",
@@ -499,7 +509,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/floor-types/6",
+      "url": "/api/dictionary/floor-types/8",
       "expect": [
         200
       ],
@@ -509,7 +519,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 39
+      "ms": 26
     },
     {
       "id": "POST /api/dictionary/heating-systems",
@@ -531,7 +541,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 30
+      "ms": 33
     },
     {
       "id": "PUT /api/dictionary/heating-systems/:id",
@@ -540,7 +550,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/heating-systems/6",
+      "url": "/api/dictionary/heating-systems/8",
       "expect": [
         200
       ],
@@ -550,7 +560,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 33
+      "ms": 35
     },
     {
       "id": "DELETE /api/dictionary/heating-systems/:id",
@@ -559,7 +569,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/heating-systems/6",
+      "url": "/api/dictionary/heating-systems/8",
       "expect": [
         200
       ],
@@ -569,7 +579,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 27
+      "ms": 32
     },
     {
       "id": "POST /api/dictionary/lighting-systems",
@@ -591,7 +601,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 31
+      "ms": 36
     },
     {
       "id": "PUT /api/dictionary/lighting-systems/:id",
@@ -600,7 +610,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/lighting-systems/6",
+      "url": "/api/dictionary/lighting-systems/8",
       "expect": [
         200
       ],
@@ -619,7 +629,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/lighting-systems/6",
+      "url": "/api/dictionary/lighting-systems/8",
       "expect": [
         200
       ],
@@ -629,7 +639,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 28
+      "ms": 31
     },
     {
       "id": "POST /api/dictionary/medicines",
@@ -651,7 +661,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 35
+      "ms": 36
     },
     {
       "id": "PUT /api/dictionary/medicines/:id",
@@ -660,7 +670,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/medicines/6",
+      "url": "/api/dictionary/medicines/8",
       "expect": [
         200
       ],
@@ -670,7 +680,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 37
+      "ms": 33
     },
     {
       "id": "DELETE /api/dictionary/medicines/:id",
@@ -679,7 +689,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/medicines/6",
+      "url": "/api/dictionary/medicines/8",
       "expect": [
         200
       ],
@@ -689,7 +699,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 38
+      "ms": 35
     },
     {
       "id": "POST /api/dictionary/suggestion-types",
@@ -711,7 +721,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 32
+      "ms": 33
     },
     {
       "id": "PUT /api/dictionary/suggestion-types/:id",
@@ -720,7 +730,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/suggestion-types/6",
+      "url": "/api/dictionary/suggestion-types/8",
       "expect": [
         200
       ],
@@ -739,7 +749,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/suggestion-types/6",
+      "url": "/api/dictionary/suggestion-types/8",
       "expect": [
         200
       ],
@@ -749,7 +759,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 37
+      "ms": 33
     },
     {
       "id": "POST /api/dictionary/vaccines",
@@ -771,7 +781,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 36
+      "ms": 35
     },
     {
       "id": "PUT /api/dictionary/vaccines/:id",
@@ -780,7 +790,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/vaccines/6",
+      "url": "/api/dictionary/vaccines/8",
       "expect": [
         200
       ],
@@ -799,7 +809,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/vaccines/6",
+      "url": "/api/dictionary/vaccines/8",
       "expect": [
         200
       ],
@@ -809,7 +819,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 39
+      "ms": 46
     },
     {
       "id": "POST /api/dictionary/ventilation-types",
@@ -831,7 +841,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 35
+      "ms": 37
     },
     {
       "id": "PUT /api/dictionary/ventilation-types/:id",
@@ -840,7 +850,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/ventilation-types/6",
+      "url": "/api/dictionary/ventilation-types/8",
       "expect": [
         200
       ],
@@ -850,7 +860,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 37
+      "ms": 38
     },
     {
       "id": "DELETE /api/dictionary/ventilation-types/:id",
@@ -859,7 +869,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/ventilation-types/6",
+      "url": "/api/dictionary/ventilation-types/8",
       "expect": [
         200
       ],
@@ -869,7 +879,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 28
+      "ms": 31
     },
     {
       "id": "POST /api/dictionary/water-inlet-types",
@@ -891,7 +901,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 32
+      "ms": 35
     },
     {
       "id": "PUT /api/dictionary/water-inlet-types/:id",
@@ -900,7 +910,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/water-inlet-types/6",
+      "url": "/api/dictionary/water-inlet-types/8",
       "expect": [
         200
       ],
@@ -910,7 +920,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 39
+      "ms": 34
     },
     {
       "id": "DELETE /api/dictionary/water-inlet-types/:id",
@@ -919,7 +929,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/water-inlet-types/6",
+      "url": "/api/dictionary/water-inlet-types/8",
       "expect": [
         200
       ],
@@ -929,7 +939,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 30
+      "ms": 29
     },
     {
       "id": "POST /api/dictionary/waterer-types",
@@ -951,7 +961,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 36
+      "ms": 30
     },
     {
       "id": "PUT /api/dictionary/waterer-types/:id",
@@ -960,7 +970,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/waterer-types/6",
+      "url": "/api/dictionary/waterer-types/8",
       "expect": [
         200
       ],
@@ -970,7 +980,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 37
+      "ms": 33
     },
     {
       "id": "DELETE /api/dictionary/waterer-types/:id",
@@ -979,7 +989,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/waterer-types/6",
+      "url": "/api/dictionary/waterer-types/8",
       "expect": [
         200
       ],
@@ -989,7 +999,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 29
+      "ms": 31
     },
     {
       "id": "POST /api/dictionary/unit-statuses",
@@ -1011,7 +1021,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 34
+      "ms": 36
     },
     {
       "id": "PUT /api/dictionary/unit-statuses/:id",
@@ -1020,7 +1030,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/unit-statuses/6",
+      "url": "/api/dictionary/unit-statuses/8",
       "expect": [
         200
       ],
@@ -1030,7 +1040,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 39
+      "ms": 37
     },
     {
       "id": "DELETE /api/dictionary/unit-statuses/:id",
@@ -1039,7 +1049,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/unit-statuses/6",
+      "url": "/api/dictionary/unit-statuses/8",
       "expect": [
         200
       ],
@@ -1049,7 +1059,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 36
+      "ms": 34
     },
     {
       "id": "POST /api/dictionary/customer-types",
@@ -1080,7 +1090,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/dictionary/customer-types/14",
+      "url": "/api/dictionary/customer-types/16",
       "expect": [
         200
       ],
@@ -1090,7 +1100,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 43
+      "ms": 34
     },
     {
       "id": "DELETE /api/dictionary/customer-types/:id",
@@ -1099,7 +1109,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/dictionary/customer-types/14",
+      "url": "/api/dictionary/customer-types/16",
       "expect": [
         200
       ],
@@ -1109,7 +1119,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 94
+      "ms": 38
     },
     {
       "id": "POST /api/units",
@@ -1131,7 +1141,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 53
+      "ms": 45
     },
     {
       "id": "PUT /api/units/:id",
@@ -1140,7 +1150,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/units/30448",
+      "url": "/api/units/30450",
       "expect": [
         200
       ],
@@ -1150,7 +1160,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 45
+      "ms": 50
     },
     {
       "id": "POST /api/halls",
@@ -1172,7 +1182,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 74
+      "ms": 64
     },
     {
       "id": "PUT /api/halls/:id",
@@ -1181,7 +1191,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/halls/30448",
+      "url": "/api/halls/30450",
       "expect": [
         200
       ],
@@ -1191,7 +1201,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 40
+      "ms": 46
     },
     {
       "id": "POST /api/hall-physical-info",
@@ -1214,7 +1224,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 41
+      "ms": 46
     },
     {
       "id": "POST /api/hall-systems",
@@ -1237,7 +1247,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 90
+      "ms": 79
     },
     {
       "id": "POST /api/hall-water-feed",
@@ -1260,7 +1270,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 36
+      "ms": 45
     },
     {
       "id": "POST /api/hall-hygiene",
@@ -1283,7 +1293,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 37
+      "ms": 51
     },
     {
       "id": "PUT /api/halls/toggle-status/:id",
@@ -1292,7 +1302,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/halls/toggle-status/30448",
+      "url": "/api/halls/toggle-status/30450",
       "expect": [
         200
       ],
@@ -1302,7 +1312,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 22
+      "ms": 45
     },
     {
       "id": "PUT /api/units/toggle-status/:id",
@@ -1311,102 +1321,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PUT",
-      "url": "/api/units/toggle-status/30448",
-      "expect": [
-        200
-      ],
-      "status": 200,
-      "ok": true,
-      "absent": false,
-      "mismatch": false,
-      "capture": null,
-      "note": null,
-      "ms": 20
-    },
-    {
-      "id": "DELETE /api/hall-physical-info/:id",
-      "class": "A",
-      "family": "farm",
-      "actor": "sa",
-      "role": "super_admin",
-      "method": "DELETE",
-      "url": "/api/hall-physical-info/2",
-      "expect": [
-        200
-      ],
-      "status": 200,
-      "ok": true,
-      "absent": false,
-      "mismatch": false,
-      "capture": null,
-      "note": null,
-      "ms": 17
-    },
-    {
-      "id": "DELETE /api/hall-systems/:id",
-      "class": "A",
-      "family": "farm",
-      "actor": "sa",
-      "role": "super_admin",
-      "method": "DELETE",
-      "url": "/api/hall-systems/2",
-      "expect": [
-        200
-      ],
-      "status": 200,
-      "ok": true,
-      "absent": false,
-      "mismatch": false,
-      "capture": null,
-      "note": null,
-      "ms": 21
-    },
-    {
-      "id": "DELETE /api/hall-water-feed/:id",
-      "class": "A",
-      "family": "farm",
-      "actor": "sa",
-      "role": "super_admin",
-      "method": "DELETE",
-      "url": "/api/hall-water-feed/2",
-      "expect": [
-        200
-      ],
-      "status": 200,
-      "ok": true,
-      "absent": false,
-      "mismatch": false,
-      "capture": null,
-      "note": null,
-      "ms": 16
-    },
-    {
-      "id": "DELETE /api/hall-hygiene/:id",
-      "class": "A",
-      "family": "farm",
-      "actor": "sa",
-      "role": "super_admin",
-      "method": "DELETE",
-      "url": "/api/hall-hygiene/2",
-      "expect": [
-        200
-      ],
-      "status": 200,
-      "ok": true,
-      "absent": false,
-      "mismatch": false,
-      "capture": null,
-      "note": null,
-      "ms": 16
-    },
-    {
-      "id": "DELETE /api/halls/:id",
-      "class": "A",
-      "family": "farm",
-      "actor": "sa",
-      "role": "super_admin",
-      "method": "DELETE",
-      "url": "/api/halls/30448",
+      "url": "/api/units/toggle-status/30450",
       "expect": [
         200
       ],
@@ -1419,13 +1334,13 @@
       "ms": 34
     },
     {
-      "id": "DELETE /api/units/:id",
+      "id": "DELETE /api/hall-physical-info/:id",
       "class": "A",
       "family": "farm",
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/units/30448",
+      "url": "/api/hall-physical-info/4",
       "expect": [
         200
       ],
@@ -1435,7 +1350,102 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 245
+      "ms": 33
+    },
+    {
+      "id": "DELETE /api/hall-systems/:id",
+      "class": "A",
+      "family": "farm",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/hall-systems/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 40
+    },
+    {
+      "id": "DELETE /api/hall-water-feed/:id",
+      "class": "A",
+      "family": "farm",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/hall-water-feed/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 25
+    },
+    {
+      "id": "DELETE /api/hall-hygiene/:id",
+      "class": "A",
+      "family": "farm",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/hall-hygiene/4",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 32
+    },
+    {
+      "id": "DELETE /api/halls/:id",
+      "class": "A",
+      "family": "farm",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/halls/30450",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 47
+    },
+    {
+      "id": "DELETE /api/units/:id",
+      "class": "A",
+      "family": "farm",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/units/30450",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 197
     },
     {
       "id": "POST /api/releases",
@@ -1457,7 +1467,7 @@
         "missing": false
       },
       "note": null,
-      "ms": 94
+      "ms": 82
     },
     {
       "id": "PATCH /api/releases/:id",
@@ -1466,7 +1476,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "PATCH",
-      "url": "/api/releases/1",
+      "url": "/api/releases/3",
       "expect": [
         200
       ],
@@ -1476,7 +1486,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 29
+      "ms": 43
     },
     {
       "id": "POST /api/releases/:id/publish",
@@ -1485,7 +1495,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "POST",
-      "url": "/api/releases/1/publish",
+      "url": "/api/releases/3/publish",
       "expect": [
         200
       ],
@@ -1495,7 +1505,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 24
+      "ms": 47
     },
     {
       "id": "POST /api/releases/:id/seen",
@@ -1504,7 +1514,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "POST",
-      "url": "/api/releases/1/seen",
+      "url": "/api/releases/3/seen",
       "expect": [
         200
       ],
@@ -1514,7 +1524,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 48
+      "ms": 68
     },
     {
       "id": "POST /api/releases/:id/archive",
@@ -1523,7 +1533,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "POST",
-      "url": "/api/releases/1/archive",
+      "url": "/api/releases/3/archive",
       "expect": [
         200
       ],
@@ -1533,7 +1543,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 16
+      "ms": 36
     },
     {
       "id": "DELETE /api/releases/:id",
@@ -1542,7 +1552,7 @@
       "actor": "sa",
       "role": "super_admin",
       "method": "DELETE",
-      "url": "/api/releases/1",
+      "url": "/api/releases/3",
       "expect": [
         200
       ],
@@ -1552,7 +1562,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 25
+      "ms": 51
     },
     {
       "id": "PUT /api/site-content/:key",
@@ -1571,7 +1581,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 31
+      "ms": 32
     },
     {
       "id": "POST /api/site-content/:key/reset",
@@ -1590,7 +1600,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 23
+      "ms": 29
     },
     {
       "id": "PUT /api/settings/:key",
@@ -1609,7 +1619,224 @@
       "mismatch": false,
       "capture": null,
       "note": null,
+      "ms": 32
+    },
+    {
+      "id": "POST /api/suggestions",
+      "class": "A",
+      "family": "suggestions",
+      "actor": "c0001",
+      "role": "customer",
+      "method": "POST",
+      "url": "/api/suggestions",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "suggestion",
+        "missing": false
+      },
+      "note": null,
+      "ms": 94
+    },
+    {
+      "id": "POST /api/suggestions/:id/reply",
+      "class": "A",
+      "family": "suggestions",
+      "actor": "c0001",
+      "role": "customer",
+      "method": "POST",
+      "url": "/api/suggestions/2/reply",
+      "expect": [
+        200,
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 50
+    },
+    {
+      "id": "POST /api/suggestions/:id/read",
+      "class": "A",
+      "family": "suggestions",
+      "actor": "c0001",
+      "role": "customer",
+      "method": "POST",
+      "url": "/api/suggestions/2/read",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
       "ms": 36
+    },
+    {
+      "id": "POST /api/suggestions/:id/admin-reply",
+      "class": "A",
+      "family": "suggestions",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/suggestions/2/admin-reply",
+      "expect": [
+        200,
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 37
+    },
+    {
+      "id": "PATCH /api/suggestions/:id",
+      "class": "A",
+      "family": "suggestions",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PATCH",
+      "url": "/api/suggestions/2",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 18
+    },
+    {
+      "id": "DELETE /api/suggestions/:id",
+      "class": "A",
+      "family": "suggestions",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/suggestions/2",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 34
+    },
+    {
+      "id": "POST /api/bookmarks",
+      "class": "A",
+      "family": "bookmarks",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "POST",
+      "url": "/api/bookmarks",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": {
+        "as": "bookmark",
+        "missing": false
+      },
+      "note": null,
+      "ms": 61
+    },
+    {
+      "id": "PUT /api/bookmarks/:id",
+      "class": "A",
+      "family": "bookmarks",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PUT",
+      "url": "/api/bookmarks/2",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 53
+    },
+    {
+      "id": "PATCH /api/bookmarks/:id/status",
+      "class": "A",
+      "family": "bookmarks",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "PATCH",
+      "url": "/api/bookmarks/2/status",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 32
+    },
+    {
+      "id": "DELETE /api/bookmarks/:id",
+      "class": "A",
+      "family": "bookmarks",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/bookmarks/2",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 27
+    },
+    {
+      "id": "DELETE /api/dashboard/flock/:flockId/hide",
+      "class": "A",
+      "family": "dashboard",
+      "actor": "sa",
+      "role": "super_admin",
+      "method": "DELETE",
+      "url": "/api/dashboard/flock/20325/hide",
+      "expect": [
+        200
+      ],
+      "status": 404,
+      "ok": true,
+      "absent": true,
+      "mismatch": false,
+      "capture": null,
+      "note": null,
+      "ms": 21
     },
     {
       "id": "DELETE /api/customers/:id",
@@ -1628,7 +1855,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 20
+      "ms": 21
     },
     {
       "id": "DELETE /api/users/:id",
@@ -1666,7 +1893,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 17
+      "ms": 18
     },
     {
       "id": "POST /api/permissions/roles/:role/reset",
@@ -1685,7 +1912,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 10
+      "ms": 15
     },
     {
       "id": "PUT /api/permissions/users/:id",
@@ -1704,7 +1931,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 13
+      "ms": 17
     },
     {
       "id": "DELETE /api/permissions/users/:id",
@@ -1723,7 +1950,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 15
+      "ms": 17
     },
     {
       "id": "POST /api/sms/verify",
@@ -1742,7 +1969,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 15
+      "ms": 17
     },
     {
       "id": "POST /api/sms/test",
@@ -1761,7 +1988,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 14
+      "ms": 16
     },
     {
       "id": "POST /api/sms/send",
@@ -1780,7 +2007,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 11
+      "ms": 19
     },
     {
       "id": "POST /api/sms/week-register",
@@ -1799,7 +2026,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 17
+      "ms": 19
     },
     {
       "id": "POST /api/sms/week-reminder",
@@ -1818,7 +2045,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 13
+      "ms": 17
     },
     {
       "id": "POST /api/sms/flock-reminder",
@@ -1837,7 +2064,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 12
+      "ms": 13
     },
     {
       "id": "POST /api/sms/send-recipient",
@@ -1856,7 +2083,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 9
+      "ms": 19
     },
     {
       "id": "POST /api/sms/send-to-customer",
@@ -1875,7 +2102,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 18
+      "ms": 21
     },
     {
       "id": "POST /api/sms/send-bulk-to-customers",
@@ -1894,7 +2121,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 13
+      "ms": 18
     },
     {
       "id": "POST /api/sms/log",
@@ -1913,7 +2140,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 13
+      "ms": 17
     },
     {
       "id": "POST /api/dashboard/send-bulk-sms",
@@ -1932,7 +2159,7 @@
       "mismatch": false,
       "capture": null,
       "note": null,
-      "ms": 21
+      "ms": 13
     },
     {
       "id": "POST /api/users/setup-admin",
@@ -1951,7 +2178,7 @@
       "mismatch": false,
       "capture": null,
       "note": "bootstrap already completed — 400 before insert",
-      "ms": 16
+      "ms": 19
     }
   ]
 }
