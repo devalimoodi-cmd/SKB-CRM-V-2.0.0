@@ -1,6 +1,6 @@
 {
   "runId": "20261119-091836",
-  "generatedAt": "2026-11-27T08:44:20.546Z",
+  "generatedAt": "2026-11-27T15:03:00.001Z",
   "ttl": "6h",
   "redacted": true,
   "note": "bearer tokens live in tools/load-tests/.run/<runTag>/jwts.json (0600, git-ignored)",

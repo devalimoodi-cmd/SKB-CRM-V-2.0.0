@@ -460,8 +460,12 @@ Blockers recorded for the remaining 52 (all listed in `pending`):
   `validate.min: 0`, and a valid `0.18` is still rejected with
   «حداقل وزن نمیتواند منفی باشد» — the suite therefore omits those two optional
   fields until the model validator is fixed.
-* **sessions (2)** — revoking sessions would invalidate the very tokens the rest
-  of the suite uses, so it needs a dedicated throw-away actor.
+* **sessions (2)** — **verified destructive**: running
+  `POST /api/sessions/users/:userId/revoke-all` in the suite made every later
+  case answer **401** (the backend does invalidate on session revocation), so the
+  case was removed again and the fixtures were re-minted. Both session routes
+  need a dedicated throw-away actor (its own user + token) before they can run
+  inside a shared suite.
 * **visit reports (3)** — `DELETE /api/visit-reports/:id` would remove a seeded
   row that the GET coverage plan and its golden fingerprints depend on.
 * **suggestions (1)** — `DELETE …/messages/:messageId` needs a message id that no
