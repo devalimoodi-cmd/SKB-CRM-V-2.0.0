@@ -27,6 +27,7 @@ import {
 } from "./portal.renderer.js";
 // ✅ ۱۳.۲۳ — نمودارهای تعاملی Chart.js (با fallback خودکار به SVG بالا)
 import {
+  ensureChartJs,
   mountWeeklyLiveChart,
   renderWeeklyLiveChart,
   resizeCharts,
@@ -594,7 +595,8 @@ class PortalService {
     this.all("[data-portal-tab]").forEach((button) => {
       const isActive = button.getAttribute("data-portal-tab") === key;
       button.classList.toggle("is-active", isActive);
-      button.setAttribute("aria-selected", isActive ? "true" : "false");
+      // ⛔ aria-selected روی <a> نامعتبر بود (فقط نقش tab آن را می‌پذیرد).
+      // ✅ وضعیت انتخاب با aria-current="page" در portal.shell.js اعلام می‌شود.
     });
 
     this.all("[data-portal-panel]").forEach((panel) => {
@@ -682,6 +684,9 @@ class PortalService {
       state.loaded = true;
       state.loading = false;
 
+      // ✅ بازبینی UI — Chart.js فقط برای تبی که نمودار دارد و فقط یک‌بار
+      // بارگذاری می‌شود (شکست/تایم‌اوت ⇒ همان SVG دست‌ساز).
+      if (key === "weeks") await ensureChartJs();
       this.renderSection(key);
       this.setSectionStatus(key, "ready");
     } catch (error) {

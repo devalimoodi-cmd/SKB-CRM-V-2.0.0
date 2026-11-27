@@ -22,6 +22,7 @@
 //      (requireRolePermission روی شش روت گفتگوی خودِ کاربر)، پس
 //      «دیده‌شدن» و «اجازهٔ واقعی» یکی‌اند و درخواستِ قطعاً-۴۰۳ نداریم.
 // ============================================================
+import { escapeHtml } from "../../core/utils/string.utils.js";
 import { messagesApi } from "../messages/messages.api.js";
 import { notificationService } from "../../core/services/notification.service.js";
 import { decorateTables } from "./portal.table.js";
@@ -65,21 +66,6 @@ const TITLE_MAX = 150;
 const BODY_MAX = 2000;
 const BODY_MIN = 5;
 
-const esc = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, (char) => {
-    switch (char) {
-      case "&":
-        return "&amp;";
-      case "<":
-        return "&lt;";
-      case ">":
-        return "&gt;";
-      case '"':
-        return "&quot;";
-      default:
-        return "&#39;";
-    }
-  });
 
 const dataOf = (payload) => (payload && payload.data ? payload.data : {});
 
@@ -99,23 +85,23 @@ const statusLabel = (key) => TICKET_STATUS_LABELS[String(key || "")] || "—";
 // رندر — فهرست گفتگوها + فرم تازه (بدون <form>)
 // ============================================================
 const listItem = (row) => {
-  const id = esc(row?.id);
+  const id = escapeHtml(row?.id);
   const unread = row?.user_unread
     ? '<span class="portal-tk__dot" title="پاسخ خوانده‌نشده"></span>'
     : "";
   return `<li class="portal-tk__item">
     <button type="button" class="portal-tk__open" data-ticket-open="${id}">
       <span class="portal-tk__row">
-        <span class="portal-tk__title">${esc(row?.title || subjectLabel(row?.subject))}</span>
+        <span class="portal-tk__title">${escapeHtml(row?.title || subjectLabel(row?.subject))}</span>
         ${unread}
       </span>
       <span class="portal-tk__meta">
-        <span class="portal-tk__badge" data-ticket-status="${esc(row?.status || "new")}">${esc(
+        <span class="portal-tk__badge" data-ticket-status="${escapeHtml(row?.status || "new")}">${escapeHtml(
           statusLabel(row?.status),
         )}</span>
-        <span>${esc(subjectLabel(row?.subject))}</span>
-        <span>${esc(dateOf(row?.last_message_at || row?.created_at))}</span>
-        <span>${esc(row?.messages_count ?? 0)} پیام</span>
+        <span>${escapeHtml(subjectLabel(row?.subject))}</span>
+        <span>${escapeHtml(dateOf(row?.last_message_at || row?.created_at))}</span>
+        <span>${escapeHtml(row?.messages_count ?? 0)} پیام</span>
       </span>
     </button>
   </li>`;
@@ -131,9 +117,9 @@ const composeBlock = (draft = {}, canCreate = true) => {
 
   const options = TICKET_SUBJECTS.map(
     (row) =>
-      `<option value="${esc(row.key)}"${
+      `<option value="${escapeHtml(row.key)}"${
         String(draft.subject || "suggestion") === row.key ? " selected" : ""
-      }>${esc(row.label)}</option>`,
+      }>${escapeHtml(row.label)}</option>`,
   ).join("");
 
   return `<div class="portal-tk__compose">
@@ -144,13 +130,13 @@ const composeBlock = (draft = {}, canCreate = true) => {
     <div class="portal-views__field">
       <label for="portalTicketTitle">عنوان</label>
       <input id="portalTicketTitle" type="text" maxlength="${TITLE_MAX}"
-        data-ticket-field="title" value="${esc(draft.title || "")}"
+        data-ticket-field="title" value="${escapeHtml(draft.title || "")}"
         placeholder="مثلاً: خطا در ثبت وزن هفتهٔ ۳" />
     </div>
     <div class="portal-views__field">
       <label for="portalTicketBody">متن پیام</label>
       <textarea id="portalTicketBody" rows="4" maxlength="${BODY_MAX}"
-        data-ticket-field="body" placeholder="شرح دقیق مشکل یا پیشنهاد…">${esc(
+        data-ticket-field="body" placeholder="شرح دقیق مشکل یا پیشنهاد…">${escapeHtml(
           draft.body || "",
         )}</textarea>
     </div>
@@ -174,7 +160,7 @@ export const renderTicketsView = ({
 } = {}) => {
   const rows = Array.isArray(items) ? items : [];
   const errorBox = error
-    ? `<div class="portal-views__note portal-views__note--error">${esc(error)}</div>`
+    ? `<div class="portal-views__note portal-views__note--error">${escapeHtml(error)}</div>`
     : "";
 
   const list = rows.length
@@ -187,7 +173,7 @@ export const renderTicketsView = ({
   return `<div class="portal-tk">
     <div class="portal-tk__head">
       <span>گفتگوهای من</span>
-      ${unread ? `<span class="portal-tk__unread">${esc(unread)} پاسخ خوانده‌نشده</span>` : ""}
+      ${unread ? `<span class="portal-tk__unread">${escapeHtml(unread)} پاسخ خوانده‌نشده</span>` : ""}
       ${busy ? '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i>' : ""}
     </div>
     ${errorBox}
@@ -502,10 +488,10 @@ export const renderTicketThread = ({ suggestion = {}, messages = [] } = {}) => {
       const mine = String(message?.sender_type || "") === "user";
       return `<li class="portal-tk__msg ${mine ? "is-mine" : "is-admin"}">
         <div class="portal-tk__msg-head">
-          <span>${esc(message?.sender_name || (mine ? "شما" : "پشتیبانی"))}</span>
-          <span>${esc(dateOf(message?.created_at))}</span>
+          <span>${escapeHtml(message?.sender_name || (mine ? "شما" : "پشتیبانی"))}</span>
+          <span>${escapeHtml(dateOf(message?.created_at))}</span>
         </div>
-        <div class="portal-tk__msg-body">${esc(message?.body || "")}</div>
+        <div class="portal-tk__msg-body">${escapeHtml(message?.body || "")}</div>
       </li>`;
     })
     .join("");
@@ -516,10 +502,10 @@ export const renderTicketThread = ({ suggestion = {}, messages = [] } = {}) => {
         <i class="fas fa-arrow-right" aria-hidden="true"></i>
         بازگشت به فهرست
       </button>
-      <span>${esc(suggestion?.title || subjectLabel(suggestion?.subject))}</span>
-      <span class="portal-tk__badge" data-ticket-status="${esc(
+      <span>${escapeHtml(suggestion?.title || subjectLabel(suggestion?.subject))}</span>
+      <span class="portal-tk__badge" data-ticket-status="${escapeHtml(
         suggestion?.status || "new",
-      )}">${esc(statusLabel(suggestion?.status))}</span>
+      )}">${escapeHtml(statusLabel(suggestion?.status))}</span>
     </div>
     <ul class="portal-tk__messages">${bubbles || '<li class="portal-tk__msg">پیامی ثبت نشده است.</li>'}</ul>
     <div class="portal-views__field">
@@ -528,7 +514,7 @@ export const renderTicketThread = ({ suggestion = {}, messages = [] } = {}) => {
         data-ticket-field="reply" placeholder="پاسخ یا توضیح تکمیلی…"></textarea>
     </div>
     <div class="portal-views__note">
-      <button type="button" class="portal-btn portal-btn--primary" data-ticket-reply="${esc(
+      <button type="button" class="portal-btn portal-btn--primary" data-ticket-reply="${escapeHtml(
         suggestion?.id,
       )}">
         <i class="fas fa-reply" aria-hidden="true"></i>

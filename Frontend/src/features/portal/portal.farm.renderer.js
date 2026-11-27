@@ -8,7 +8,7 @@
 //     یک‌جا می‌آید.
 //
 // 🔒 قواعد:
-//  ۱) هر مقدار متنی از سرور با esc() پاک می‌شود (XSS).
+//  ۱) هر مقدار متنی از سرور با escapeHtml() پاک می‌شود (XSS).
 //  ۲) هیچ تگ فرمی ساخته نمی‌شود (ثبت با دکمهٔ type="button" و JS).
 //  ۳) شناسهٔ واحد/سالن/دوره/دیکشنری فقط از پاسخ سرور می‌آید.
 //  ۴) دکمهٔ «لغو» فقط برای درخواست pending و فقط اگر مجوزش باشد.
@@ -17,6 +17,7 @@
 //  ۶) ✅ ۱۳.۱۵: چهار نوع حذفی بنر قرمز + تأیید دوم دارند
 //     (هم‌راستا با DESTRUCTIVE_TYPES سرور).
 // ============================================================
+import { escapeHtml } from "../../core/utils/string.utils.js";
 import { faNumber, jalaliDate } from "./portal.renderer.js";
 import { portalDateDisplay } from "./portal.datepicker.js";
 import {
@@ -41,13 +42,6 @@ import { weekOptionText } from "./portal.farm.weeks.js";
 export { FARM_FORM_SPEC, farmFieldId };
 
 // پاک‌سازی متن برای درج در HTML
-const esc = (value) =>
-  String(value === null || value === undefined ? "" : value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 
 const STATUS_TONE = {
   pending: "warning",
@@ -95,13 +89,13 @@ const optionList = (
     .map((item) => {
       const value = String(item[valueKey] ?? "");
       const isSelected = String(selected ?? "") === value;
-      return `<option value="${esc(value)}"${isSelected ? " selected" : ""}>${esc(
+      return `<option value="${escapeHtml(value)}"${isSelected ? " selected" : ""}>${escapeHtml(
         item[labelKey] ?? value,
       )}</option>`;
     })
     .join("");
   const empty = emptyLabel
-    ? `<option value="">${esc(emptyLabel)}</option>`
+    ? `<option value="">${escapeHtml(emptyLabel)}</option>`
     : "";
   return `${empty}${body}`;
 };
@@ -140,10 +134,10 @@ const groupedOptions = (
         .map((row) => {
           const done = flagKey && row[flagKey] ? " ✓" : "";
           const label = labelOf ? labelOf(row) : row.name || row.id;
-          return `<option value="${esc(row.id)}">${esc(`${label}${done}`)}</option>`;
+          return `<option value="${escapeHtml(row.id)}">${escapeHtml(`${label}${done}`)}</option>`;
         })
         .join("");
-      return `<optgroup label="${esc(title)}">${options}</optgroup>`;
+      return `<optgroup label="${escapeHtml(title)}">${options}</optgroup>`;
     })
     .join("");
 };
@@ -174,9 +168,9 @@ const placementOptions = (options, { filter = "all", selected = "" } = {}) => {
   return rows
     .map((row) => {
       const value = String(row.id);
-      return `<option value="${esc(value)}"${
+      return `<option value="${escapeHtml(value)}"${
         String(selected ?? "") === value ? " selected" : ""
-      }>${esc(placementLabel(options, row))}</option>`;
+      }>${escapeHtml(placementLabel(options, row))}</option>`;
     })
     .join("");
 };
@@ -190,9 +184,9 @@ const weekOptions = (weeks = [], selected = "") => {
   return rows
     .map((row) => {
       const value = String(row.id);
-      return `<option value="${esc(value)}"${
+      return `<option value="${escapeHtml(value)}"${
         String(selected ?? "") === value ? " selected" : ""
-      }>${esc(weekOptionText(row))}</option>`;
+      }>${escapeHtml(weekOptionText(row))}</option>`;
     })
     .join("");
 };
@@ -204,14 +198,14 @@ const fieldBox = (field, inner, { wide = false, asLabel = true } = {}) => {
     ? '<span class="portal-farm__req" aria-hidden="true">*</span>'
     : "";
   const hint = field.hint
-    ? `<small class="portal-farm__help">${esc(field.hint)}</small>`
+    ? `<small class="portal-farm__help">${escapeHtml(field.hint)}</small>`
     : "";
   const classes = `portal-farm__field${wide ? " portal-farm__field--wide" : ""}`;
 
   if (!asLabel) {
     return `
-      <div class="${classes}" data-farm-field="${esc(field.key)}">
-        <span>${esc(field.label)}${star}</span>
+      <div class="${classes}" data-farm-field="${escapeHtml(field.key)}">
+        <span>${escapeHtml(field.label)}${star}</span>
         ${inner}
         ${hint}
       </div>`;
@@ -219,7 +213,7 @@ const fieldBox = (field, inner, { wide = false, asLabel = true } = {}) => {
 
   return `
       <label class="${classes}" for="${id}">
-        <span>${esc(field.label)}${star}</span>
+        <span>${escapeHtml(field.label)}${star}</span>
         ${inner}
         ${hint}
       </label>`;
@@ -259,20 +253,20 @@ export const farmItemRowHtml = (row = {}, index = 0) => `
       <option value="">— دسته —</option>
       ${ITEM_CATEGORIES.map(
         (item) =>
-          `<option value="${esc(item.key)}"${
+          `<option value="${escapeHtml(item.key)}"${
             row.category === item.key ? " selected" : ""
-          }>${esc(item.label)}</option>`,
+          }>${escapeHtml(item.label)}</option>`,
       ).join("")}
     </select>
     <input type="text" data-farm-item-field="spec" placeholder="مشخصه"
-      maxlength="100" value="${esc(row.spec ?? "")}" />
+      maxlength="100" value="${escapeHtml(row.spec ?? "")}" />
     <input type="number" data-farm-item-field="quantity" placeholder="تعداد"
-      min="0" step="1" value="${esc(row.quantity ?? "")}" />
+      min="0" step="1" value="${escapeHtml(row.quantity ?? "")}" />
     <input type="text" data-farm-item-field="size" placeholder="اندازه"
-      maxlength="50" value="${esc(row.size ?? "")}" />
+      maxlength="50" value="${escapeHtml(row.size ?? "")}" />
     <input type="text" data-farm-item-field="capacity" placeholder="ظرفیت"
-      maxlength="50" value="${esc(row.capacity ?? "")}" />
-    <input type="hidden" data-farm-item-field="type_id" value="${esc(row.type_id ?? "")}" />
+      maxlength="50" value="${escapeHtml(row.capacity ?? "")}" />
+    <input type="hidden" data-farm-item-field="type_id" value="${escapeHtml(row.type_id ?? "")}" />
     <button type="button" class="btn btn-sm btn-outline" data-farm-item-remove="${index}"
       aria-label="حذف ردیف">×</button>
   </div>`;
@@ -299,14 +293,14 @@ const multiBox = (field, options, values) => {
     .map((item) => {
       const value = String(item.id);
       return `<label class="portal-farm__multi-item">
-          <input type="checkbox" data-farm-multi-value="${esc(value)}"${
+          <input type="checkbox" data-farm-multi-value="${escapeHtml(value)}"${
             chosen.includes(value) ? " checked" : ""
           } />
-          <span>${esc(item.name ?? value)}</span>
+          <span>${escapeHtml(item.name ?? value)}</span>
         </label>`;
     })
     .join("");
-  return `<div class="portal-farm__multi" data-farm-multi="${esc(field.key)}">${boxes}</div>`;
+  return `<div class="portal-farm__multi" data-farm-multi="${escapeHtml(field.key)}">${boxes}</div>`;
 };
 
 const radioBox = (field, values) => {
@@ -316,12 +310,12 @@ const radioBox = (field, values) => {
     .map(
       (item) => `<label class="portal-farm__radio-item">
         <input type="radio" name="${farmFieldId(field.key)}"
-          value="${esc(item.value)}"${current === item.value ? " checked" : ""} />
-        <span>${esc(item.label)}</span>
+          value="${escapeHtml(item.value)}"${current === item.value ? " checked" : ""} />
+        <span>${escapeHtml(item.label)}</span>
       </label>`,
     )
     .join("");
-  return `<div class="portal-farm__radio" data-farm-radio="${esc(field.key)}">${boxes}</div>`;
+  return `<div class="portal-farm__radio" data-farm-radio="${escapeHtml(field.key)}">${boxes}</div>`;
 };
 
 export const fieldInput = (field, ctx = {}) => {
@@ -338,7 +332,7 @@ export const fieldInput = (field, ctx = {}) => {
     const maxLength = field.maxLength || 300;
     return fieldBox(
       field,
-      `<textarea id="${id}" rows="${field.rows || 2}" maxlength="${maxLength}">${esc(
+      `<textarea id="${id}" rows="${field.rows || 2}" maxlength="${maxLength}">${escapeHtml(
         valueOf(values, field.key),
       )}</textarea>`,
       { wide: true },
@@ -419,12 +413,12 @@ export const fieldInput = (field, ctx = {}) => {
             const checked = selected.has(hallId);
             const count = checked ? selected.get(hallId) : "";
             return `<label class="portal-farm__hall-item">
-              <input type="checkbox" data-farm-extra-hall="${esc(hallId)}"${
+              <input type="checkbox" data-farm-extra-hall="${escapeHtml(hallId)}"${
                 checked ? " checked" : ""
               } />
-              <span class="portal-farm__hall-name">${esc(hall.hall_name || hallId)}</span>
+              <span class="portal-farm__hall-name">${escapeHtml(hall.hall_name || hallId)}</span>
               <input type="number" min="1" step="1" class="portal-farm__hall-count"
-                data-farm-extra-count="${esc(hallId)}" value="${esc(count)}"
+                data-farm-extra-count="${escapeHtml(hallId)}" value="${escapeHtml(count)}"
                 placeholder="تعداد جوجه"${checked ? "" : " disabled"} />
             </label>`;
           })
@@ -499,7 +493,7 @@ export const fieldInput = (field, ctx = {}) => {
         <input type="checkbox" id="${id}"${
           valueOf(values, field.key) === true ? " checked" : ""
         } />
-        <span>${esc(field.label)}</span>
+        <span>${escapeHtml(field.label)}</span>
       </label>`;
   }
 
@@ -527,7 +521,7 @@ export const fieldInput = (field, ctx = {}) => {
   if (field.type === "static") {
     return fieldBox(
       field,
-      `<input type="text" id="${id}" readonly value="${esc(
+      `<input type="text" id="${id}" readonly value="${escapeHtml(
         valueOf(values, field.key),
       )}" />`,
     );
@@ -538,8 +532,8 @@ export const fieldInput = (field, ctx = {}) => {
     const iso = /^\d{4}-\d{2}-\d{2}/.test(raw) ? raw.slice(0, 10) : "";
     return fieldBox(
       field,
-      `<input type="text" id="${id}" data-portal-date data-date-iso="${esc(iso)}"
-        value="${esc(portalDateDisplay(raw))}" placeholder="۱۴۰۴/۰۱/۰۱"
+      `<input type="text" id="${id}" data-portal-date data-date-iso="${escapeHtml(iso)}"
+        value="${escapeHtml(portalDateDisplay(raw))}" placeholder="۱۴۰۴/۰۱/۰۱"
         inputmode="numeric" autocomplete="off"${field.readOnly ? " readonly" : ""}${required} />`,
     );
   }
@@ -558,7 +552,7 @@ export const fieldInput = (field, ctx = {}) => {
     `<input type="${inputType}" id="${id}"${extra}${maxLength}${required}${
       field.readOnly ? ' readonly class="is-readonly"' : ""
     }
-      value="${esc(valueOf(values, field.key))}" />`,
+      value="${escapeHtml(valueOf(values, field.key))}" />`,
     { wide },
   );
 };
@@ -576,7 +570,7 @@ const summaryListHtml = (rows = []) =>
   rows
     .map(
       (row) =>
-        `<li><span>${esc(row.label)}</span><strong>${esc(row.text)}</strong></li>`,
+        `<li><span>${escapeHtml(row.label)}</span><strong>${escapeHtml(row.text)}</strong></li>`,
     )
     .join("");
 
@@ -606,12 +600,12 @@ const payloadDetails = (item = {}, dictionaries = {}) => {
            ${items
              .map(
                (row) => `<tr>
-                 <td>${esc(faNumber(row.index))}</td>
-                 <td>${esc(row.category)}</td>
-                 <td>${esc(row.spec || "—")}</td>
-                 <td>${esc(row.size || "—")}</td>
-                 <td>${esc(row.capacity || "—")}</td>
-                 <td>${esc(row.quantity ? faNumber(row.quantity) : "—")}</td>
+                 <td>${escapeHtml(faNumber(row.index))}</td>
+                 <td>${escapeHtml(row.category)}</td>
+                 <td>${escapeHtml(row.spec || "—")}</td>
+                 <td>${escapeHtml(row.size || "—")}</td>
+                 <td>${escapeHtml(row.capacity || "—")}</td>
+                 <td>${escapeHtml(row.quantity ? faNumber(row.quantity) : "—")}</td>
                </tr>`,
              )
              .join("")}
@@ -624,10 +618,10 @@ const payloadDetails = (item = {}, dictionaries = {}) => {
          ${idRows
            .map(
              (group) => `<div class="portal-farm__ids-group">
-               <span class="portal-farm__ids-label">${esc(group.label)}</span>
+               <span class="portal-farm__ids-label">${escapeHtml(group.label)}</span>
                <span class="portal-farm__tags">
                  ${group.items
-                   .map((idRow) => `<span class="portal-farm__tag">${esc(idRow.name)}</span>`)
+                   .map((idRow) => `<span class="portal-farm__tag">${escapeHtml(idRow.name)}</span>`)
                    .join("")}
                </span>
              </div>`,
@@ -638,7 +632,7 @@ const payloadDetails = (item = {}, dictionaries = {}) => {
 
   return `
     <details class="portal-farm__details">
-      <summary>جزئیات کامل درخواست (${esc(faNumber(total))} مورد)</summary>
+      <summary>جزئیات کامل درخواست (${escapeHtml(faNumber(total))} مورد)</summary>
       <ul class="portal-farm__kv">${summaryListHtml(rows)}</ul>
       ${idsHtml}
       ${itemsTable}
@@ -648,7 +642,7 @@ const payloadDetails = (item = {}, dictionaries = {}) => {
 const statusBadge = (status) => {
   const tone = STATUS_TONE[status] || "muted";
   const label = STATUS_LABEL[status] || status;
-  return `<span class="portal-farm__badge portal-farm__badge--${esc(tone)}">${esc(
+  return `<span class="portal-farm__badge portal-farm__badge--${escapeHtml(tone)}">${escapeHtml(
     label,
   )}</span>`;
 };
@@ -660,18 +654,18 @@ const requestCard = (
   const isCancelling = String(pendingCancelId) === String(item.id);
   const meta = farmTypeMeta(item.type) || {};
   const note = item.note
-    ? `<p class="portal-farm__note">📝 ${esc(item.note)}</p>`
+    ? `<p class="portal-farm__note">📝 ${escapeHtml(item.note)}</p>`
     : "";
   const reject = item.reject_reason
-    ? `<p class="portal-farm__reject">دلیل رد: ${esc(item.reject_reason)}</p>`
+    ? `<p class="portal-farm__reject">دلیل رد: ${escapeHtml(item.reject_reason)}</p>`
     : "";
   const result = item.result_summary
-    ? `<p class="portal-farm__result">✅ ${esc(item.result_summary)}</p>`
+    ? `<p class="portal-farm__result">✅ ${escapeHtml(item.result_summary)}</p>`
     : "";
   // ✅ ۱۳.۱۶: زمان اعمال (پس از تأیید) — مشتری می‌فهمد درخواستش
   // واقعاً اجرا شده است، نه فقط «تأییدشده».
   const applied = item.applied_at
-    ? ` · اعمال: ${esc(jalaliDate(item.applied_at))}`
+    ? ` · اعمال: ${escapeHtml(jalaliDate(item.applied_at))}`
     : "";
 
   const actions =
@@ -680,11 +674,11 @@ const requestCard = (
         ? `<div class="portal-farm__confirm">
              <span>این درخواست لغو شود؟</span>
              <button type="button" class="btn btn-sm btn-outline" data-farm-cancel-cancel>بستن</button>
-             <button type="button" class="btn btn-sm btn-danger" data-farm-cancel-confirm="${esc(
+             <button type="button" class="btn btn-sm btn-danger" data-farm-cancel-confirm="${escapeHtml(
                item.id,
              )}">بله، لغو کن</button>
            </div>`
-        : `<button type="button" class="btn btn-sm btn-outline" data-farm-cancel="${esc(
+        : `<button type="button" class="btn btn-sm btn-outline" data-farm-cancel="${escapeHtml(
             item.id,
           )}">لغو درخواست</button>`
       : "";
@@ -695,11 +689,11 @@ const requestCard = (
     }">
       <header class="portal-farm__card-head">
         <div>
-          <h4><i class="fas ${esc(meta.icon || "fa-file-lines")}" aria-hidden="true"></i>
-            ${esc(item.type_label || meta.label || item.type)}</h4>
-          <small>ثبت: ${esc(jalaliDate(item.created_at))}${
+          <h4><i class="fas ${escapeHtml(meta.icon || "fa-file-lines")}" aria-hidden="true"></i>
+            ${escapeHtml(item.type_label || meta.label || item.type)}</h4>
+          <small>ثبت: ${escapeHtml(jalaliDate(item.created_at))}${
             item.reviewed_at
-              ? ` · بررسی: ${esc(jalaliDate(item.reviewed_at))}`
+              ? ` · بررسی: ${escapeHtml(jalaliDate(item.reviewed_at))}`
               : ""
           }${applied}</small>
         </div>
@@ -734,9 +728,9 @@ const typeTabHtml = (type, activeType) => `
     class="portal-farm__type${type.key === activeType ? " is-active" : ""}"
     role="tab"
     aria-selected="${type.key === activeType ? "true" : "false"}"
-    data-farm-type="${esc(type.key)}">
-    <i class="fas ${esc(type.icon || "fa-plus")}" aria-hidden="true"></i>
-    <span>${esc(type.label || type.key)}</span>
+    data-farm-type="${escapeHtml(type.key)}">
+    <i class="fas ${escapeHtml(type.icon || "fa-plus")}" aria-hidden="true"></i>
+    <span>${escapeHtml(type.label || type.key)}</span>
     ${
       type.destructive
         ? '<i class="fas fa-triangle-exclamation portal-farm__type-warn" aria-hidden="true"></i>'
@@ -761,10 +755,10 @@ const groupedTabsHtml = (typeMap, activeType, scope = []) => {
       return `
       <div class="portal-farm__group">
         <h4 class="portal-farm__group-title">
-          <i class="fas ${esc(group.icon)}" aria-hidden="true"></i>
-          <span>${esc(group.label)}</span>
+          <i class="fas ${escapeHtml(group.icon)}" aria-hidden="true"></i>
+          <span>${escapeHtml(group.label)}</span>
         </h4>
-        <div class="portal-farm__types" role="tablist" aria-label="${esc(group.label)}">
+        <div class="portal-farm__types" role="tablist" aria-label="${escapeHtml(group.label)}">
           ${types.map((type) => typeTabHtml(type, activeType)).join("")}
         </div>
       </div>`;
@@ -805,12 +799,12 @@ const statusFilterHtml = (listStatus, counts = {}) => {
             class="portal-farm__chip${
               String(listStatus) === chip.key ? " is-active" : ""
             }"
-            data-farm-status="${esc(chip.key)}"
+            data-farm-status="${escapeHtml(chip.key)}"
             aria-pressed="${String(listStatus) === chip.key ? "true" : "false"}">
-            <span>${esc(chip.label)}</span>
+            <span>${escapeHtml(chip.label)}</span>
             ${
               Number(chip.count) > 0
-                ? `<span class="portal-farm__chip-count">${esc(faNumber(chip.count))}</span>`
+                ? `<span class="portal-farm__chip-count">${escapeHtml(faNumber(chip.count))}</span>`
                 : ""
             }
           </button>`,
@@ -821,7 +815,7 @@ const statusFilterHtml = (listStatus, counts = {}) => {
 
 const listPagerHtml = ({ page = 1, pages = 1, total = 0 } = {}) => `
   <div class="portal-farm__pager">
-    <span>${esc(faNumber(total))} درخواست · صفحهٔ ${esc(faNumber(page))} از ${esc(
+    <span>${escapeHtml(faNumber(total))} درخواست · صفحهٔ ${escapeHtml(faNumber(page))} از ${escapeHtml(
       faNumber(pages),
     )}</span>
     ${
@@ -883,20 +877,20 @@ export const renderFarmPanel = ({
   const dangerBanner = destructive
     ? `<p class="portal-farm__danger">
          <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
-         <span>${esc(DANGER_HINT[activeType] || "این درخواست بازگشت‌ناپذیر است.")}</span>
+         <span>${escapeHtml(DANGER_HINT[activeType] || "این درخواست بازگشت‌ناپذیر است.")}</span>
        </p>`
     : "";
 
   const prefillLine = loading
     ? `<p class="portal-farm__loading">در حال بارگذاری مقادیر فعلی…</p>`
     : prefillNote
-      ? `<p class="portal-farm__hint">${esc(prefillNote)}</p>`
+      ? `<p class="portal-farm__hint">${escapeHtml(prefillNote)}</p>`
       : "";
 
   const quotaReached = pending >= maxPending;
   const confirmPanel = `
     <div class="portal-farm__confirm portal-farm__confirm--danger">
-      <span>درخواست «${esc(activeMeta.label || activeType)}» ثبت شود؟ پس از تأیید کارشناس بازگشت‌ناپذیر است.</span>
+      <span>درخواست «${escapeHtml(activeMeta.label || activeType)}» ثبت شود؟ پس از تأیید کارشناس بازگشت‌ناپذیر است.</span>
       <button type="button" class="btn btn-sm btn-outline" data-farm-abort>بستن</button>
       <button type="button" class="btn btn-sm btn-danger" data-farm-submit>بله، ثبت کن</button>
     </div>`;
@@ -943,10 +937,10 @@ export const renderFarmPanel = ({
       ${
         canRequest
           ? `<div class="portal-farm__form" role="group" aria-label="فرم درخواست"
-                 data-farm-active-type="${esc(activeType)}">
+                 data-farm-active-type="${escapeHtml(activeType)}">
                <p class="portal-farm__title">
-                 <i class="fas ${esc(activeMeta.icon || "fa-file-lines")}" aria-hidden="true"></i>
-                 <span>${esc(activeMeta.label || activeType)}</span>
+                 <i class="fas ${escapeHtml(activeMeta.icon || "fa-file-lines")}" aria-hidden="true"></i>
+                 <span>${escapeHtml(activeMeta.label || activeType)}</span>
                </p>
                ${dangerBanner}
                ${prefillLine}
@@ -956,11 +950,11 @@ export const renderFarmPanel = ({
           : `<p class="portal-farm__warn">ثبت درخواست برای حساب شما بسته است. برای فعال‌سازی با مدیر سیستم تماس بگیرید.</p>`
       }
 
-      <div class="portal-farm__error" role="alert">${error ? esc(error) : ""}</div>
+      <div class="portal-farm__error" role="alert">${error ? escapeHtml(error) : ""}</div>
 
       <div class="portal-farm__head">
         <h3>درخواست‌های من</h3>
-        <span class="portal-farm__counter">${esc(faNumber(listTotal))} درخواست</span>
+        <span class="portal-farm__counter">${escapeHtml(faNumber(listTotal))} درخواست</span>
       </div>
       ${statusFilterHtml(listStatus, listCounts)}
       <div class="portal-farm__list">${listHtml}</div>

@@ -69,6 +69,71 @@ class ApiService {
     };
   }
 
+  // ============================================================
+  // ✅ تایم‌اوت واقعی + تلاش دوباره (بازبینی UI)
+  // ------------------------------------------------------------
+  // پیش از این TIMEOUT/RETRY_COUNT فقط در constructor خوانده می‌شد و
+  // هیچ‌جا استفاده نمی‌شد ⇒ روی شبکهٔ ضعیف درخواست می‌توانست بی‌نهایت
+  // معلق بماند و کاربر پورتال در «در حال دریافت…» گیر کند.
+  // 🔒 قواعد:
+  //   ۱) هر درخواست JSON سقف زمانی دارد (API_CONSTANTS.TIMEOUT).
+  //   ۲) فقط GET خودکار تکرار می‌شود (idempotent) و فقط برای خطای
+  //      شبکه/تایم‌اوت/۵۰۲/۵۰۳/۵۰۴ — هرگز ۴xx.
+  //   ۳) فاصلهٔ تلاش‌ها نمایی و کوتاه است (۴۰۰ms، ۸۰۰ms، ۱۶۰۰ms).
+  //   ۴) آپلود (FormData) سقف سخاوتمندانه‌تری دارد تا فایل بزرگ قطع نشود.
+  // ============================================================
+  createTimeoutGuard(parentSignal, timeoutMs = this.timeout) {
+    if (typeof AbortController === "undefined") {
+      return { signal: parentSignal, timedOut: () => false, clear: () => {} };
+    }
+    const controller = new AbortController();
+    let timedOut = false;
+    const ms = Math.max(1000, Number(timeoutMs) || 0);
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, ms);
+
+    if (parentSignal) {
+      if (parentSignal.aborted) controller.abort();
+      else
+        parentSignal.addEventListener("abort", () => controller.abort(), {
+          once: true,
+        });
+    }
+
+    return {
+      signal: controller.signal,
+      timedOut: () => timedOut,
+      clear: () => clearTimeout(timer),
+    };
+  }
+
+  // خطای تایم‌اوت: پیام فارسی + پرچم قابل بررسی (isTimeout)
+  toTimeoutError(endpoint) {
+    const seconds = Math.round((Number(this.timeout) || 0) / 1000);
+    const error = new Error(
+      `پاسخی از سرور نرسید (${seconds} ثانیه). اتصال شبکه را بررسی و دوباره تلاش کنید.`,
+    );
+    error.isTimeout = true;
+    error.endpoint = endpoint;
+    return error;
+  }
+
+  isRetryableRequest(error) {
+    if (!error) return false;
+    if (error.isHttpError === true) {
+      const status = Number(error.status || 0);
+      return status === 502 || status === 503 || status === 504;
+    }
+    return error.isTimeout === true || error.isNetworkError === true;
+  }
+
+  retryDelayMs(attempt) {
+    const base = Math.min(2000, 400 * 2 ** Math.max(0, attempt - 1));
+    return base + Math.floor(Math.random() * 120);
+  }
+
   async request(endpoint, options = {}) {
     const url = endpoint.startsWith("http")
       ? endpoint
@@ -79,8 +144,33 @@ class ApiService {
       ...options,
     };
 
+    // فقط GET خودکار تکرار می‌شود؛ نوشتن هرگز (ضد ثبت دوباره)
+    const method = String(options.method || "GET").toUpperCase();
+    const attempts =
+      method === "GET" ? Math.max(0, Number(this.retryCount) || 0) + 1 : 1;
+
+    let lastError = null;
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
+      try {
+        return await this.requestOnce(url, config, endpoint);
+      } catch (error) {
+        lastError = this.toRequestError(error, endpoint);
+        if (attempt >= attempts || !this.isRetryableRequest(error)) break;
+        await new Promise((resolve) =>
+          setTimeout(resolve, this.retryDelayMs(attempt)),
+        );
+      }
+    }
+
+    console.error("❌ API Request failed:", lastError);
+    throw lastError;
+  }
+
+  // یک تلاش: fetch + سقف زمانی + نگاشت خطاهای HTTP
+  async requestOnce(url, config, endpoint) {
+    const guard = this.createTimeoutGuard(config.signal);
     try {
-      const response = await fetch(url, config);
+      const response = await fetch(url, { ...config, signal: guard.signal });
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -94,15 +184,21 @@ class ApiService {
         if (response.status === 502 && errorData.serverUnavailable === true) {
           this.notifyServerUnavailable(endpoint);
         }
-        throw new Error(
+        const httpError = new Error(
           errorData.message || `HTTP error! status: ${response.status}`,
         );
+        httpError.status = response.status;
+        httpError.isHttpError = true;
+        httpError.endpoint = endpoint;
+        throw httpError;
       }
 
       return await response.json();
     } catch (error) {
-      console.error("❌ API Request failed:", error);
-      throw this.toRequestError(error, endpoint);
+      if (guard.timedOut()) throw this.toTimeoutError(endpoint);
+      throw error;
+    } finally {
+      guard.clear();
     }
   }
 
@@ -119,35 +215,54 @@ class ApiService {
       ? endpoint
       : `${this.baseURL}${endpoint}`;
 
-    const response = await fetch(url, { headers: this.getFormDataHeaders() });
+    // ✅ سقف زمانی سخاوتمندانه (فایل ممکن است چند مگابایت باشد)
+    const guard = this.createTimeoutGuard(
+      null,
+      Math.max(Number(this.timeout) || 0, 60000),
+    );
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      if (response.status === 401) this.handleUnauthorized();
-      if (response.status === 403) {
-        this.notifyPermissionDenied(endpoint, errorData);
+    try {
+      const response = await fetch(url, {
+        headers: this.getFormDataHeaders(),
+        signal: guard.signal,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (response.status === 401) this.handleUnauthorized();
+        if (response.status === 403) {
+          this.notifyPermissionDenied(endpoint, errorData);
+        }
+        const httpError = new Error(
+          errorData.message || `HTTP error! status: ${response.status}`,
+        );
+        httpError.status = response.status;
+        httpError.isHttpError = true;
+        throw httpError;
       }
-      throw new Error(
-        errorData.message || `HTTP error! status: ${response.status}`,
-      );
+
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const fileName =
+        this.fileNameFromDisposition(
+          response.headers.get("content-disposition"),
+        ) || fallbackName;
+
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
+
+      return fileName;
+    } catch (error) {
+      if (guard.timedOut()) throw this.toTimeoutError(endpoint);
+      throw error;
+    } finally {
+      guard.clear();
     }
-
-    const blob = await response.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    const fileName =
-      this.fileNameFromDisposition(
-        response.headers.get("content-disposition"),
-      ) || fallbackName;
-
-    const anchor = document.createElement("a");
-    anchor.href = objectUrl;
-    anchor.download = fileName;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
-
-    return fileName;
   }
 
   // نام فایل از هدر Content-Disposition (پشتیبانی از UTF-8 / RFC 5987)
@@ -314,6 +429,9 @@ class ApiService {
       const xhr = new XMLHttpRequest();
 
       xhr.open("POST", url, true);
+      // ✅ سقف زمانی XHR (مسیر آپلود با نوار پیشرفت)
+      xhr.timeout = Math.max((Number(this.timeout) || 0) * 4, 120000);
+      xhr.ontimeout = () => reject(this.toTimeoutError(endpoint));
       if (token) {
         xhr.setRequestHeader("Authorization", `Bearer ${token}`);
       }
@@ -367,8 +485,14 @@ class ApiService {
       body: formData,
     };
 
+    // ✅ سقف زمانی سخاوتمندانه برای آپلود (فایل/شبکهٔ کند)
+    const guard = this.createTimeoutGuard(
+      null,
+      Math.max((Number(this.timeout) || 0) * 4, 120000),
+    );
+
     try {
-      const response = await fetch(url, config);
+      const response = await fetch(url, { ...config, signal: guard.signal });
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         if (response.status === 401) {
@@ -386,8 +510,11 @@ class ApiService {
       }
       return await response.json();
     } catch (error) {
+      if (guard.timedOut()) throw this.toTimeoutError(endpoint);
       console.error("❌ API Request failed:", error);
       throw this.toRequestError(error, endpoint);
+    } finally {
+      guard.clear();
     }
   }
 
@@ -404,6 +531,9 @@ class ApiService {
         const xhr = new XMLHttpRequest();
 
         xhr.open("PUT", url, true);
+        // ✅ سقف زمانی XHR (مسیر آپلود با نوار پیشرفت)
+        xhr.timeout = Math.max((Number(this.timeout) || 0) * 4, 120000);
+        xhr.ontimeout = () => reject(this.toTimeoutError(endpoint));
         if (token) {
           xhr.setRequestHeader("Authorization", `Bearer ${token}`);
         }
@@ -450,8 +580,14 @@ class ApiService {
       body: formData,
     };
 
+    // ✅ سقف زمانی سخاوتمندانه برای آپلود (فایل/شبکهٔ کند)
+    const guard = this.createTimeoutGuard(
+      null,
+      Math.max((Number(this.timeout) || 0) * 4, 120000),
+    );
+
     try {
-      const response = await fetch(url, config);
+      const response = await fetch(url, { ...config, signal: guard.signal });
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         if (response.status === 401) {
@@ -469,8 +605,11 @@ class ApiService {
       }
       return await response.json();
     } catch (error) {
+      if (guard.timedOut()) throw this.toTimeoutError(endpoint);
       console.error("❌ API Request failed:", error);
       throw this.toRequestError(error, endpoint);
+    } finally {
+      guard.clear();
     }
   }
 }

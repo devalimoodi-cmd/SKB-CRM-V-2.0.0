@@ -33,6 +33,7 @@ import {
 // ✅ ۱۳.۲۳ — نمودارهای تعاملی داشبورد/استاندارد نژاد (Chart.js)
 import {
   destroyChartsIn,
+  ensureChartJs,
   mountDashboardLiveCharts,
   mountStandardsLiveChart,
   renderDashboardLiveCharts,
@@ -1007,6 +1008,9 @@ export const portalExtraMixin = {
     const allowed = (state.options && state.options.charts) || {};
 
     try {
+      // ✅ بارگذاری تنبل Chart.js فقط وقتی تبی با نمودار باز می‌شود.
+      // (شکست/تایم‌اوت ⇒ false؛ همان SVG دست‌ساز جایگزین است.)
+      await ensureChartJs();
       const charts = payloadDataOf(await portalApi.getDashboardCharts(selection));
       state.charts = charts || {};
       if (chartsBox) {
@@ -1096,9 +1100,11 @@ export const portalExtraMixin = {
   // ------------------------------------------------------------
   //  🔒 داده همان پاسخ /dashboard/analysis است؛ فقط نمایش فیلتر می‌شود.
   // ============================================================
-  renderStandardsBlock() {
+  async renderStandardsBlock() {
     const box = this.el("portalDashboardStandards");
     if (!box) return;
+    // ✅ قبل از ساخت نمودار، کتابخانه را (اگر هنوز نیامده) تنبل بیاور
+    await ensureChartJs();
     const state = this.extra.dashboard;
     const allowed = (state.options && state.options.charts) || {};
     destroyChartsIn(box);
@@ -1135,6 +1141,9 @@ export const portalExtraMixin = {
       section.innerHTML = "";
       return null;
     }
+
+    // ✅ ۲۰۲۶ — کتابخانه فقط وقتی تبی با نمودار باز شود بارگذاری می‌شود
+    await ensureChartJs();
 
     trend.loading = true;
     const status = this.el("portalTrendStatus");
@@ -1200,6 +1209,9 @@ export const portalExtraMixin = {
       section.innerHTML = "";
       return null;
     }
+
+    // ✅ ۲۰۲۶ — همان کتابخانهٔ تنبل (اگر داشبورد باز شده باشد، فوراً true)
+    await ensureChartJs();
 
     trend.loading = true;
     const status = this.el("portalWeekTrendStatus");

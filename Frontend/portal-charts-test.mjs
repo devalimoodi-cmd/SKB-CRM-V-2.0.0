@@ -533,10 +533,18 @@ check(
 // ۵) سیم‌کشی صفحه/سرویس/استایل
 // ============================================================
 check(
-  "۱۳.۲۳ · portal.html: Chart.js از node_modules + ماژول + استایل",
-  /node_modules\/chart\.js\/dist\/chart\.umd\.min\.js/.test(HTML) &&
+  "۱۳.۲۳ · بارگذاری تنبل Chart.js از node_modules + ماژول + استایل",
+  // ✅ بازبینی UI: تگ استاتیک <script src="…/chart.umd.min.js"> از HTML حذف شد
+  //    (۲۰۴KB از مسیر اولیه بیرون رفت) و مسیر هم‌مبدأ در portal.charts.js است.
+  !/<script[^>]+node_modules\/chart\.js/.test(HTML) &&
     /src="\/features\/portal\/portal\.charts\.js"/.test(HTML) &&
     /href="\/features\/portal\/portal\.charts\.css"/.test(HTML) &&
+    /CHART_SCRIPT_PATH[\s\S]{0,40}"\/node_modules\/chart\.js\/dist\/chart\.umd\.min\.js"/.test(
+      CHARTS,
+    ) &&
+    /export const ensureChartJs/.test(CHARTS) &&
+    /await ensureChartJs\(\)/.test(SERVICE) &&
+    /await ensureChartJs\(\)/.test(EXTRA) &&
     !/\b(apexcharts|echarts|highcharts)\b|\bd3\b/i.test(HTML),
 );
 

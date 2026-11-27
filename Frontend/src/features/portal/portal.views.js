@@ -1,3 +1,4 @@
+import { escapeHtml } from "../../core/utils/string.utils.js";
 // ============================================================
 // features/portal/portal.views.js
 // نماهای خواندنی ناوبری پورتال — موج ۱۳.۱۷
@@ -133,21 +134,6 @@ const labelOf = (key) => {
 const kindOf = (key) => String(PAYLOAD_KIND(key) || "text");
 
 // escape کامل (هم‌الگو با portal.renderer.js)
-const esc = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, (char) => {
-    switch (char) {
-      case "&":
-        return "&amp;";
-      case "<":
-        return "&lt;";
-      case ">":
-        return "&gt;";
-      case '"':
-        return "&quot;";
-      default:
-        return "&#39;";
-    }
-  });
 
 const payloadDataOf = (payload) => (payload && payload.data ? payload.data : {});
 
@@ -155,7 +141,7 @@ const payloadDataOf = (payload) => (payload && payload.data ? payload.data : {})
 //  ⚠️ قبلاً `toLocaleString("en-US")` بود ⇒ در دل متن فارسی «1,234»
 //  دیده می‌شد و با بقیهٔ صفحه (ارقام فارسی) ناهمگون بود.
 //  قرارداد خروجی این تابع: رشتهٔ خالی برای مقدار نامعتبر (چون بعضی
-//  فراخوان‌ها `num(x) || esc(raw)` می‌نویسند).
+//  فراخوان‌ها `num(x) || escapeHtml(raw)` می‌نویسند).
 const num = (value) => {
   const out = faNumber(value);
   return out === "—" ? "" : out;
@@ -183,19 +169,19 @@ const valueOf = (key, raw, dictionaries) => {
   const kind = kindOf(key);
   if (raw === null || raw === undefined || raw === "") return "—";
   if (kind === "boolean") return yesNo(raw) || "—";
-  if (kind === "date") return esc(dateOf(raw)) || "—";
+  if (kind === "date") return escapeHtml(dateOf(raw)) || "—";
   if (kind === "id") {
     const listKey = PAYLOAD_DICT_OF(key);
     const name = listKey
       ? dictionaryNameOf(dictionaries || {}, listKey, raw)
       : "";
-    return name ? esc(name) : "—";
+    return name ? escapeHtml(name) : "—";
   }
   if (kind === "number") {
     const text = num(raw);
-    return text || esc(raw);
+    return text || escapeHtml(raw);
   }
-  return esc(raw);
+  return escapeHtml(raw);
 };
 
 // ============================================================
@@ -277,7 +263,7 @@ const unitMetaRows = (unit) => {
     .filter(([, value]) => value !== null && value !== undefined && value !== "")
     .map(
       ([key, value]) =>
-        `<span>${esc(labelFor(key))}: <strong>${valueOf(key, value)}</strong></span>`,
+        `<span>${escapeHtml(labelFor(key))}: <strong>${valueOf(key, value)}</strong></span>`,
     )
     .join("");
 
@@ -288,15 +274,15 @@ const unitMetaRows = (unit) => {
 
 // دکمه‌های اقدام هر ردیف — همه به «شیت درخواست» وصل می‌شوند (بدون فرم تازه)
 const farmActionButton = (action, label, icon, attrs = "") =>
-  `<button type="button" class="portal-btn portal-btn--sm" data-farm-action="${esc(
+  `<button type="button" class="portal-btn portal-btn--sm" data-farm-action="${escapeHtml(
     action,
-  )}"${attrs ? " " + attrs : ""}><i class="fas ${esc(icon)}" aria-hidden="true"></i> ${esc(
+  )}"${attrs ? " " + attrs : ""}><i class="fas ${escapeHtml(icon)}" aria-hidden="true"></i> ${escapeHtml(
     label,
   )}</button>`;
 
 // یک سالن داخل آکاردئون واحد: نام + دکمه‌های اقدام + پرش به آکاردئون سالن
 const hallRow = (hall, canWrite) => {
-  const id = esc(hall.id);
+  const id = escapeHtml(hall.id);
   const actions = canWrite
     ? `<div class="portal-acc__row-actions">
         ${farmActionButton("hall_update", "ویرایش", "fa-pen-to-square", `data-farm-hall="${id}"`)}
@@ -306,7 +292,7 @@ const hallRow = (hall, canWrite) => {
   return `<li class="portal-acc__row" data-hall-id="${id}">
     <span class="portal-acc__row-title">
       <i class="fas fa-warehouse" aria-hidden="true"></i>
-      ${esc(hall.name)}
+      ${escapeHtml(hall.name)}
     </span>
     <a class="portal-acc__row-link" href="#/farm/halls" data-hall-focus="${id}">جزئیات سالن</a>
     ${actions}
@@ -331,7 +317,7 @@ export const renderUnitsView = (units, options = {}) => {
   const toolbar = `<div class="portal-views__toolbar">
     <div class="portal-views__note">
       <i class="fas fa-layer-group" aria-hidden="true"></i>
-      ${esc(totals.units)} واحد · ${esc(totals.halls)} سالن
+      ${escapeHtml(totals.units)} واحد · ${escapeHtml(totals.halls)} سالن
     </div>
     ${
       canWrite
@@ -345,9 +331,9 @@ export const renderUnitsView = (units, options = {}) => {
       const badge = `${unit.halls.length} سالن`;
       const actions = canWrite
         ? [
-            farmActionButton("unit_update", "ویرایش واحد", "fa-pen-to-square", `data-farm-unit="${esc(unit.id)}"`),
-            farmActionButton("unit_delete", "حذف واحد", "fa-trash-can", `data-farm-unit="${esc(unit.id)}"`),
-            farmActionButton("hall_create", "ثبت سالن", "fa-plus", `data-farm-unit="${esc(unit.id)}"`),
+            farmActionButton("unit_update", "ویرایش واحد", "fa-pen-to-square", `data-farm-unit="${escapeHtml(unit.id)}"`),
+            farmActionButton("unit_delete", "حذف واحد", "fa-trash-can", `data-farm-unit="${escapeHtml(unit.id)}"`),
+            farmActionButton("hall_create", "ثبت سالن", "fa-plus", `data-farm-unit="${escapeHtml(unit.id)}"`),
           ].join("")
         : "";
 
@@ -390,7 +376,7 @@ const fieldRows = (keys, source, dictionaries) =>
       const raw = source ? source[key] : null;
       const empty = raw === null || raw === undefined || raw === "";
       return `<tr>
-        <th scope="row">${esc(labelFor(key))}</th>
+        <th scope="row">${escapeHtml(labelFor(key))}</th>
         <td>${empty ? "—" : valueOf(key, raw, dictionaries)}</td>
       </tr>`;
     })
@@ -406,11 +392,11 @@ const itemsTable = (items) => {
     .map(
       (item, index) => `<tr>
         <td>${index + 1}</td>
-        <td>${esc(item.category || "—")}</td>
-        <td>${esc(item.spec || "—")}</td>
-        <td>${esc(item.quantity ?? "—")}</td>
-        <td>${esc(item.size || "—")}</td>
-        <td>${esc(item.capacity || "—")}</td>
+        <td>${escapeHtml(item.category || "—")}</td>
+        <td>${escapeHtml(item.spec || "—")}</td>
+        <td>${escapeHtml(item.quantity ?? "—")}</td>
+        <td>${escapeHtml(item.size || "—")}</td>
+        <td>${escapeHtml(item.capacity || "—")}</td>
       </tr>`,
     )
     .join("");
@@ -435,12 +421,12 @@ const sectionBody = (section, detail, dictionaries) => {
   if (!data) {
     return `<div class="portal-views__empty">
       <i class="fas fa-circle-info" aria-hidden="true"></i>
-      بخش «${esc(HALL_SECTION_LABELS[section])}» هنوز ثبت نشده است.
+      بخش «${escapeHtml(HALL_SECTION_LABELS[section])}» هنوز ثبت نشده است.
     </div>`;
   }
 
   return `<div class="portal-views__table-wrap">
-      <table class="portal-table" data-view-section="${esc(section)}">
+      <table class="portal-table" data-view-section="${escapeHtml(section)}">
         <tbody>${fieldRows(hallSectionKeys(section), data, dictionaries)}</tbody>
       </table>
     </div>
@@ -476,8 +462,8 @@ export const renderHallsAccordion = ({
 
     const actions = canWrite
       ? [
-          farmActionButton("hall_update", "ویرایش سالن", "fa-pen-to-square", `data-farm-hall="${esc(hallId)}"`),
-          farmActionButton("hall_delete", "حذف سالن", "fa-trash-can", `data-farm-hall="${esc(hallId)}"`),
+          farmActionButton("hall_update", "ویرایش سالن", "fa-pen-to-square", `data-farm-hall="${escapeHtml(hallId)}"`),
+          farmActionButton("hall_delete", "حذف سالن", "fa-trash-can", `data-farm-hall="${escapeHtml(hallId)}"`),
         ].join("")
       : "";
 
@@ -489,10 +475,10 @@ export const renderHallsAccordion = ({
     if (error) {
       body = `<div class="portal-views__note portal-views__note--error">
         <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
-        ${esc(error)}
+        ${escapeHtml(error)}
       </div>`;
     } else if (!detail && pending[hallId]) {
-      body = `<div class="portal-views__loading" data-hall-pending="${esc(hallId)}">
+      body = `<div class="portal-views__loading" data-hall-pending="${escapeHtml(hallId)}">
         <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> در حال دریافت بخش‌ها…
       </div>`;
     } else if (detail && !allowed.length) {
@@ -512,7 +498,7 @@ export const renderHallsAccordion = ({
                   HALL_SECTION_TYPES[section],
                   "ثبت/ویرایش",
                   "fa-pen",
-                  `data-farm-hall="${esc(hallId)}"`,
+                  `data-farm-hall="${escapeHtml(hallId)}"`,
                 )
               : "",
             body: sectionBody(section, detail, dictionaries),
@@ -520,7 +506,7 @@ export const renderHallsAccordion = ({
         )
         .join("")}</div>`;
     } else {
-      body = `<div class="portal-views__loading" data-hall-closed="${esc(hallId)}">
+      body = `<div class="portal-views__loading" data-hall-closed="${escapeHtml(hallId)}">
         <i class="fas fa-circle-info" aria-hidden="true"></i>
         برای دیدن بخش‌ها، همین سالن را باز کنید (تا آن‌وقت هیچ درخواستی فرستاده نمی‌شود).
       </div>`;
@@ -544,18 +530,18 @@ export const renderHallsAccordion = ({
 // ۳) دوره‌های جوجه‌ریزی — آکاردئون «گله ← دوره‌ها» (۱۳.۲۱)
 // ============================================================
 // هر دوره داخل آکاردئون گله — همان دکمهٔ «جزئیات» (رویداد موجود)
-const placementItem = (placement) => `<li class="portal-acc__row" data-view-placement-card="${esc(
+const placementItem = (placement) => `<li class="portal-acc__row" data-view-placement-card="${escapeHtml(
   placement.id,
 )}">
   <span class="portal-acc__row-title">
     <i class="fas fa-egg" aria-hidden="true"></i>
-    دورهٔ ${esc(dateOf(placement.placement_date) || "بدون تاریخ")}
+    دورهٔ ${escapeHtml(dateOf(placement.placement_date) || "بدون تاریخ")}
   </span>
   <span class="portal-acc__row-meta">
-    ${esc(labelFor("total_chicks_count"))}: ${valueOf("total_chicks_count", placement.total_chicks_count)}
-    · ${esc(labelFor("is_active"))}: ${valueOf("is_active", placement.is_active)}
+    ${escapeHtml(labelFor("total_chicks_count"))}: ${valueOf("total_chicks_count", placement.total_chicks_count)}
+    · ${escapeHtml(labelFor("is_active"))}: ${valueOf("is_active", placement.is_active)}
   </span>
-  <button type="button" class="portal-btn portal-btn--sm" data-view-placement="${esc(
+  <button type="button" class="portal-btn portal-btn--sm" data-view-placement="${escapeHtml(
     placement.id,
   )}">
     <i class="fas fa-list" aria-hidden="true"></i>
@@ -596,7 +582,7 @@ export const renderPlacementsView = ({
       ? `<div class="portal-views__table-wrap">
            <table class="portal-table" data-view-placement-weeks>
              <thead><tr>${PLACEMENT_WEEK_KEYS.map(
-               (key) => `<th>${esc(labelFor(key))}</th>`,
+               (key) => `<th>${escapeHtml(labelFor(key))}</th>`,
              ).join("")}</tr></thead>
              <tbody>${detail.weeklies
                .map(
@@ -637,7 +623,7 @@ export const renderPlacementsView = ({
 const metricText = (metric, value) => {
   if (value === null || value === undefined || value === "") return "—";
   const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return esc(value);
+  if (!Number.isFinite(parsed)) return escapeHtml(value);
   if (metric && metric.kind === "int") return num(Math.round(parsed));
   if (metric && /(^|_)fcr$/.test(String(metric.key || ""))) {
     return formatFcrFa(parsed);
@@ -649,20 +635,20 @@ const metricText = (metric, value) => {
 
 // کارت‌های شاخص (KPI) — مشترک بین «پایان دوره» و «گزارش نهایی»
 const kpiGrid = (metrics = [], source = {}, tag = "completion") =>
-  `<div class="portal-views__kpi-grid" data-view-kpi-grid="${esc(tag)}">${(
+  `<div class="portal-views__kpi-grid" data-view-kpi-grid="${escapeHtml(tag)}">${(
     Array.isArray(metrics) ? metrics : []
   )
     .filter((metric) => metric && metric.key)
     .map(
-      (metric) => `<div class="portal-kpi" data-view-kpi="${esc(metric.key)}">
-        <span class="portal-kpi__label">${esc(metric.label)}</span>
+      (metric) => `<div class="portal-kpi" data-view-kpi="${escapeHtml(metric.key)}">
+        <span class="portal-kpi__label">${escapeHtml(metric.label)}</span>
         <span class="portal-kpi__value">${metricText(
           metric,
           source ? source[metric.key] : null,
         )}</span>
         ${
           metric.unit
-            ? `<span class="portal-kpi__unit">${esc(metric.unit)}</span>`
+            ? `<span class="portal-kpi__unit">${escapeHtml(metric.unit)}</span>`
             : ""
         }
       </div>`,
@@ -675,21 +661,21 @@ const completionCard = (item, metrics, canReport) => {
   const confirmed = item.confirmed_by_customer
     ? "تأییدشده توسط شما"
     : "تأیید شما ثبت نشده";
-  return `<div class="portal-views__card" data-view-completion="${esc(item.id)}">
+  return `<div class="portal-views__card" data-view-completion="${escapeHtml(item.id)}">
     <div class="portal-views__card-head">
       <i class="fas fa-flag-checkered" aria-hidden="true"></i>
-      <span>دورهٔ ${esc(date)}</span>
+      <span>دورهٔ ${escapeHtml(date)}</span>
     </div>
     <div class="portal-views__meta">
-      ${typeLabel ? `<span class="portal-chip">${esc(typeLabel)}</span>` : ""}
-      <span class="portal-chip">${esc(confirmed)}</span>
-      <span>شمارهٔ گله: <strong>${esc(item.flock_id ?? "—")}</strong></span>
+      ${typeLabel ? `<span class="portal-chip">${escapeHtml(typeLabel)}</span>` : ""}
+      <span class="portal-chip">${escapeHtml(confirmed)}</span>
+      <span>شمارهٔ گله: <strong>${escapeHtml(item.flock_id ?? "—")}</strong></span>
     </div>
     ${kpiGrid(metrics, item, "completion")}
     ${
       canReport
         ? `<div class="portal-views__note">
-             <button type="button" class="portal-btn" data-view-completion-report="${esc(
+             <button type="button" class="portal-btn" data-view-completion-report="${escapeHtml(
                item.id,
              )}">
                <i class="fas fa-file-lines" aria-hidden="true"></i>
@@ -799,8 +785,8 @@ const reportMetaRows = (completion) => {
     .filter(([, value]) => value !== null && value !== undefined && value !== "")
     .map(
       ([key, value]) => `<tr>
-        <th scope="row">${esc(reportLabel(key))}</th>
-        <td>${esc(typeof value === "number" ? num(value) : value)}</td>
+        <th scope="row">${escapeHtml(reportLabel(key))}</th>
+        <td>${escapeHtml(typeof value === "number" ? num(value) : value)}</td>
       </tr>`,
     )
     .join("");
@@ -858,7 +844,7 @@ export const renderTrendChart = (trend) => {
     <div class="portal-trend__legend">
       <span class="portal-trend__key portal-trend__key--weight">وزن (کیلوگرم)</span>
       <span class="portal-trend__key portal-trend__key--fcr">ضریب تبدیل</span>
-      <span class="portal-trend__weeks">هفته ${esc(weeks[0])} تا ${esc(
+      <span class="portal-trend__weeks">هفته ${escapeHtml(weeks[0])} تا ${escapeHtml(
         weeks[weeks.length - 1],
       )}</span>
     </div>
@@ -897,8 +883,8 @@ const hallsTable = (halls, hallMetrics) => {
         ${metrics
           .map(
             (metric) =>
-              `<th>${esc(metric.label)}${
-                metric.unit ? ` (${esc(metric.unit)})` : ""
+              `<th>${escapeHtml(metric.label)}${
+                metric.unit ? ` (${escapeHtml(metric.unit)})` : ""
               }</th>`,
           )
           .join("")}
@@ -906,7 +892,7 @@ const hallsTable = (halls, hallMetrics) => {
       <tbody>${rows
         .map(
           (hall) => `<tr>
-            <td>${esc(hall.hall_name || `سالن ${hall.hall_id ?? ""}`)}</td>
+            <td>${escapeHtml(hall.hall_name || `سالن ${hall.hall_id ?? ""}`)}</td>
             ${metrics
               .map((metric) => `<td>${metricText(metric, hall[metric.key])}</td>`)
               .join("")}
@@ -921,12 +907,12 @@ const hallsTable = (halls, hallMetrics) => {
 const usageChips = (rows, emptyText) => {
   const list = Array.isArray(rows) ? rows : [];
   if (!list.length) {
-    return `<span class="portal-views__note">${esc(emptyText)}</span>`;
+    return `<span class="portal-views__note">${escapeHtml(emptyText)}</span>`;
   }
   return `<div class="portal-views__meta">${list
     .map(
       (item) =>
-        `<span class="portal-chip">${esc(item.name)} × ${esc(item.count)}</span>`,
+        `<span class="portal-chip">${escapeHtml(item.name)} × ${escapeHtml(item.count)}</span>`,
     )
     .join("")}</div>`;
 };
@@ -940,7 +926,7 @@ const compareRow = (label, computed, stored, digits = 2) => {
         ? formatFcrFa(value)
         : num(Number(Number(value).toFixed(digits)));
   return `<tr>
-    <th scope="row">${esc(label)}</th>
+    <th scope="row">${escapeHtml(label)}</th>
     <td>${text(computed)}</td>
     <td>${text(stored)}</td>
   </tr>`;
@@ -955,7 +941,7 @@ const reportSelect = (items, selectedId) => {
         item.completion_type_label ? ` — ${item.completion_type_label}` : ""
       }`;
       const selected = String(item.id) === String(selectedId) ? " selected" : "";
-      return `<option value="${esc(item.id)}"${selected}>${esc(label)}</option>`;
+      return `<option value="${escapeHtml(item.id)}"${selected}>${escapeHtml(label)}</option>`;
     })
     .join("");
   return `<div class="portal-views__toolbar">
@@ -1012,26 +998,26 @@ export const renderFinalReportView = ({
   const notices = (Array.isArray(report.notices) ? report.notices : [])
     .map(
       (text) =>
-        `<li><i class="fas fa-circle-info" aria-hidden="true"></i> ${esc(
+        `<li><i class="fas fa-circle-info" aria-hidden="true"></i> ${escapeHtml(
           text,
         )}</li>`,
     )
     .join("");
 
   return `${toolbar}
-  <div class="portal-report" data-view-final-report="${esc(completion.id)}">
+  <div class="portal-report" data-view-final-report="${escapeHtml(completion.id)}">
     <div class="portal-views__card-head">
       <i class="fas fa-flag-checkered" aria-hidden="true"></i>
-      <span>گزارش دورهٔ ${esc(dateOf(completion.completion_date) || "بدون تاریخ")}</span>
+      <span>گزارش دورهٔ ${escapeHtml(dateOf(completion.completion_date) || "بدون تاریخ")}</span>
     </div>
     <div class="portal-views__meta">
-      <span>شمارهٔ گله: <strong>${esc(completion.flock_id ?? "—")}</strong></span>
+      <span>شمارهٔ گله: <strong>${escapeHtml(completion.flock_id ?? "—")}</strong></span>
       ${
         completion.completion_type_label
-          ? `<span class="portal-chip">${esc(completion.completion_type_label)}</span>`
+          ? `<span class="portal-chip">${escapeHtml(completion.completion_type_label)}</span>`
           : ""
       }
-      <span>هفته‌های ثبت‌شده: <strong>${esc(
+      <span>هفته‌های ثبت‌شده: <strong>${escapeHtml(
         (report.weekly && report.weekly.weeks_count) || 0,
       )}</strong></span>
     </div>

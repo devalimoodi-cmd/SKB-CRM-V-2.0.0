@@ -302,7 +302,11 @@ check(
   "۱۳.۲۵.۱ · server.js: تزریق در همان نقطهٔ سرو صفحه‌ها وصل شده (چوک‌پوینت واحد)",
   /const injectPwaTags = \(html, filePath\) =>/.test(SERVER_SRC) &&
     /injectPwaTags\(\s*\n?\s*injectPageLoader\(/.test(SERVER_SRC) &&
-    /res\.send\(renderPageHtml\(html, filePath/.test(SERVER_SRC),
+    // ✅ بازبینی UI: همان چوک‌پوینت واحد، اما HTML پیش از ارسال از CSP/nonce رد می‌شود
+    /const pageHtml = renderPageHtml\(html, filePath, req\.query\?\.loader\);/.test(
+      SERVER_SRC,
+    ) &&
+    /res\.send\(applyPageCsp\(res, pageHtml, filePath\)\)/.test(SERVER_SRC),
 );
 
 check(

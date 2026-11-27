@@ -3,6 +3,8 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
+const zlib = require("zlib");
 const app = express();
 
 // ✅ اگر Nginx روی همین ماشین جلوتر از این سرور باشد، آی‌پی واقعی کاربر
@@ -10,7 +12,14 @@ const app = express();
 app.set("trust proxy", "loopback");
 
 // ✅ هدرهای امنیتی برای صفحات HTML خود سایت
-// (CSP عمداً تنظیم نشده چون صفحات این پروژه اسکریپت/هندلر inline دارند)
+// ------------------------------------------------------------
+// ⚠️ CSP سراسری عمداً تنظیم نشده: بیشتر صفحه‌های پنل اسکریپت/هندلر
+//    inline دارند و CSP سراسری آن‌ها را می‌شکند. تنها صفحه‌ای که
+//    مارک‌آپش کامل در کنترل ماست (بدون هندلر inline) پورتال مشتری
+//    است ⇒ CSP با nonce فقط برای همان صفحه اعمال می‌شود
+//    (تابع applyPageCsp در ادامهٔ همین فایل).
+// ✅ HSTS فقط روی درخواست واقعاً HTTPS (پشت Nginx با trust proxy).
+//    روی HTTP ساده فرستادنش بی‌اثر و گمراه‌کننده است.
 app.use((req, res, next) => {
   res.removeHeader("X-Powered-By");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -20,8 +29,343 @@ app.use((req, res, next) => {
     "Permissions-Policy",
     "geolocation=(), microphone=(), camera=()",
   );
+  if (req.secure) {
+    res.setHeader("Strict-Transport-Security", "max-age=15552000");
+  }
   next();
 });
+
+// ============================================================
+// ✅ فشرده‌سازی متن (gzip/brotli) — بدون وابستگی npm
+// ------------------------------------------------------------
+// مشکل: مسیر بحرانی پورتال ~۱.۲ مگابایت JS/CSS است و express.static
+// هیچ فشرده‌سازی‌ای انجام نمی‌دهد؛ روی اینترنت کارخانه هر بازدید
+// اول چند ثانیه طول می‌کشید.
+// راه‌حل: middleware کوچک بر پایهٔ zlib خودِ Node که فقط پاسخ‌های
+// متنی ۲xx را می‌فشارد:
+//   • فقط GET/HEAD
+//   • مسیر /api دست‌نخورده است (پروکسی استریم/SSE/فایل)
+//   • Content-Range/206 و پاسخ از پیش کدگذاری‌شده رد می‌شوند
+//   • بدنهٔ کوچک‌تر از ۱KB فشرده نمی‌شود (سربار > سود)
+//   • کش LRU بر اساس ETag ⇒ فشرده‌سازی هر فایل در هر استقرار یک‌بار
+// 🔒 Content-Length بازنویسی و Vary: Accept-Encoding اضافه می‌شود؛
+//    ETag فایل دست‌نخورده می‌ماند تا ۳۰۴ گرفتن همچنان کار کند.
+// ============================================================
+const COMPRESSIBLE_TYPES = [
+  "text/html",
+  "text/css",
+  "text/plain",
+  "text/javascript",
+  "application/javascript",
+  "application/x-javascript",
+  "application/json",
+  "application/manifest+json",
+  "application/xml",
+  "image/svg+xml",
+];
+const COMPRESS_MIN_BYTES = 1024;
+const COMPRESS_MAX_BUFFER = 4 * 1024 * 1024;
+const COMPRESS_CACHE_MAX_BYTES = 8 * 1024 * 1024;
+
+const COMPRESS_CACHE = new Map();
+let compressCacheBytes = 0;
+
+// آیا کلاینت این کدگذاری را می‌پذیرد؟ (q=0 یعنی «نه»)
+const acceptsEncoding = (header, name) => {
+  const parts = String(header || "").split(",");
+  for (const part of parts) {
+    const tokens = part.trim().toLowerCase().split(";");
+    const token = tokens[0].trim();
+    if (token !== name && token !== "*") continue;
+    let quality = 1;
+    for (const param of tokens.slice(1)) {
+      const match = /^q\s*=\s*([0-9.]+)$/.exec(param.trim());
+      if (match) quality = Number(match[1]);
+    }
+    if (quality > 0) return true;
+  }
+  return false;
+};
+
+const pickCompressionEncoding = (header) => {
+  if (acceptsEncoding(header, "br")) return "br";
+  if (acceptsEncoding(header, "gzip")) return "gzip";
+  return "";
+};
+
+const appendVary = (res, value) => {
+  const current = String(res.getHeader("Vary") || "");
+  if (!current) {
+    res.setHeader("Vary", value);
+    return;
+  }
+  const parts = current
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  if (parts.includes("*") || parts.includes(value.toLowerCase())) return;
+  res.setHeader("Vary", `${current}, ${value}`);
+};
+
+const isCompressibleResponse = (res) => {
+  if (res.headersSent) return false;
+  if (res.getHeader("Content-Encoding")) return false;
+  if (res.getHeader("Content-Range")) return false;
+  const status = Number(res.statusCode || 200);
+  if (status < 200 || status >= 300) return false;
+  const type = String(res.getHeader("Content-Type") || "").toLowerCase();
+  return COMPRESSIBLE_TYPES.some((prefix) => type.startsWith(prefix));
+};
+
+const toChunkBuffer = (chunk, encoding) => {
+  if (chunk === null || chunk === undefined) return null;
+  if (Buffer.isBuffer(chunk)) return chunk;
+  if (typeof chunk === "string") {
+    return Buffer.from(
+      chunk,
+      typeof encoding === "string" && Buffer.isEncoding(encoding)
+        ? encoding
+        : "utf8",
+    );
+  }
+  if (chunk instanceof Uint8Array) return Buffer.from(chunk);
+  return Buffer.from(String(chunk));
+};
+
+const compressBuffer = (buffer, encoding) => {
+  try {
+    if (encoding === "br") {
+      return zlib.brotliCompressSync(buffer, {
+        params: {
+          [zlib.constants.BROTLI_PARAM_QUALITY]: 5,
+          [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buffer.length,
+        },
+      });
+    }
+    return zlib.gzipSync(buffer, { level: 6 });
+  } catch {
+    return null;
+  }
+};
+
+const compressCacheKey = (res, encoding) => {
+  const etag = String(res.getHeader("ETag") || "");
+  return etag ? `${encoding}|${etag}` : "";
+};
+
+const compressCacheGet = (key) => {
+  if (!key) return null;
+  const hit = COMPRESS_CACHE.get(key);
+  if (!hit) return null;
+  // تازه‌سازی ترتیب LRU
+  COMPRESS_CACHE.delete(key);
+  COMPRESS_CACHE.set(key, hit);
+  return hit;
+};
+
+const compressCacheSet = (key, buffer) => {
+  if (!key || !buffer || COMPRESS_CACHE.has(key)) return;
+  COMPRESS_CACHE.set(key, buffer);
+  compressCacheBytes += buffer.length;
+  while (
+    compressCacheBytes > COMPRESS_CACHE_MAX_BYTES &&
+    COMPRESS_CACHE.size > 1
+  ) {
+    const oldest = COMPRESS_CACHE.entries().next().value;
+    if (!oldest) break;
+    COMPRESS_CACHE.delete(oldest[0]);
+    compressCacheBytes -= oldest[1].length;
+  }
+};
+
+const compressTextResponses = (req, res, next) => {
+  // پروکسی API: بدنهٔ استریم/SSE/فایل دست‌نخورده می‌ماند
+  if (String(req.path || "").startsWith("/api")) return next();
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+
+  const encoding = pickCompressionEncoding(req.headers["accept-encoding"]);
+  if (!encoding) return next();
+
+  const originalWrite = res.write;
+  const originalEnd = res.end;
+
+  let chunks = null; // null ⇒ حالت عبور مستقیم
+  let size = 0;
+  let buffering = false;
+  let gaveUp = false;
+  let cachedBody = null;
+
+  const passthrough = () => {
+    if (!chunks) return;
+    const pending = Buffer.concat(chunks, size);
+    chunks = null;
+    size = 0;
+    buffering = false;
+    gaveUp = true;
+    originalWrite.call(res, pending);
+  };
+
+  const accept = (chunk, chunkEncoding) => {
+    const buffer = toChunkBuffer(chunk, chunkEncoding);
+    if (!buffer || buffer.length === 0) return true;
+    if (cachedBody) return true; // از کش می‌نویسیم؛ بدنهٔ شبکه لازم نیست
+    if (gaveUp) return originalWrite.call(res, buffer);
+
+    if (!buffering) {
+      if (!isCompressibleResponse(res)) {
+        gaveUp = true;
+        return originalWrite.call(res, buffer);
+      }
+      const hit = compressCacheGet(compressCacheKey(res, encoding));
+      if (hit) {
+        cachedBody = hit;
+        gaveUp = true;
+        return true;
+      }
+      buffering = true;
+      chunks = [];
+    }
+
+    chunks.push(buffer);
+    size += buffer.length;
+    if (size > COMPRESS_MAX_BUFFER) passthrough();
+    return true;
+  };
+
+  res.write = function write(chunk, chunkEncoding, callback) {
+    let done = callback;
+    let chunkEnc = chunkEncoding;
+    if (typeof chunkEncoding === "function") {
+      done = chunkEncoding;
+      chunkEnc = undefined;
+    }
+    const ok = accept(chunk, chunkEnc);
+    if (typeof done === "function") process.nextTick(done);
+    return ok;
+  };
+
+  res.end = function end(chunk, chunkEncoding, callback) {
+    let done = callback;
+    let chunkEnc = chunkEncoding;
+    let body = chunk;
+    if (typeof chunk === "function") {
+      done = chunk;
+      body = undefined;
+      chunkEnc = undefined;
+    } else if (typeof chunkEncoding === "function") {
+      done = chunkEncoding;
+      chunkEnc = undefined;
+    }
+
+    if (body !== undefined && body !== null) accept(body, chunkEnc);
+
+    const sendEncoded = (buffer) => {
+      res.setHeader("Content-Encoding", encoding);
+      res.setHeader("Content-Length", String(buffer.length));
+      appendVary(res, "Accept-Encoding");
+      originalEnd.call(res, buffer);
+    };
+
+    if (cachedBody) {
+      const fromCache = cachedBody;
+      cachedBody = null;
+      sendEncoded(fromCache);
+    } else if (chunks && size >= COMPRESS_MIN_BYTES) {
+      const raw = Buffer.concat(chunks, size);
+      chunks = null;
+      const compressed = compressBuffer(raw, encoding);
+      if (compressed) {
+        compressCacheSet(compressCacheKey(res, encoding), compressed);
+        sendEncoded(compressed);
+      } else {
+        originalEnd.call(res, raw);
+      }
+    } else if (chunks) {
+      passthrough();
+      originalEnd.call(res);
+    } else {
+      originalEnd.call(res);
+    }
+
+    if (typeof done === "function") process.nextTick(done);
+    return res;
+  };
+
+  next();
+};
+
+app.use(compressTextResponses);
+
+// ============================================================
+// ✅ CSP برای پورتال مشتری (nonce-based)
+// ------------------------------------------------------------
+// چرا فقط پورتال؟ توکن مشتری در localStorage است؛ اگر XSS رخ دهد
+// مهاجم نشست کامل را می‌برد. CSP لایهٔ دوم است: اجرای اسکریپت
+// تزریقی، بارگذاری اسکریپت بیرونی، <object>/<embed> و ارسال داده
+// به دامنهٔ غیرهم‌مبدأ را می‌بندد.
+// نکته‌ها:
+//   • استایل inline مجاز است (صفحه چند style="…" دارد).
+//   • script-src با nonce: هیچ هندلر inline در این صفحه نیست
+//     (گارد portal-wave1325 این را تضمین می‌کند).
+//   • connect-src شامل مبدأ API است اگر پروکسی به مبدأ دیگری وصل
+//     شود (API_URL مطلق در محیط).
+// ============================================================
+const CSP_PAGE_FILES = new Set(["portal.html"]);
+const CSP_NONCE_TOKEN = "__SKB_CSP_NONCE__";
+
+const originOfUrl = (value) => {
+  try {
+    const url = new URL(String(value || ""));
+    return `${url.protocol}//${url.host}`;
+  } catch {
+    return "";
+  }
+};
+
+const buildCspPolicy = () => {
+  const connectSources = ["'self'"];
+  const apiOrigin = originOfUrl(process.env.API_URL);
+  if (apiOrigin) connectSources.push(apiOrigin);
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${CSP_NONCE_TOKEN}'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    `connect-src ${connectSources.join(" ")}`,
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join("; ");
+};
+
+// افزودن nonce به همهٔ تگ‌های <script> (هم inline هم فایل)
+const withScriptNonces = (html, nonce) =>
+  String(html).replace(/<script\b([^>]*)>/gi, (tag, attrs) => {
+    if (/\bnonce\s*=/i.test(attrs)) return tag;
+    return `<script nonce="${nonce}"${attrs}>`;
+  });
+
+const applyPageCsp = (res, html, filePath) => {
+  const pageName = String(filePath || "")
+    .split(/[\\/]/)
+    .pop()
+    .toLowerCase();
+  if (!CSP_PAGE_FILES.has(pageName)) return html;
+  // ✅ hex و نه base64: nonce بازائی ۱۲۸ بیتی است، ولی base64 می‌تواند
+  //    `+`/`/`/`=` داشته باشد که در هر جای رشته‌ای (از جمله RegExp
+  //    در تست‌ها) باید escape شود. hex فقط [0-9a-f] است ⇒ بدون تله.
+  const nonce = crypto.randomBytes(16).toString("hex");
+  res.setHeader(
+    "Content-Security-Policy",
+    buildCspPolicy().split(CSP_NONCE_TOKEN).join(nonce),
+  );
+  return withScriptNonces(html, nonce);
+};
+
 const PORT = process.env.PORT || 3000;
 
 // ===== Middleware =====
@@ -578,8 +922,10 @@ app.use((req, res, next) => {
       }
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache");
-      // ✅ لودر سیستمی هم تزریق می‌شود (تنظیم از پنل ادمین)
-      return res.send(renderPageHtml(html, filePath, req.query?.loader));
+      // ✅ لودر سیستمی تزریق می‌شود (تنظیم از پنل ادمین)
+      // ✅ CSP + nonce فقط برای صفحه‌های لیست سفید (پورتال مشتری)
+      const pageHtml = renderPageHtml(html, filePath, req.query?.loader);
+      return res.send(applyPageCsp(res, pageHtml, filePath));
     });
   };
   next();

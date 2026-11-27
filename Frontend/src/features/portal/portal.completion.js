@@ -1,3 +1,4 @@
+import { escapeHtml } from "../../core/utils/string.utils.js";
 // ============================================================
 // features/portal/portal.completion.js
 // «ثبت پایان دوره» در پورتال — درخواست مشتری + تأیید کارشناس
@@ -12,50 +13,38 @@ import {
   jalaliDate,
   renderNotice,
 } from "./portal.renderer.js";
-import {
-  initPortalDatepickers,
-  readPortalDate,
-} from "./portal.datepicker.js";
+import { initPortalDatepickers, readPortalDate } from "./portal.datepicker.js";
 import { convertPersianToGregorian } from "../../core/utils/date.utils.js";
 import { notificationService } from "../../core/services/notification.service.js";
 
-const esc = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, (char) => {
-    switch (char) {
-      case "&":
-        return "&amp;";
-      case "<":
-        return "&lt;";
-      case ">":
-        return "&gt;";
-      case '"':
-        return "&quot;";
-      default:
-        return "&#39;";
-    }
-  });
 
-const payloadDataOf = (payload) => (payload && payload.data ? payload.data : {});
+const payloadDataOf = (payload) =>
+  payload && payload.data ? payload.data : {};
 
-const field = (id, label, input, hint = "") => `<label class="portal-completion__field" for="${id}">
-  <span>${esc(label)}</span>
+const field = (
+  id,
+  label,
+  input,
+  hint = "",
+) => `<label class="portal-completion__field" for="${id}">
+  <span>${escapeHtml(label)}</span>
   ${input}
-  ${hint ? `<small class="portal-completion__hint">${esc(hint)}</small>` : ""}
+  ${hint ? `<small class="portal-completion__hint">${escapeHtml(hint)}</small>` : ""}
 </label>`;
 
 const numberInput = (id, value = "", extra = "") =>
-  `<input type="number" id="${id}" data-completion-field="${id}" value="${esc(
+  `<input type="number" id="${id}" data-completion-field="${id}" value="${escapeHtml(
     value ?? "",
   )}" step="any" ${extra} />`;
 
 const textInput = (id, value = "", extra = "") =>
-  `<input type="text" id="${id}" data-completion-field="${id}" value="${esc(
+  `<input type="text" id="${id}" data-completion-field="${id}" value="${escapeHtml(
     value ?? "",
   )}" ${extra} />`;
 
 const dateInput = (id, iso = "") =>
   `<input type="text" id="${id}" data-completion-field="${id}" data-portal-date
-    data-date-iso="${esc(iso || "")}" value="${esc(iso ? jalaliDate(iso) : "")}"
+    data-date-iso="${escapeHtml(iso || "")}" value="${escapeHtml(iso ? jalaliDate(iso) : "")}"
     placeholder="۱۴۰۴/۰۱/۰۱" inputmode="numeric" autocomplete="off" />`;
 
 const summaryLine = (preview) => {
@@ -84,10 +73,10 @@ const renderForm = ({
   const flockOptions = flocks
     .map(
       (row) =>
-        `<option value="${esc(row.id)}"${
+        `<option value="${escapeHtml(row.id)}"${
           String(row.id) === String(selectedFlock) ? " selected" : ""
-        }>گلهٔ ${esc(row.flock_number ?? "—")}${
-          row.placement_date ? ` — ${esc(jalaliDate(row.placement_date))}` : ""
+        }>گلهٔ ${escapeHtml(row.flock_number ?? "—")}${
+          row.placement_date ? ` — ${escapeHtml(jalaliDate(row.placement_date))}` : ""
         }</option>`,
     )
     .join("");
@@ -97,7 +86,7 @@ const renderForm = ({
     .map((hall) => {
       const pid = hall.chick_placement_id || hall.id;
       return `<tr>
-        <td>${esc(hall.hall_name || `سالن ${hall.hall_id}`)}</td>
+        <td>${escapeHtml(hall.hall_name || `سالن ${hall.hall_id}`)}</td>
         <td>${faNumber(hall.initial_chicks_count)}</td>
         <td>${numberInput(`hallSent_${pid}`, "", 'min="0" step="1"')}</td>
         <td>${numberInput(`hallLive_${pid}`, "", 'min="0"')}</td>
@@ -192,7 +181,10 @@ export const portalCompletionMixin = {
     const state = this.completionRequest;
     const box = this.el("portalCompletionRequest");
     if (!state || !box || state.loading) return null;
-    if (!this.canViewContent || !this.canViewContent({ requires: "customer.portal.completion" })) {
+    if (
+      !this.canViewContent ||
+      !this.canViewContent({ requires: "customer.portal.completion" })
+    ) {
       box.innerHTML = "";
       return null;
     }
@@ -206,7 +198,9 @@ export const portalCompletionMixin = {
       if (!flocks.length) {
         state.preview = null;
         state.selectedFlock = "";
-      } else if (!flocks.some((row) => String(row.id) === String(state.selectedFlock))) {
+      } else if (
+        !flocks.some((row) => String(row.id) === String(state.selectedFlock))
+      ) {
         state.selectedFlock = String(flocks[0].id);
       }
       if (state.selectedFlock) {
@@ -287,7 +281,9 @@ export const portalCompletionMixin = {
       return Number.isFinite(parsed) ? parsed : null;
     };
     const method = String(get("completionMethod") || "range");
-    const preview = this.completionRequest ? this.completionRequest.preview : null;
+    const preview = this.completionRequest
+      ? this.completionRequest.preview
+      : null;
     const halls = Array.isArray(preview && preview.halls) ? preview.halls : [];
     const hallData = {};
     halls.forEach((hall) => {
@@ -313,7 +309,10 @@ export const portalCompletionMixin = {
         const date = parts[2]
           ? convertPersianToGregorian(parts[2]) || parts[2]
           : null;
-        return Number.isInteger(age) && age > 0 && Number.isInteger(quantity) && quantity > 0
+        return Number.isInteger(age) &&
+          age > 0 &&
+          Number.isInteger(quantity) &&
+          quantity > 0
           ? { age_days: age, quantity, date }
           : null;
       })
@@ -324,10 +323,12 @@ export const portalCompletionMixin = {
       completion_date: get("completionDate") || null,
       completion_type: get("completionType") || "completed",
       slaughter_age_method: method,
-      slaughter_date: method === "range" ? get("completionSlaughterDate") || null : null,
+      slaughter_date:
+        method === "range" ? get("completionSlaughterDate") || null : null,
       slaughter_end_date:
         method === "range" ? get("completionSlaughterEndDate") || null : null,
-      slaughter_age_days: method === "direct" ? num("completionSlaughterAge") : null,
+      slaughter_age_days:
+        method === "direct" ? num("completionSlaughterAge") : null,
       slaughter_shipments: method === "weighted" ? shipments : [],
       slaughterhouse_name: get("completionSlaughterhouse") || null,
       total_sent: num("completionSent"),
@@ -390,7 +391,8 @@ export const portalCompletionMixin = {
       await portalApi.createFarmRequest("completion_submit", payload);
       notificationService.notifyOnce({
         key: "portal-completion-request-sent",
-        message: "✅ درخواست پایان دوره ثبت شد؛ پس از تأیید کارشناس اعمال می‌شود",
+        message:
+          "✅ درخواست پایان دوره ثبت شد؛ پس از تأیید کارشناس اعمال می‌شود",
         type: "success",
         cooldownMs: 10000,
       });
@@ -400,7 +402,9 @@ export const portalCompletionMixin = {
       }
       return true;
     } catch (error) {
-      const message = this.errorMessageOf ? this.errorMessageOf(error) : "ثبت درخواست ناموفق بود";
+      const message = this.errorMessageOf
+        ? this.errorMessageOf(error)
+        : "ثبت درخواست ناموفق بود";
       setError(message);
       return null;
     } finally {

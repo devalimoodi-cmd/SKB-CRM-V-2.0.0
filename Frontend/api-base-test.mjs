@@ -132,7 +132,15 @@ check(
   /isNetworkError\(error\) \{/.test(API_SERVICE) &&
     /toRequestError\(error, endpoint\) \{/.test(API_SERVICE) &&
     /ارتباط با سرور برقرار نشد/.test(API_SERVICE) &&
-    (API_SERVICE.match(/throw this\.toRequestError\(error, endpoint\);/g) || []).length === 3,
+    // ✅ بازبینی UI: request() دیگر خودش toRequestError را throw نمی‌کند؛
+    // در حلقهٔ تلاش دوباره wrap می‌شود ⇒ دو مسیر FormData باقی می‌ماند.
+    (API_SERVICE.match(/throw this\.toRequestError\(error, endpoint\);/g) || [])
+      .length === 2 &&
+    // ✅ تایم‌اوت واقعی (AbortController) + تلاش دوبارهٔ فقط-GET
+    /createTimeoutGuard\(/.test(API_SERVICE) &&
+    /AbortController/.test(API_SERVICE) &&
+    /isRetryableRequest\(error\)/.test(API_SERVICE) &&
+    /toTimeoutError\(endpoint\)/.test(API_SERVICE),
 );
 
 check(

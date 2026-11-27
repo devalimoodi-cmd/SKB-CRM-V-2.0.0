@@ -21,6 +21,7 @@
 //   ۵) سری‌های داده از `portal.renderer.js` می‌آید (یک منبع با
 //      نمودار SVG) ⇒ دو نسخهٔ واگرا نداریم.
 // ============================================================
+import { escapeHtml } from "../../core/utils/string.utils.js";
 import { faNumber, farmChartSeries } from "./portal.renderer.js";
 
 // نام کتابخانه برای گارد/مستندات (منبع حقیقت: package.json)
@@ -36,6 +37,62 @@ const chartLib = () =>
   typeof window !== "undefined" && window.Chart ? window.Chart : null;
 
 export const hasChartJs = () => Boolean(chartLib());
+
+// ============================================================
+// ✅ بارگذاری تنبل کتابخانه (بازبینی UI)
+// ------------------------------------------------------------
+// پیش از این chart.umd.min.js در HTML صفحه بود ⇒ ۲۰۴KB روی **هر**
+// بازدید دانلود و پارس می‌شد، حتی اگر مشتری هیچ نموداری نداشته باشد.
+// حالا فقط وقتی تبی که نمودار دارد باز شود این تابع صدا زده می‌شود.
+// 🔒 قواعد:
+//   ۱) مسیر هم‌مبدأ (node_modules خودِ سرور) — نه CDN؛ CSP پورتال
+//      برای اسکریپت فقط 'self' را می‌پذیرد.
+//   ۲) فقط یک‌بار تلاش می‌شود؛ نتیجه (موفق/ناموفق) در ماژول می‌ماند.
+//   ۳) شکست یا تایم‌اوت ⇒ false و بدون پرتاب خطا؛ همان SVG دست‌ساز
+//      ۱۳.۴ جایگزین می‌شود (هیچ بخشی نمی‌شکند).
+// ============================================================
+export const CHART_SCRIPT_PATH =
+  "/node_modules/chart.js/dist/chart.umd.min.js";
+
+let chartLoadPromise = null;
+
+export const ensureChartJs = (timeoutMs = 5000) => {
+  if (hasChartJs()) return Promise.resolve(true);
+  if (chartLoadPromise) return chartLoadPromise;
+  if (typeof document === "undefined" || !document.createElement) {
+    return Promise.resolve(false);
+  }
+
+  chartLoadPromise = new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      resolve(Boolean(ok) && hasChartJs());
+    };
+
+    const selector = `script[src="${CHART_SCRIPT_PATH}"]`;
+    const existing = document.querySelector(selector);
+    const script = existing || document.createElement("script");
+    script.addEventListener("load", () => finish(true), { once: true });
+    script.addEventListener("error", () => finish(false), { once: true });
+
+    if (!existing) {
+      script.src = CHART_SCRIPT_PATH;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+
+    setTimeout(() => finish(hasChartJs()), timeoutMs);
+  });
+
+  // شکست ⇒ اجازهٔ تلاش دوباره در باز شدن تبِ بعدی
+  chartLoadPromise.then((ok) => {
+    if (!ok) chartLoadPromise = null;
+  });
+
+  return chartLoadPromise;
+};
 
 const reduceMotion = () => {
   try {
@@ -82,13 +139,6 @@ export const SERIES_PALETTE = [
 ];
 
 // پاک‌سازی متن برای درج در HTML پوسته (هم‌قاعده با رندرر اصلی)
-const esc = (value) =>
-  String(value === null || value === undefined ? "" : value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 
 // ============================================================
 // ۱) گزینه‌های مشترک (RTL + فارسی + ریسپانسیو + حرکت احترام‌آمیز)
@@ -210,7 +260,7 @@ const chartDataTableHtml = (title, rows, decimals = 0) => {
         .filter((cell) => cell && cell.name)
         .map(
           (cell) =>
-            `<td>${esc(
+            `<td>${escapeHtml(
               faNumber(cell.value, {
                 digits: Math.max(0, Math.min(3, Number(decimals) || 0)),
                 group: !Number(decimals),
@@ -218,7 +268,7 @@ const chartDataTableHtml = (title, rows, decimals = 0) => {
             )}</td>`,
         )
         .join("");
-      return `<tr><td>${esc(row.label)}</td>${cells}</tr>`;
+      return `<tr><td>${escapeHtml(row.label)}</td>${cells}</tr>`;
     })
     .join("");
 
@@ -226,10 +276,10 @@ const chartDataTableHtml = (title, rows, decimals = 0) => {
         <summary>دادهٔ این نمودار (${faNumber(list.length)} ردیف)</summary>
         <div class="portal-chart__data-wrap">
           <table class="portal-table">
-            <caption>${esc(title)}</caption>
+            <caption>${escapeHtml(title)}</caption>
             <thead>
               <tr><th scope="col">هفته</th>${heads
-                .map((head) => `<th scope="col">${esc(head)}</th>`)
+                .map((head) => `<th scope="col">${escapeHtml(head)}</th>`)
                 .join("")}</tr>
             </thead>
             <tbody>${body}</tbody>
@@ -251,15 +301,15 @@ export const chartShellHtml = ({
   if (!key) return "";
   const dataTable = chartDataTableHtml(title, rows, decimals);
   return `
-    <figure class="portal-chart portal-chart--live" data-chart-id="${esc(key)}">
+    <figure class="portal-chart portal-chart--live" data-chart-id="${escapeHtml(key)}">
       <figcaption class="portal-chart__head">
-        <span class="portal-chart__title">${esc(title)}</span>
-        ${range ? `<span class="portal-chart__range">${esc(range)}</span>` : ""}
+        <span class="portal-chart__title">${escapeHtml(title)}</span>
+        ${range ? `<span class="portal-chart__range">${escapeHtml(range)}</span>` : ""}
       </figcaption>
-      <div class="portal-chart__box"${height ? ` style="height:${esc(height)}"` : ""}>
-        <canvas id="${esc(key)}" role="img" aria-label="${esc(title)}"></canvas>
+      <div class="portal-chart__box"${height ? ` style="height:${escapeHtml(height)}"` : ""}>
+        <canvas id="${escapeHtml(key)}" role="img" aria-label="${escapeHtml(title)}"></canvas>
       </div>
-      ${hint ? `<p class="portal-chart__hint">${esc(hint)}</p>` : ""}
+      ${hint ? `<p class="portal-chart__hint">${escapeHtml(hint)}</p>` : ""}
       ${dataTable}
     </figure>`;
 };
@@ -460,7 +510,7 @@ export const renderStandardsControls = (analysis = {}, options = {}) => {
     .map(
       (group) => `
       <div class="portal-chart__flock-group">
-        <div class="portal-chart__flock-group-title">${esc(group.label)}</div>
+        <div class="portal-chart__flock-group-title">${escapeHtml(group.label)}</div>
         <div class="portal-chart__flock-halls">
           ${group.rows
             .map(({ row, index, id }) => {
@@ -472,7 +522,7 @@ export const renderStandardsControls = (analysis = {}, options = {}) => {
                 <input type="checkbox" data-standards-flock="${id}"${
                   checked ? " checked" : ""
                 }${!checked && atLimit ? " disabled" : ""}>
-                <span>${esc(hallName)}</span>
+                <span>${escapeHtml(hallName)}</span>
               </label>`;
             })
             .join("")}

@@ -2554,13 +2554,19 @@ check(
 
 check(
   "۱۳.۱۱ · رندرر پورتال: escape خروجی + اعتبارسنجی فرم سمت کلاینت",
-  /const esc = \(value\) =>/.test(SRC.portalFarmRenderer) &&
+  // ✅ بازبینی UI: نسخهٔ محلی esc حذف شد؛ همه از escapeHtml رسمی می‌آید
+  /import \{ escapeHtml \} from "\.\.\/\.\.\/core\/utils\/string\.utils\.js"/.test(
+    SRC.portalFarmRenderer,
+  ) &&
+    /escapeHtml\(/.test(SRC.portalFarmRenderer) &&
+    !/const esc = \(value\) =>/.test(SRC.portalFarmRenderer) &&
     // ✅ ۱۳.۱۵: مشخصات فرم‌ها به فایل قواعد منتقل شد (یک منبع با payload)
     /export const FARM_FORM_SPEC = \{/.test(SRC.portalFarmRules) &&
     /from "\.\/portal\.farm\.rules\.js"/.test(SRC.portalFarmRenderer) &&
     /export const renderFarmPanel = \(\{/.test(SRC.portalFarmRenderer) &&
     /farmFormError\(\)\s*\{/.test(SRC.portalFarm) &&
-    /&amp;/.test(SRC.portalFarmRenderer),
+    // ✅ بازبینی UI: جدول entity محلی حذف شد (یک منبع: escapeHtml رسمی)
+    !/replace\(\/&\/g, "&amp;"\)/.test(SRC.portalFarmRenderer),
 );
 
 check(
@@ -3028,7 +3034,7 @@ check(
   /portal-farm__group-title/.test(SRC.portalFarmRenderer) &&
     // ✅ ۱۳.۲۳: پارامتر `scope` اضافه شد (فرم درون‌خطی فقط گروه‌های بخش خودش)
     /groupedTabsHtml\(typeMap, activeType, scope\)/.test(SRC.portalFarmRenderer) &&
-    /data-farm-multi="\$\{esc\(field\.key\)\}"/.test(SRC.portalFarmRenderer) &&
+    /data-farm-multi="\$\{escapeHtml\(field\.key\)\}"/.test(SRC.portalFarmRenderer) &&
     /readFarmMulti\(key\)/.test(SRC.portalFarm) &&
     /portal-farm__group-title \{/.test(SRC.portalCss) &&
     /portal-farm__multi-item/.test(SRC.portalCss) &&
@@ -3212,8 +3218,8 @@ check(
     /item\.applied_at/.test(SRC.portalFarmRenderer) &&
     /portal-farm__items/.test(SRC.portalFarmRenderer) &&
     // 🔒 «جزئیات» هم از esc می‌گذرد (متن آزاد مشتری)
-    /esc\(row\.category\)/.test(SRC.portalFarmRenderer) &&
-    /esc\(idRow\.name\)/.test(SRC.portalFarmRenderer),
+    /escapeHtml\(row\.category\)/.test(SRC.portalFarmRenderer) &&
+    /escapeHtml\(idRow\.name\)/.test(SRC.portalFarmRenderer),
 );
 
 check(

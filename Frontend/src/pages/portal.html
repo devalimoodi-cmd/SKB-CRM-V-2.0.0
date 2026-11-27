@@ -396,8 +396,15 @@
                     <div class="portal-status" id="portalTabsNotice"></div>
                     <section class="portal-tabs-block" id="portalFullData">
                         <div class="portal-tabpanels" id="portalTabPanels">
+                    <!-- ✅ دسترس‌پذیری: این پنل‌ها «tabpanel» نیستند.
+                         ناوبری با لینک‌های hash و aria-current="page" انجام
+                         می‌شود (در پوستهٔ ناوبری) و هیچ role="tablist"/"tab"
+                         در صفحه نیست؛ پس tabpanel بی‌میزبان و نامعتبر بود.
+                         حالا هر پنل یک «منطقهٔ» نام‌دار است و چون بقیه hidden
+                         هستند، در هر لحظه فقط یک region در درخت دسترس‌پذیری
+                         دیده می‌شود. -->
                     <!-- ✅ ۱۳.۸ — پروفایل من (ویرایش با فهرست سفید + موبایل با کد پیامکی) -->
-                    <div class="portal-card portal-tabpanel" data-portal-panel="profile" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="profile" role="region" aria-label="پروفایل من" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-id-card"></i>
                             <span>پروفایل من</span>
@@ -407,7 +414,7 @@
                     </div>
 
                     <!-- ✅ ۱۳.۸ — داشبورد تحلیلی (هر نمودار کلید مجوز خودش را دارد) -->
-                    <div class="portal-card portal-tabpanel" data-portal-panel="dashboard" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="dashboard" role="region" aria-label="داشبورد تحلیلی" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-chart-pie"></i>
                             <span>داشبورد تحلیلی من</span>
@@ -440,7 +447,7 @@
                          عوض کند (گارد تست هم همین شناسه‌ها را می‌سنجد).
                          ⚠️ فایل‌ها در پوشهٔ خصوصی سرور می‌نشینند و فقط با
                          توکن خوانده می‌شوند؛ هیچ لینک عمومی ساخته نمی‌شود. -->
-                    <div class="portal-card portal-tabpanel" data-portal-panel="documents" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="documents" role="region" aria-label="مدارک من" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-folder-open"></i>
                             <span>مدارک من (کارت ملی، جواز، فاکتور)</span>
@@ -463,7 +470,7 @@
                          (data-inline-slot) باز می‌شود. شناسه‌های داخلی
                          (portalFarmStatus / portalFarmBody) دست‌نخورده‌اند تا
                          منطق ۱۳.۱۱/۱۳.۱۶ بدون تغییر روی همان‌ها کار کند. -->
-                    <div class="portal-card portal-tabpanel" data-portal-panel="halls" role="tabpanel">
+                    <div class="portal-card portal-tabpanel" data-portal-panel="halls" role="region" aria-label="سالن‌ها">
                         <div class="portal-card__head">
                             <i class="fas fa-warehouse"></i>
                             <span>سالن‌های من</span>
@@ -487,7 +494,7 @@
                         <div class="portal-views" id="portalHallsBody"></div>
                     </div>
 
-                    <div class="portal-card portal-tabpanel" data-portal-panel="tickets" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="tickets" role="region" aria-label="ارسال تیکت" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-headset"></i>
                             <span>ارسال تیکت و گفتگو با پشتیبانی</span>
@@ -501,7 +508,7 @@
                         </p>
                     </div>
 
-                    <div class="portal-card portal-tabpanel" data-portal-panel="flocks" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="flocks" role="region" aria-label="گله‌های من" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-egg"></i>
                             <span>همهٔ گله‌های من</span>
@@ -520,7 +527,7 @@
                         <div class="portal-list__pager" id="portalFlocksPager"></div>
                     </div>
 
-                    <div class="portal-card portal-tabpanel" data-portal-panel="weeks" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="weeks" role="region" aria-label="هفته‌های ثبت‌شده" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-chart-line"></i>
                             <span>هفته‌های مدیریتی من</span>
@@ -547,7 +554,7 @@
                         <div class="portal-list__pager" id="portalWeeksPager"></div>
                     </div>
 
-                    <div class="portal-card portal-tabpanel" data-portal-panel="visits" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="visits" role="region" aria-label="بازدیدهای کارشناس" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-clipboard-list"></i>
                             <span>بازدیدهای من</span>
@@ -566,7 +573,7 @@
                                          + GET /api/portal/farm/placements/:id
                            hygiene     → همان GET /api/portal/farm/options (halls[].hygiene)
                          ⚠️ شناسهٔ سالن/دوره فقط از همان پاسخ‌ها می‌آید، نه از URL. -->
-                    <div class="portal-card portal-tabpanel" data-portal-panel="units" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="units" role="region" aria-label="واحدها" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-warehouse"></i>
                             <span>واحدهای من</span>
@@ -588,7 +595,7 @@
                          آکاردئون تودرتو داخل پنل «سالن‌ها» شدند (همان چهار
                          کلید منو، به‌عنوان گیت هر بخش). -->
 
-                    <div class="portal-card portal-tabpanel" data-portal-panel="placements" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="placements" role="region" aria-label="دوره‌های جوجه‌ریزی" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-egg"></i>
                             <span>دوره‌های جوجه‌ریزی من</span>
@@ -615,7 +622,7 @@
                                          + GET /api/portal/completions/:id
                          ⚠️ :id فقط از پاسخ همان فهرست می‌آید، نه از URL؛ سرور
                             مالکیت ردیف را با customer_id می‌سنجد (۴۰۴). -->
-                    <div class="portal-card portal-tabpanel" data-portal-panel="completion" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="completion" role="region" aria-label="پایان دوره" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-flag-checkered"></i>
                             <span>پایان دوره‌های من</span>
@@ -626,7 +633,7 @@
                         <div class="portal-completion-request" id="portalCompletionRequest"></div>
                     </div>
 
-                    <div class="portal-card portal-tabpanel" data-portal-panel="finalReport" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="finalReport" role="region" aria-label="گزارش نهایی دوره" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-file-lines"></i>
                             <span>گزارش نهایی دوره</span>
@@ -637,7 +644,7 @@
 
                     <!-- ✅ موج ۱۴.۱ — «ضدعفونی دوره» فعال شد؛ فقط وضعیت فعلی هر سالن
                          (hall_hygiene تاریخچه ندارد و دادهٔ ساختگی ساخته نمی‌شود). -->
-                    <div class="portal-card portal-tabpanel" data-portal-panel="hygiene" role="tabpanel" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="hygiene" role="region" aria-label="ضدعفونی دوره" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-spray-can-sparkles"></i>
                             <span>ضدعفونی دوره</span>
@@ -721,19 +728,20 @@
         </div>
     </div>
 
-    <!-- ===== Vendor Scripts ===== -->
-    <script src="./../../node_modules/jquery/dist/jquery.min.js"></script>
+    <!-- ===== Vendor Scripts =====
+         ✅ همه با defer: پارس صفحه را بلوکه نمی‌کنند و ترتیب اجرایشان
+            (به ترتیب سند) حفظ می‌شود تا persian-date پیش از datepicker برسد.
+         ⛔ bootstrap.bundle.min.js حذف شد: پورتال هیچ کامپوننت بوت‌استرپی
+            ندارد (نه data-bs-*، نه bootstrap.*) ⇒ ۷۹KB کد بی‌استفاده.
+         ⛔ chart.umd.min.js هم از HTML حذف شد: portal.charts.js آن را
+            به‌صورت تنبل (فقط وقتی تبی با نمودار باز شود) از همین
+            node_modules بارگذاری می‌کند ⇒ ۲۰۴KB از مسیر اولیه بیرون رفت.
+            🔒 اگر بارگذاری نشود، همان SVG دست‌ساز ۱۳.۴ جایگزین است. -->
+    <script defer src="./../../node_modules/jquery/dist/jquery.min.js"></script>
     <!-- ✅ تقویم شمسی: persian-date باید قبل از persian-datepicker باشد -->
-    <script src="./../../node_modules/persian-date/dist/persian-date.min.js"></script>
-    <script src="./../../node_modules/persian-datepicker/dist/js/persian-datepicker.min.js"></script>
-    <script src="./../../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="./../../node_modules/sweetalert2/dist/sweetalert2.all.min.js"></script>
-    <!-- ✅ موج ۱۳.۲۳ — Chart.js (همان نسخهٔ داشبورد کارشناس).
-         ⚠️ قبل از app.service بارگذاری می‌شود تا تم نمودارها
-         (chart-theme.service) روی همین نمونه اعمال شود.
-         🔒 اگر این فایل بارگذاری نشود، پورتال خودکار به SVG دست‌ساز
-         (۱۳.۴) برمی‌گردد و هیچ بخشی نمی‌شکند. -->
-    <script src="./../../node_modules/chart.js/dist/chart.umd.min.js"></script>
+    <script defer src="./../../node_modules/persian-date/dist/persian-date.min.js"></script>
+    <script defer src="./../../node_modules/persian-datepicker/dist/js/persian-datepicker.min.js"></script>
+    <script defer src="./../../node_modules/sweetalert2/dist/sweetalert2.all.min.js"></script>
 
     <!-- ===== Core ===== -->
     <script type="module" src="/core/constants/api.const.js"></script>

@@ -7,25 +7,11 @@
 //  • هر ردیف: شماره، تاریخ شمسی، سن، وضعیت، پیشنهاد کارشناس،
 //    دکمهٔ ثبت/ویرایش.
 // ============================================================
+import { escapeHtml } from "../../core/utils/string.utils.js";
 import { faNumber, jalaliDate } from "./portal.renderer.js";
 import { buildWeekPlan } from "./portal.farm.weeks.js";
 import { treeAccordion } from "./portal.tree.js";
 
-const esc = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, (char) => {
-    switch (char) {
-      case "&":
-        return "&amp;";
-      case "<":
-        return "&lt;";
-      case ">":
-        return "&gt;";
-      case '"':
-        return "&quot;";
-      default:
-        return "&#39;";
-    }
-  });
 
 const weekStatus = {
   recorded: { label: "ثبت‌شده", tone: "ok" },
@@ -53,7 +39,7 @@ const suggestionAlert = (suggestions = []) => {
   return `<div class="portal-week-alert" role="status">
     <i class="fas fa-bell" aria-hidden="true"></i>
     <span><strong>پیشنهاد کارشناس:</strong> ${rows
-      .map((row) => esc(row.name || row.description || "پیشنهاد"))
+      .map((row) => escapeHtml(row.name || row.description || "پیشنهاد"))
       .join("، ")}</span>
   </div>`;
 };
@@ -63,22 +49,22 @@ const weekRow = (week, placement, canWrite) => {
   const action = canWrite
     ? week.recorded
       ? `<button type="button" class="portal-btn portal-btn--small" data-farm-action="weekly_update"
-           data-farm-weekly="${esc(week.week_id)}">
+           data-farm-weekly="${escapeHtml(week.week_id)}">
            <i class="fas fa-pen-to-square" aria-hidden="true"></i> ویرایش
          </button>`
       : `<button type="button" class="portal-btn portal-btn--small" data-farm-action="weekly_create"
-           data-farm-placement="${esc(placement.id)}" data-farm-week-number="${esc(week.week_number)}">
+           data-farm-placement="${escapeHtml(placement.id)}" data-farm-week-number="${escapeHtml(week.week_number)}">
            <i class="fas fa-calendar-plus" aria-hidden="true"></i> ثبت هفته
          </button>`
     : "";
-  return `<li class="portal-week-row" data-week-status="${esc(week.status)}">
+  return `<li class="portal-week-row" data-week-status="${escapeHtml(week.status)}">
     <div class="portal-week-row__main">
       <span class="portal-week-row__number">هفتهٔ ${faNumber(week.week_number)}</span>
       <span class="portal-week-row__dates">
-        ${esc(jalaliDate(week.week_start_date))} تا ${esc(jalaliDate(week.week_end_date))}
+        ${escapeHtml(jalaliDate(week.week_start_date))} تا ${escapeHtml(jalaliDate(week.week_end_date))}
       </span>
       <span class="portal-week-row__age">سن: ${faNumber(week.flock_age_days)} روز</span>
-      <span class="portal-week-badge portal-week-badge--${esc(status.tone)}">${esc(status.label)}</span>
+      <span class="portal-week-badge portal-week-badge--${escapeHtml(status.tone)}">${escapeHtml(status.label)}</span>
       ${action}
     </div>
     ${suggestionAlert(week.suggestions)}
@@ -186,9 +172,9 @@ export const renderWeekPlan = (data = {}, { canWrite = false } = {}) => {
   const options = groups
     .map(
       (group) =>
-        `<option value="${esc(group.key)}">گلهٔ ${esc(
+        `<option value="${escapeHtml(group.key)}">گلهٔ ${escapeHtml(
           group.flockNumber ?? "—",
-        )}${group.placementDate ? ` — ${esc(jalaliDate(group.placementDate))}` : ""}</option>`,
+        )}${group.placementDate ? ` — ${escapeHtml(jalaliDate(group.placementDate))}` : ""}</option>`,
     )
     .join("");
 
@@ -199,7 +185,7 @@ export const renderWeekPlan = (data = {}, { canWrite = false } = {}) => {
         (sum, row) => sum + row.plan.filter((week) => week.recorded).length,
         0,
       );
-      return `<div class="portal-week-group" data-week-flock-group="${esc(group.key)}">${treeAccordion({
+      return `<div class="portal-week-group" data-week-flock-group="${escapeHtml(group.key)}">${treeAccordion({
         id: `week-flock-${group.key}`,
         title: `گلهٔ ${faNumber(group.flockNumber ?? "—")}`,
         subtitle: group.placementDate ? `جوجه‌ریزی: ${jalaliDate(group.placementDate)}` : "",

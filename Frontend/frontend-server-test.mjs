@@ -11,6 +11,7 @@ import { spawn, spawnSync } from "node:child_process";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 
 const PORT = 3996;
 const results = [];
@@ -66,6 +67,27 @@ const rawGet = (reqPath, headers = {}) =>
         res.on("data", (d) => (body += d));
         res.on("end", () =>
           resolve({ status: res.statusCode, headers: res.headers, body }),
+        );
+      },
+    );
+    req.on("error", reject);
+    req.end();
+  });
+
+// ✅ همان درخواست خام، ولی بدنه به‌صورت Buffer (برای پاسخ فشرده)
+const rawGetBuffer = (reqPath, headers = {}) =>
+  new Promise((resolve, reject) => {
+    const req = http.request(
+      { host: "127.0.0.1", port: PORT, path: reqPath, headers },
+      (res) => {
+        const chunks = [];
+        res.on("data", (d) => chunks.push(Buffer.from(d)));
+        res.on("end", () =>
+          resolve({
+            status: res.statusCode,
+            headers: res.headers,
+            body: Buffer.concat(chunks),
+          }),
         );
       },
     );
@@ -200,6 +222,82 @@ const run = async () => {
   check(
     "اسکریپت‌های کلاسیک node_modules دست‌نخورده می‌مانند",
     !/node_modules[^"]+\.js\?v=/.test(contactHtml),
+  );
+
+  // ===== ✅ بازبینی UI — فشرده‌سازی + CSP پورتال + HSTS =====
+  const gz = await rawGetBuffer("/portal", { "Accept-Encoding": "gzip" });
+  check(
+    "فشرده‌سازی: پورتال با gzip و Vary: Accept-Encoding می‌آید",
+    gz.status === 200 &&
+      /gzip/.test(String(gz.headers["content-encoding"] || "")) &&
+      /accept-encoding/i.test(String(gz.headers.vary || "")),
+    `encoding=${gz.headers["content-encoding"]} vary=${gz.headers.vary}`,
+  );
+  check(
+    "فشرده‌سازی: Content-Length برابر طول بدنهٔ فشرده است",
+    Number(gz.headers["content-length"]) === gz.body.length,
+    `cl=${gz.headers["content-length"]} len=${gz.body.length}`,
+  );
+  const gzHtml = zlib.gunzipSync(gz.body).toString("utf8");
+  check(
+    "فشرده‌سازی: بدنهٔ gzip سالم است و همان HTML کامل را می‌دهد",
+    gzHtml.includes("</html>") && gzHtml.includes("portalRoot"),
+    `len=${gzHtml.length}`,
+  );
+
+  const brAsset = await rawGetBuffer("/core/services/api.service.js", {
+    "Accept-Encoding": "br",
+  });
+  const brText = /br/.test(String(brAsset.headers["content-encoding"] || ""))
+    ? zlib.brotliDecompressSync(brAsset.body).toString("utf8")
+    : "";
+  check(
+    "فشرده‌سازی: دارایی JS با brotli سرو می‌شود (اولویت br)",
+    brAsset.status === 200 && brText.includes("handleUnauthorized"),
+    `encoding=${brAsset.headers["content-encoding"]} len=${brAsset.body.length}`,
+  );
+
+  const plainPortal = await rawGetBuffer("/portal", {
+    "Accept-Encoding": "identity",
+  });
+  check(
+    "فشرده‌سازی: بدون Accept-Encoding پاسخ فشرده نمی‌شود (سازگاری)",
+    !plainPortal.headers["content-encoding"] &&
+      plainPortal.body.toString("utf8").includes("</html>"),
+    `encoding=${plainPortal.headers["content-encoding"]}`,
+  );
+
+  const csp = String(gz.headers["content-security-policy"] || "");
+  const nonce = (/'nonce-([A-Za-z0-9+/=_-]+)'/.exec(csp) || [])[1] || "";
+  // ✅ nonce را قبل از ساختن RegExp اscape می‌کنیم (هر کاراکتر ممکن)
+  const noncePattern = nonce.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const scriptTags = (gzHtml.match(/<script\b/g) || []).length;
+  const nonceTags = (
+    gzHtml.match(new RegExp(`<script nonce="${noncePattern}"`, "g")) || []
+  ).length;
+  check(
+    "CSP پورتال: nonce + object-src none + connect-src self + frame-ancestors",
+    /script-src 'self' 'nonce-/.test(csp) &&
+      /object-src 'none'/.test(csp) &&
+      /connect-src 'self'/.test(csp) &&
+      /frame-ancestors 'self'/.test(csp),
+    csp.slice(0, 90),
+  );
+  check(
+    "CSP پورتال: همهٔ تگ‌های <script> همان nonce را دارند",
+    nonce.length >= 16 && scriptTags > 0 && nonceTags === scriptTags,
+    `nonce=${nonce.length}B tags=${scriptTags} withNonce=${nonceTags}`,
+  );
+  const loginCsp = await waitFor(`${base}/login`);
+  check(
+    "CSP فقط پورتال: صفحهٔ ورود هدر CSP ندارد (اسکریپت/هندلر inline)",
+    !loginCsp.headers.get("content-security-policy"),
+    String(loginCsp.headers.get("content-security-policy")),
+  );
+  check(
+    "HSTS: روی HTTP ساده فرستاده نمی‌شود (فقط req.secure)",
+    !plainPortal.headers["strict-transport-security"],
+    String(plainPortal.headers["strict-transport-security"]),
   );
 
   // ===== ✅ موج ۱۳.۲۵.۱ — نصب‌پذیری PWA روی هر صفحه‌ای که کاربر باز می‌کند =====
