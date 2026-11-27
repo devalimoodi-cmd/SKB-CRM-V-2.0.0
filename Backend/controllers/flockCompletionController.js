@@ -549,8 +549,19 @@ const getFlockCompletions = async (req, res) => {
           attributes: ["id", "flock_number", "placement_date"],
         },
         {
-          model: Hall,
-          attributes: ["id", "hall_name"],
+          // FlockCompletion has no direct Hall association — halls hang off
+          // FlockCompletionHall (as "hallDetails"). Including Hall directly
+          // made Sequelize throw "Hall is not associated to FlockCompletion!"
+          // and the endpoint answered 500 on every call.
+          model: FlockCompletionHall,
+          as: "hallDetails",
+          include: [
+            {
+              model: Hall,
+              as: "hall",
+              attributes: ["id", "hall_name"],
+            },
+          ],
         },
       ],
       limit: parseInt(limit),
@@ -593,8 +604,15 @@ const getCompletionsByUnit = async (req, res) => {
           attributes: ["id", "flock_number", "placement_date"],
         },
         {
-          model: Hall,
-          attributes: ["id", "hall_name"],
+          model: FlockCompletionHall,
+          as: "hallDetails",
+          include: [
+            {
+              model: Hall,
+              as: "hall",
+              attributes: ["id", "hall_name"],
+            },
+          ],
         },
       ],
       order: [["completion_date", "DESC"]],
@@ -622,8 +640,15 @@ const getFlockCompletionById = async (req, res) => {
           attributes: ["id", "flock_number", "placement_date"],
         },
         {
-          model: Hall,
-          attributes: ["id", "hall_name"],
+          model: FlockCompletionHall,
+          as: "hallDetails",
+          include: [
+            {
+              model: Hall,
+              as: "hall",
+              attributes: ["id", "hall_name"],
+            },
+          ],
         },
       ],
     });
