@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 108, "denied": 18, "delegated": 12, "pending": 54 },
+  "counts": { "writes": 174, "executed": 110, "denied": 18, "delegated": 12, "pending": 52 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **108 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **110 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -441,7 +441,25 @@ patch status → delete) and the bookmark chain (create → patch → status=com
 exposes a message id, so it needs a dedicated capture in a later pass. Residue:
 0 suggestions, 0 messages, 0 bookmarks.
 
-The 54 remaining writes are listed in `pending`: breed weight standards,
+Batch 3 (2 cases): `POST /api/presence/heartbeat` and `POST /api/presence/offline`,
+which only touch the caller's own heartbeat.
+
+Blockers recorded for the remaining 52 (all listed in `pending`):
+
+* **breed standards (3)** — `POST /api/breed-standards` answers **500** on the
+  seeded breed (every body that satisfies the 400-level validation still ends in
+  a server error), so the chain was pulled back to pending until the
+  `breed_weight_standards` write path is inspected; the fixture `breedId` is
+  already exposed by `build-coverage-plan.mjs` for that pass.
+* **sessions (2)** — revoking sessions would invalidate the very tokens the rest
+  of the suite uses, so it needs a dedicated throw-away actor.
+* **visit reports (3)** — `DELETE /api/visit-reports/:id` would remove a seeded
+  row that the GET coverage plan and its golden fingerprints depend on.
+* **suggestions (1)** — `DELETE …/messages/:messageId` needs a message id that no
+  response exposes.
+* **weekly/placements/flocks/completions (18), staff users (12), registrations
+  (8+4), unit experts (3), portal requests (2)** — each needs a scratch chain
+  with its own validation pass.
 weekly management, chick placements, flocks, flock completions, visit reports,
 portal requests, sessions, presence, unit experts, staff users and the
 registration queues,
