@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 88, "denied": 18, "delegated": 12, "pending": 74 },
+  "counts": { "writes": 174, "executed": 97, "denied": 18, "delegated": 12, "pending": 65 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **88 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **97 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -426,7 +426,14 @@ substitution table with the fixture map before the first capture). Verified run:
 88 cases, 88 passed, 0 mismatch, 1 documented `absent`, zero residue for the
 scratch unit/hall/details and zero tag-prefixed dictionary rows.
 
-The 74 remaining writes are listed in `pending`: release notes, suggestions,
+Batch 1 (9 more cases, verified 97/97 in the same run): the release-note
+lifecycle draft → patch → publish → seen → archive → delete on a clock-derived
+version, plus `PUT /api/site-content/page.help` + its reset and
+`PUT /api/settings/loader_style` (both writing shipped defaults, so the write is
+observable without changing behaviour). Residue check: 0 release rows, 0 items,
+`page.help` inactive (defaults) and `loader_style = classic`.
+
+The 65 remaining writes are listed in `pending`: suggestions,
 staff users, registrations (public + approval queue), weekly management,
 placements/flocks, flock completions, visit reports, app settings, presence,
 sessions, bookmarks, breed standards, site content and portal requests.
