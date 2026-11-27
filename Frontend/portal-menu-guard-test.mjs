@@ -67,6 +67,8 @@ const stripComments = (source) =>
 const FILES = {
   menu: "Frontend/src/features/portal/portal.menu.js",
   views: "Frontend/src/features/portal/portal.views.js",
+  // ✅ بازبینی UI — هلپرهای خالص نمایش از views جدا شدند
+  viewsParts: "Frontend/src/features/portal/portal.views.parts.js",
   shell: "Frontend/src/features/portal/portal.shell.js",
   navCss: "Frontend/src/features/portal/portal.nav.css",
   portalCss: "Frontend/src/features/portal/portal.css",
@@ -85,6 +87,7 @@ const FILES = {
 const SRC = {
   menu: read(FILES.menu),
   views: read(FILES.views),
+  viewsParts: read(FILES.viewsParts),
   shell: read(FILES.shell),
   navCss: read(FILES.navCss),
   html: read(FILES.html),
@@ -93,7 +96,8 @@ const SRC = {
 };
 const CODE = {
   menu: stripComments(SRC.menu),
-  views: stripComments(SRC.views),
+  // ✅ هلپرهای خالص هم بخشی از «کد نماها» هستند (یک واحد معنایی)
+  views: stripComments(SRC.views) + "\n" + stripComments(SRC.viewsParts),
   shell: stripComments(SRC.shell),
   service: stripComments(SRC.service),
 };

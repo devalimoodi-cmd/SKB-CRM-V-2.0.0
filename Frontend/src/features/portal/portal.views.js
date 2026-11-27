@@ -23,21 +23,13 @@ import { escapeHtml } from "../../core/utils/string.utils.js";
 // ============================================================
 import { portalApi } from "./portal.api.js";
 import {
-  faNumber,
   formatFcrFa,
-  jalaliDate,
   renderNotice,
   renderEmpty,
   renderFlockList,
   renderWeekList,
   renderHygieneView,
 } from "./portal.renderer.js";
-import {
-  PAYLOAD_LABEL,
-  PAYLOAD_KIND,
-  PAYLOAD_DICT_OF,
-  dictionaryNameOf,
-} from "./portal.payload.js";
 // ✅ فهرست/برچسب فیلدهای هر بخش سالن از همان مشخصات فرم ۱۳.۱۶ می‌آید
 //    (یک منبع؛ هیچ فهرست ستون دومی در این فایل ساخته نمی‌شود)
 import { farmPanelOfType, farmSpecOf } from "./portal.farm.rules.js";
@@ -53,6 +45,16 @@ import {
 } from "./portal.tree.js";
 import { decorateTables } from "./portal.table.js";
 import { TICKETS_TAB } from "./portal.tickets.js";
+
+// ✅ بازبینی UI — هلپرهای خالص نمایش (برچسب/نوع/عدد/تاریخ) به فایل
+//    جدا منتقل شدند: بدون وابستگی به this/DOM و با همان یک منبع برچسب.
+import {
+  dateOf,
+  labelOf,
+  num,
+  payloadDataOf,
+  valueOf,
+} from "./portal.views.parts.js";
 
 // ✅ ۱۳.۱۹: اندازهٔ صفحهٔ «پایان دوره» (سرور سقف ۵۰ می‌گذارد)
 const COMPLETION_PAGE = 20;
@@ -125,64 +127,6 @@ export const VIEW_TABS = {
   tickets: TICKETS_TAB,
 };
 
-// برچسب فارسی فیلدها — تنها منبع: portal.payload.js
-const labelOf = (key) => {
-  const label = PAYLOAD_LABEL(key);
-  return label ? String(label) : String(key || "");
-};
-
-const kindOf = (key) => String(PAYLOAD_KIND(key) || "text");
-
-// escape کامل (هم‌الگو با portal.renderer.js)
-
-const payloadDataOf = (payload) => (payload && payload.data ? payload.data : {});
-
-// عدد خوانا — ارقام فارسی + جداکنندهٔ هزارگان (موج ۱۳.۲۵)
-//  ⚠️ قبلاً `toLocaleString("en-US")` بود ⇒ در دل متن فارسی «1,234»
-//  دیده می‌شد و با بقیهٔ صفحه (ارقام فارسی) ناهمگون بود.
-//  قرارداد خروجی این تابع: رشتهٔ خالی برای مقدار نامعتبر (چون بعضی
-//  فراخوان‌ها `num(x) || escapeHtml(raw)` می‌نویسند).
-const num = (value) => {
-  const out = faNumber(value);
-  return out === "—" ? "" : out;
-};
-
-// تاریخ ISO → تاریخ شمسی کوتاه («۱۴۰۴/۰۸/۱۲»)
-//  ⚠️ قبلاً ISO خام («2025-03-01») در دل متن فارسی چاپ می‌شد.
-//  اگر ورودی ISO نباشد، همان مقدار پاک‌شده برمی‌گردد (بدون شکستن).
-const dateOf = (value) => {
-  const raw = String(value ?? "").trim();
-  if (!raw) return "";
-  const jalali = jalaliDate(raw);
-  return jalali === "—" ? raw.slice(0, 10) : jalali;
-};
-
-// بله/خیر برای فیلدهای boolean
-const yesNo = (value) => {
-  if (value === true) return "بله";
-  if (value === false) return "خیر";
-  return "";
-};
-
-// نمایش یک مقدار با توجه به نوع/دیکشنریِ همان کلید
-const valueOf = (key, raw, dictionaries) => {
-  const kind = kindOf(key);
-  if (raw === null || raw === undefined || raw === "") return "—";
-  if (kind === "boolean") return yesNo(raw) || "—";
-  if (kind === "date") return escapeHtml(dateOf(raw)) || "—";
-  if (kind === "id") {
-    const listKey = PAYLOAD_DICT_OF(key);
-    const name = listKey
-      ? dictionaryNameOf(dictionaries || {}, listKey, raw)
-      : "";
-    return name ? escapeHtml(name) : "—";
-  }
-  if (kind === "number") {
-    const text = num(raw);
-    return text || escapeHtml(raw);
-  }
-  return escapeHtml(raw);
-};
 
 // ============================================================
 // بخش‌های «جزئیات سالن» — همان چهار نوع فرم ۱۳.۱۳/۱۳.۱۴/۱۳.۱۵

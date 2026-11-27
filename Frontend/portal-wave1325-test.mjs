@@ -48,6 +48,8 @@ const SRC = {
   chartCss: read("Frontend/src/features/portal/portal.charts.css"),
   charts: read("Frontend/src/features/portal/portal.charts.js"),
   views: read("Frontend/src/features/portal/portal.views.js"),
+  // ✅ بازبینی UI — هلپرهای خالص نمایش (عدد/تاریخ/برچسب) جدا شدند
+  viewsParts: read("Frontend/src/features/portal/portal.views.parts.js"),
   shell: read("Frontend/src/features/portal/portal.shell.js"),
   headerHtml: read("Frontend/src/shared/layouts/Header/header.html"),
   headerCss: read("Frontend/src/shared/layouts/Header/header.css"),
@@ -103,10 +105,11 @@ check(
 );
 check(
   "۱۳.۲۵ · نماها تاریخ/عدد لاتین چاپ نمی‌کنند (بدون toLocaleString en-US)",
-  !/\.toLocaleString\(\s*"en-US"\s*\)\s*;/.test(SRC.views) &&
-    /dateOf\(/.test(SRC.views) &&
-    /jalaliDate/.test(SRC.views) &&
-    /faNumber/.test(SRC.views),
+  // ✅ هلپرهای عدد/تاریخ در فایل جدا هستند ⇒ هر دو با هم سنجیده می‌شوند
+  !/\.toLocaleString\(\s*"en-US"\s*\)\s*;/.test(SRC.views + SRC.viewsParts) &&
+    /dateOf\(/.test(SRC.views + SRC.viewsParts) &&
+    /jalaliDate/.test(SRC.viewsParts) &&
+    /faNumber/.test(SRC.viewsParts),
 );
 
 // ============================================================
