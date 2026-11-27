@@ -446,6 +446,29 @@ const run = async () => {
     `links=${visibleLinks}`,
   );
 
+  // ===== بایندرهای نما: split شدن bindViews نباید اتصال رویدادها را بشکند =====
+  const binders = await evaluate(`(() => {
+    const service = window.portalService || {};
+    const names = [
+      "bindViews",
+      "bindFarmActionButtons",
+      "bindWeeksFlockFilter",
+      "bindHallAccordionToggles",
+      "bindPlacementCards",
+      "bindCompletionCards",
+      "bindReportSelect",
+    ];
+    return {
+      bound: service.viewsBound === true,
+      missing: names.filter((name) => typeof service[name] !== "function"),
+    };
+  })()`);
+  check(
+    "بایندرهای نمای پورتال وصل شده‌اند (bindViews + پنج بایندر کوچک)",
+    binders.bound === true && binders.missing.length === 0,
+    `bound=${binders.bound} missing=${(binders.missing || []).join(",")}`,
+  );
+
   // ===== تبِ بسته (کلید محتوایی) هیچ درخواستی نمی‌رود =====
   // منو باز است ولی `customer.portal.halls` در payload نیست ⇒ activateTab
   // باید بدون هیچ درخواستی رد شود.

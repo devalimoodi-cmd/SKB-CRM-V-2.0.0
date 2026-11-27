@@ -860,6 +860,18 @@ export const portalViewsMixin = {
     if (typeof document === "undefined" || !document.addEventListener) return;
     this.viewsBound = true;
 
+    // ✅ بازبینی UI — به‌جای یک متد ۱۶۲ خطی، هر دغدغه یک بایندر کوچک
+    //    روی همان نمونه است (همان ترتیب اتصال، همان رویدادها).
+    this.bindFarmActionButtons();
+    this.bindWeeksFlockFilter();
+    this.bindHallAccordionToggles();
+    this.bindPlacementCards();
+    this.bindCompletionCards();
+    this.bindReportSelect();
+  },
+
+  // دکمه‌های «ثبت/ویرایش/حذف» ردیف‌ها + پرش «جزئیات سالن»
+  bindFarmActionButtons() {
     // ✅ ۱۳.۲۳ — هر دکمهٔ ردیف (ثبت/ویرایش/حذف واحد، سالن، دوره، هفته)
     //  «فرم درون‌خطی» همان بخش را با نوع و هدف همان ردیف باز می‌کند.
     //  🔒 شناسه از `data-farm-unit`/`data-farm-hall` همان دکمه می‌آید
@@ -914,7 +926,10 @@ export const portalViewsMixin = {
     bindFarmActions(this.el(VIEW_TABS.placements.bodyId));
     // ✅ دکمه‌های «ثبت/ویرایش هفته» در خط زمانی مدیریت هفتگی
     bindFarmActions(this.el("portalWeeksList"));
+  },
 
+  // فیلتر گله در خط زمانی مدیریت هفتگی (فقط نمایش)
+  bindWeeksFlockFilter() {
     // ✅ فیلتر گله در خط زمانی مدیریت هفتگی (فقط نمایش؛ هیچ درخواستی ندارد)
     const weeksList = this.el("portalWeeksList");
     if (weeksList) {
@@ -930,7 +945,10 @@ export const portalViewsMixin = {
         return null;
       });
     }
+  },
 
+  // باز/بسته شدن آکاردئون سالن‌ها (جزئیات تنبل)
+  bindHallAccordionToggles() {
     // ✅ ۱۳.۲۱ — دادهٔ هر سالن فقط با «باز شدن» همان <details> گرفته
     //  می‌شود (همان درس ۱۳.۱۷: صفر درخواست برای سالن بسته).
     //  ⚠️ رویداد toggle بابل نمی‌شود ⇒ شنوندهٔ capture روی ظرف پنل.
@@ -970,7 +988,10 @@ export const portalViewsMixin = {
         { capture: true },
       );
     }
+  },
 
+  // کارت دورهٔ جوجه‌ریزی ← پنل جزئیات
+  bindPlacementCards() {
     const placementsBody = this.el(VIEW_TABS.placements.bodyId);
     if (placementsBody) {
       placementsBody.addEventListener("click", (event) => {
@@ -982,7 +1003,10 @@ export const portalViewsMixin = {
         );
       });
     }
+  },
 
+  // کارت پایان دوره ← گزارش نهایی / صفحهٔ بعد
+  bindCompletionCards() {
     // ✅ ۱۳.۱۹ — کارت «پایان دوره»: گزارش نهایی + صفحهٔ بعد
     //  🔒 شناسهٔ دوره فقط از `data-view-completion-report` همان کارت
     //     می‌آید (خروجی سرور) و در نهایت سرور مالکیت را می‌سنجد.
@@ -1006,7 +1030,10 @@ export const portalViewsMixin = {
         return null;
       });
     }
+  },
 
+  // انتخاب دوره در «گزارش نهایی»
+  bindReportSelect() {
     // ✅ ۱۳.۱۹ — انتخاب دوره در «گزارش نهایی»
     const finalBody = this.el(VIEW_TABS.finalReport.bodyId);
     if (finalBody) {
