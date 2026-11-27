@@ -50,11 +50,17 @@ import { TICKETS_TAB } from "./portal.tickets.js";
 //    جدا منتقل شدند: بدون وابستگی به this/DOM و با همان یک منبع برچسب.
 import {
   dateOf,
-  labelOf,
+  labelFor,
   num,
   payloadDataOf,
   valueOf,
 } from "./portal.views.parts.js";
+// ✅ بازبینی UI — سازنده‌های خالص نمای واحد/سالن (بدون this/DOM)
+import {
+  farmActionButton,
+  hallRow,
+  unitMetaRows,
+} from "./portal.views.farm.parts.js";
 
 // ✅ ۱۳.۱۹: اندازهٔ صفحهٔ «پایان دوره» (سرور سقف ۵۰ می‌گذارد)
 const COMPLETION_PAGE = 20;
@@ -183,9 +189,6 @@ export const PLACEMENT_WEEK_KEYS = [
   "weekly_weight",
 ];
 
-// برچسب کلیدهایی که در «فهرست مشترک payload» نیستند
-const EXTRA_LABELS = { is_active: "فعال" };
-const labelFor = (key) => EXTRA_LABELS[key] || labelOf(key);
 
 // ============================================================
 // ۱) واحدهای من
@@ -194,54 +197,6 @@ const labelFor = (key) => EXTRA_LABELS[key] || labelOf(key);
 //  فهرست سالن‌های همان واحد و دکمه‌های ثبت/ویرایش/حذف.
 //  ⚠️ هیچ دادهٔ تازه‌ای ساخته نمی‌شود: همین فیلدهای options.
 // ============================================================
-const unitMetaRows = (unit) => {
-  const rows = [
-    ["capacity", unit.capacity],
-    ["manager_name", unit.manager_name],
-    ["manager_phone", unit.manager_phone],
-    ["address", unit.address],
-    ["longitude", unit.longitude],
-    ["latitude", unit.latitude],
-    ["is_active", unit.is_active],
-  ]
-    .filter(([, value]) => value !== null && value !== undefined && value !== "")
-    .map(
-      ([key, value]) =>
-        `<span>${escapeHtml(labelFor(key))}: <strong>${valueOf(key, value)}</strong></span>`,
-    )
-    .join("");
-
-  return rows
-    ? `<div class="portal-views__meta">${rows}</div>`
-    : `<div class="portal-views__note">اطلاعات تکمیلی این واحد ثبت نشده است.</div>`;
-};
-
-// دکمه‌های اقدام هر ردیف — همه به «شیت درخواست» وصل می‌شوند (بدون فرم تازه)
-const farmActionButton = (action, label, icon, attrs = "") =>
-  `<button type="button" class="portal-btn portal-btn--sm" data-farm-action="${escapeHtml(
-    action,
-  )}"${attrs ? " " + attrs : ""}><i class="fas ${escapeHtml(icon)}" aria-hidden="true"></i> ${escapeHtml(
-    label,
-  )}</button>`;
-
-// یک سالن داخل آکاردئون واحد: نام + دکمه‌های اقدام + پرش به آکاردئون سالن
-const hallRow = (hall, canWrite) => {
-  const id = escapeHtml(hall.id);
-  const actions = canWrite
-    ? `<div class="portal-acc__row-actions">
-        ${farmActionButton("hall_update", "ویرایش", "fa-pen-to-square", `data-farm-hall="${id}"`)}
-        ${farmActionButton("hall_delete", "حذف", "fa-trash-can", `data-farm-hall="${id}"`)}
-      </div>`
-    : "";
-  return `<li class="portal-acc__row" data-hall-id="${id}">
-    <span class="portal-acc__row-title">
-      <i class="fas fa-warehouse" aria-hidden="true"></i>
-      ${escapeHtml(hall.name)}
-    </span>
-    <a class="portal-acc__row-link" href="#/farm/halls" data-hall-focus="${id}">جزئیات سالن</a>
-    ${actions}
-  </li>`;
-};
 
 export const renderUnitsView = (units, options = {}) => {
   const tree = buildUnitTree({ units, halls: options.halls });

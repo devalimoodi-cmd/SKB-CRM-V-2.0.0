@@ -62,6 +62,11 @@ const yesNo = (value) => {
   return "";
 };
 
+// برچسب کلیدهایی که در «فهرست مشترک payload» نیستند
+//  (مثل is_active که فقط در نمای واحد/سالن دیده می‌شود)
+const EXTRA_LABELS = { is_active: "فعال" };
+export const labelFor = (key) => EXTRA_LABELS[key] || labelOf(key);
+
 // نمایش یک مقدار با توجه به نوع/دیکشنریِ همان کلید
 export const valueOf = (key, raw, dictionaries) => {
   const kind = kindOf(key);
