@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 135, "denied": 18, "delegated": 12, "pending": 27 },
+  "counts": { "writes": 174, "executed": 139, "denied": 18, "delegated": 12, "pending": 23 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **135 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **139 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -458,6 +458,20 @@ when the key was missing, instead of 400. **Fixed in the same pass**:
 `is_active` with a 400 and a Persian message before touching the row. Verified
 live against the test backend — empty body → **400** (was 500), valid body on a
 missing id → **404** — and the write-class suite stays at 135/135.
+
+Batch 9 (4 cases, verified 139/139): flock lifecycle. `POST /api/flocks` mints a
+row under the seeded customer/unit (flock_number left to `getNextFlockNumber`),
+`PUT /:id` rewrites its notes, `PUT /:id/status` flips it inactive and
+`DELETE /api/chick-placements/group/:flockId` removes the whole group — flock
+probe residue is 0 after the run.
+
+Two blockers found while writing it, both recorded rather than worked around:
+`PUT /api/flocks/:id/end` answers 400 unless `flock.status === "active"`, which
+the status case in the same chain has just changed, and a second flock would
+need a second `POST /api/flocks` spec (one spec per endpoint). It therefore
+stays pending. Likewise `fixtures.flockId` / `placementId` / `hallId` in
+`coverage-plan.json` all resolve to the unit id, so POST bodies must not consume
+them — the flock chain takes `customerId` + `unitId` and captures its own ids.
 
 **Open gap — no anonymous guest actor.** The public write endpoints
 (`POST /api/registrations`, `POST /api/customers/register`) cannot be exercised
