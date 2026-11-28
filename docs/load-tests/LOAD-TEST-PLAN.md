@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 120, "denied": 18, "delegated": 12, "pending": 42 },
+  "counts": { "writes": 174, "executed": 131, "denied": 18, "delegated": 12, "pending": 31 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **120 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **131 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -442,6 +442,15 @@ exposes a message id, so it needs a dedicated capture in a later pass. Residue:
 0 suggestions, 0 messages, 0 bookmarks.
 
 
+Batch 6 (7 cases, verified 131/131): staff-user admin against a probe user that
+`build-coverage-plan` inserts idempotently (`lt<tag>_probe_user`) and whose
+password it resets to the base hash on every run — online-status (PUT + PATCH),
+preferences, unlock, reset-token, change-password and `PATCH /users/:id`.
+
+Batch 7 (4 cases, verified 131/131): login/OTP as denial-only cases. The happy
+path needs the code from the sandbox SMS sink, which the suite cannot read, so
+these assert that bogus credentials, challenge tokens and codes are refused
+(any 2xx is a mismatch).
 Batch 5 (2 cases, verified 120/120): visit reports — `PUT /:id/status` then
 `DELETE /:id` on a probe report that `build-coverage-plan` inserts (marker
 `lt<tag>_probe_visit`) and the suite removes. The third case
