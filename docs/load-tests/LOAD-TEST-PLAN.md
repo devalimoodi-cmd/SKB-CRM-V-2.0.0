@@ -473,6 +473,19 @@ stays pending. Likewise `fixtures.flockId` / `placementId` / `hallId` in
 `coverage-plan.json` all resolve to the unit id, so POST bodies must not consume
 them — the flock chain takes `customerId` + `unitId` and captures its own ids.
 
+**Open gap — weekly group needs an active placement.** The weekly endpoints
+are written and then refused at runtime: `POST /api/weekly` answers 400
+"این گله غیرفعال شده است" whenever the target placement is inactive, and the
+seeded customer in `SKB-CRM-loadtest` has **no active placement** left
+(`select … where is_active = true` returns nothing), so `realPlacementId`
+resolves to null. The body itself is now known and validated against the live
+backend (customer_id, hall_id, chick_placement_id, week_start_date,
+week_end_date, week_number, flock_age_days, weekly_mortality, weekly_weight
+within 0.05–10 kg). To finish the three cases the plan needs its own active
+probe placement (a second INSERT with `flock_number = 990002, is_active = true`)
+instead of borrowing a seeded row; the specs are kept out of the tree until
+that fixture exists so the run stays green.
+
 **Open gap — no anonymous guest actor.** The public write endpoints
 (`POST /api/registrations`, `POST /api/customers/register`) cannot be exercised
 yet: `make-jwt` mints only staff / negative / ownership / portal tokens, and
