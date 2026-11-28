@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 118, "denied": 18, "delegated": 12, "pending": 44 },
+  "counts": { "writes": 174, "executed": 120, "denied": 18, "delegated": 12, "pending": 42 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **118 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **120 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -442,6 +442,16 @@ exposes a message id, so it needs a dedicated capture in a later pass. Residue:
 0 suggestions, 0 messages, 0 bookmarks.
 
 
+Batch 5 (2 cases, verified 120/120): visit reports — `PUT /:id/status` then
+`DELETE /:id` on a probe report that `build-coverage-plan` inserts (marker
+`lt<tag>_probe_visit`) and the suite removes. The third case
+(`DELETE /:id/attachments/:attachmentId`) stays pending: an attachment row can
+only be created through `04-uploads.js`, which is itself a pending upload class.
+
+Portal-request review (`POST /api/portal/requests/:id/reject`) stays pending for
+two reasons: the admin review routes are missing from `endpoint-matrix.json`
+(so `build-write-plan` rejects the spec), and every `approve` path writes to
+units/halls/chick_placements — the tables behind the read golden.
 Batch 4 (3 cases, verified 118/118): unit experts — create → update → delete on
 the seeded unit (`unitId` from `plan.fixtures`, `expertId` captured from the
 create response), so the unit ends exactly as it started.
