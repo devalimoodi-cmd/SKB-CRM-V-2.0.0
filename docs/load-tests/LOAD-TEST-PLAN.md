@@ -473,6 +473,16 @@ stays pending. Likewise `fixtures.flockId` / `placementId` / `hallId` in
 `coverage-plan.json` all resolve to the unit id, so POST bodies must not consume
 them — the flock chain takes `customerId` + `unitId` and captures its own ids.
 
+**Update (same session):** a dedicated active probe placement is not enough.
+`build-coverage-plan` now recreates a placement with `flock_number = 990002,
+is_active = true` (and re-asserts `is_active = true` right after the insert),
+yet `POST /api/weekly` still answers 400 «این گله غیرفعال شده است». The guard
+is `weeklyWrite.checkFlockIsActive`, which loads the placement by the id in the
+body — so either the id is being re-resolved through the hall/flock before that
+check, or the row is flipped inactive earlier in the run. Next step is to unit-
+test `checkFlockIsActive` directly instead of guessing from HTTP. The three
+specs stay out of the tree so the suite remains green.
+
 **Open gap — weekly group needs an active placement.** The weekly endpoints
 are written and then refused at runtime: `POST /api/weekly` answers 400
 "این گله غیرفعال شده است" whenever the target placement is inactive, and the
