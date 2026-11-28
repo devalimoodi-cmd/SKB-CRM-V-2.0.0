@@ -447,6 +447,14 @@ Batch 6 (7 cases, verified 131/131): staff-user admin against a probe user that
 password it resets to the base hash on every run — online-status (PUT + PATCH),
 preferences, unlock, reset-token, change-password and `PATCH /users/:id`.
 
+**Open gap — no anonymous guest actor.** The public write endpoints
+(`POST /api/registrations`, `POST /api/customers/register`) cannot be exercised
+yet: `make-jwt` mints only staff / negative / ownership / portal tokens, and
+`03-write-classes.js` throws on an unknown actor key. Probing the queue with a
+`super_admin` token answers **403** (the route is guest-only), so the harness
+needs a `public: ""` entry — an empty token makes the runner omit the
+Authorization header — before the registration group (8 cases) can move.
+
 Batch 7 (4 cases, verified 131/131): login/OTP as denial-only cases. The happy
 path needs the code from the sandbox SMS sink, which the suite cannot read, so
 these assert that bogus credentials, challenge tokens and codes are refused
