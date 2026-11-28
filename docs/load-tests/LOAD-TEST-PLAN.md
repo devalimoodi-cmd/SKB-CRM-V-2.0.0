@@ -451,11 +451,13 @@ Batch 8 (4 cases, verified 135/135): chick-placement status. The plan inserts a
 probe row (flock_number 990001, inactive) and the chain walks it through
 activate → deactivate → toggle-status → DELETE, so it leaves no row behind.
 
-Found while writing it: `PUT /api/chick-placements/:id/toggle-status` reads
-`req.body.is_active` with no default and answers **500** (Sequelize NOT NULL)
-when the key is missing, instead of 400. The spec now sends the flag; the
-validation gap itself is still open — a candidate for the same 400-mapping fix
-as the breed-weight standards.
+Found while writing it: `PUT /api/chick-placements/:id/toggle-status` read
+`req.body.is_active` with no default and answered **500** (Sequelize NOT NULL)
+when the key was missing, instead of 400. **Fixed in the same pass**:
+`chickPlacementController.toggleChickPlacementStatus` now rejects a non-boolean
+`is_active` with a 400 and a Persian message before touching the row. Verified
+live against the test backend — empty body → **400** (was 500), valid body on a
+missing id → **404** — and the write-class suite stays at 135/135.
 
 **Open gap — no anonymous guest actor.** The public write endpoints
 (`POST /api/registrations`, `POST /api/customers/register`) cannot be exercised

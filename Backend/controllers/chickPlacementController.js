@@ -246,6 +246,17 @@ const toggleChickPlacementStatus = async (req, res) => {
     const { id } = req.params;
     const { is_active } = req.body;
 
+    // ✅ is_active الزامی است: پیش‌تر نبودِ این کلید به update با مقدار
+    //    undefined می‌رسید و PostgreSQL روی ستون NOT NULL خطا می‌داد ⇒ 500.
+    //    حالا ورودی نامعتبر با 400 و پیام فارسی پاسخ می‌گیرد.
+    if (typeof is_active !== "boolean") {
+      return errorResponse(
+        res,
+        "وضعیت جدید (is_active) باید true یا false باشد",
+        400,
+      );
+    }
+
     const placement = await ChickPlacement.findByPk(id);
     if (!placement) {
       return errorResponse(res, "گله یافت نشد", 404);
