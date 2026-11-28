@@ -1212,8 +1212,8 @@
       "ok": true,
       "suite": "03-write-classes",
       "counts": {
-        "total": 131,
-        "passed": 131,
+        "total": 135,
+        "passed": 135,
         "failed": 0,
         "crossTenantLeaks": 0,
         "mismatches": 0,
@@ -1304,7 +1304,7 @@
     "bulkCustomers": 10000,
     "bulkWeekly": 100000
   },
-  "updatedAt": "2026-11-28T16:02:20.371Z",
+  "updatedAt": "2026-11-28T16:51:26.366Z",
   "invariants": {
     "dbRowsLeftAfterCleanup": 4949,
     "filesLeftAfterCleanup": 240

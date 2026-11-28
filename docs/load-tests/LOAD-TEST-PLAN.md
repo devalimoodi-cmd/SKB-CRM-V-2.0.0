@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 131, "denied": 18, "delegated": 12, "pending": 31 },
+  "counts": { "writes": 174, "executed": 135, "denied": 18, "delegated": 12, "pending": 27 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **131 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **135 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -446,6 +446,16 @@ Batch 6 (7 cases, verified 131/131): staff-user admin against a probe user that
 `build-coverage-plan` inserts idempotently (`lt<tag>_probe_user`) and whose
 password it resets to the base hash on every run — online-status (PUT + PATCH),
 preferences, unlock, reset-token, change-password and `PATCH /users/:id`.
+
+Batch 8 (4 cases, verified 135/135): chick-placement status. The plan inserts a
+probe row (flock_number 990001, inactive) and the chain walks it through
+activate → deactivate → toggle-status → DELETE, so it leaves no row behind.
+
+Found while writing it: `PUT /api/chick-placements/:id/toggle-status` reads
+`req.body.is_active` with no default and answers **500** (Sequelize NOT NULL)
+when the key is missing, instead of 400. The spec now sends the flag; the
+validation gap itself is still open — a candidate for the same 400-mapping fix
+as the breed-weight standards.
 
 **Open gap — no anonymous guest actor.** The public write endpoints
 (`POST /api/registrations`, `POST /api/customers/register`) cannot be exercised
