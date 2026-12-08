@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 139, "denied": 18, "delegated": 12, "pending": 23 },
+  "counts": { "writes": 174, "executed": 142, "denied": 18, "delegated": 12, "pending": 20 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **139 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **142 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -473,28 +473,24 @@ stays pending. Likewise `fixtures.flockId` / `placementId` / `hallId` in
 `coverage-plan.json` all resolve to the unit id, so POST bodies must not consume
 them — the flock chain takes `customerId` + `unitId` and captures its own ids.
 
-**Update (same session):** a dedicated active probe placement is not enough.
-`build-coverage-plan` now recreates a placement with `flock_number = 990002,
-is_active = true` (and re-asserts `is_active = true` right after the insert),
-yet `POST /api/weekly` still answers 400 «این گله غیرفعال شده است». The guard
-is `weeklyWrite.checkFlockIsActive`, which loads the placement by the id in the
-body — so either the id is being re-resolved through the hall/flock before that
-check, or the row is flipped inactive earlier in the run. Next step is to unit-
-test `checkFlockIsActive` directly instead of guessing from HTTP. The three
-specs stay out of the tree so the suite remains green.
+Batch 10 (3 cases, verified 142/142): weekly records. The trio is registered
+**first** in `SPECS` — ahead of the dictionary and farm chains — and that order is
+the whole fix. `build-coverage-plan` keeps a dedicated probe placement
+(`flock_number = 990002`, `is_active = true`, re-asserted with an explicit
+`update` right after the insert) and the chain posts a week → patches it →
+deletes it, so no weekly row survives the run. Body, for the record:
+`customer_id`, `hall_id`, `chick_placement_id`, `week_start_date`,
+`week_end_date`, `week_number`, `flock_age_days`, `weekly_mortality`,
+`weekly_weight` (0.05–10 kg).
 
-**Open gap — weekly group needs an active placement.** The weekly endpoints
-are written and then refused at runtime: `POST /api/weekly` answers 400
-"این گله غیرفعال شده است" whenever the target placement is inactive, and the
-seeded customer in `SKB-CRM-loadtest` has **no active placement** left
-(`select … where is_active = true` returns nothing), so `realPlacementId`
-resolves to null. The body itself is now known and validated against the live
-backend (customer_id, hall_id, chick_placement_id, week_start_date,
-week_end_date, week_number, flock_age_days, weekly_mortality, weekly_weight
-within 0.05–10 kg). To finish the three cases the plan needs its own active
-probe placement (a second INSERT with `flock_number = 990002, is_active = true`)
-instead of borrowing a seeded row; the specs are kept out of the tree until
-that fixture exists so the run stays green.
+Root cause of the earlier 400 «این گله غیرفعال شده است» was **run order, not the
+body**: the farm/placement chain earlier in the same run leaves every placement of
+the seeded customer inactive, so `weeklyWrite.checkFlockIsActive` — which loads the
+placement by the id in the body — refused, correctly. Two things were learned the
+hard way: an active probe row alone is not enough if a later chain flips it, and a
+guard that looks wrong over HTTP can be right. Lesson for the rest of pass 2:
+**stateful families must run before any chain that touches `is_active`**, and a
+refusal should be reproduced against the guard itself before it is called a bug.
 
 **Open gap — no anonymous guest actor.** The public write endpoints
 (`POST /api/registrations`, `POST /api/customers/register`) cannot be exercised

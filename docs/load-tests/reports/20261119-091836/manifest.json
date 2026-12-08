@@ -1134,7 +1134,7 @@
     },
     "makeJwt": {
       "ok": true,
-      "generatedAt": "2026-11-28T15:13:19.754Z",
+      "generatedAt": "2026-12-08T06:47:00.042Z",
       "ttl": "6h",
       "counts": {
         "staff": 6,
@@ -1212,8 +1212,8 @@
       "ok": true,
       "suite": "03-write-classes",
       "counts": {
-        "total": 139,
-        "passed": 139,
+        "total": 142,
+        "passed": 142,
         "failed": 0,
         "crossTenantLeaks": 0,
         "mismatches": 0,
@@ -1264,7 +1264,7 @@
   ],
   "seededAt": "2026-11-19T09:19:29.495Z",
   "jwt": {
-    "generatedAt": "2026-11-28T15:13:19.754Z",
+    "generatedAt": "2026-12-08T06:47:00.042Z",
     "ttl": "6h",
     "counts": {
       "staff": 6,
@@ -1304,7 +1304,7 @@
     "bulkCustomers": 10000,
     "bulkWeekly": 100000
   },
-  "updatedAt": "2026-11-28T18:44:12.474Z",
+  "updatedAt": "2026-12-08T06:48:07.285Z",
   "invariants": {
     "dbRowsLeftAfterCleanup": 4949,
     "filesLeftAfterCleanup": 240
