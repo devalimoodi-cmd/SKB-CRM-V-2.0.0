@@ -1134,7 +1134,7 @@
     },
     "makeJwt": {
       "ok": true,
-      "generatedAt": "2026-12-08T06:47:00.042Z",
+      "generatedAt": "2026-12-08T15:45:06.247Z",
       "ttl": "6h",
       "counts": {
         "staff": 6,
@@ -1264,7 +1264,7 @@
   ],
   "seededAt": "2026-11-19T09:19:29.495Z",
   "jwt": {
-    "generatedAt": "2026-12-08T06:47:00.042Z",
+    "generatedAt": "2026-12-08T15:45:06.247Z",
     "ttl": "6h",
     "counts": {
       "staff": 6,
@@ -1304,7 +1304,7 @@
     "bulkCustomers": 10000,
     "bulkWeekly": 100000
   },
-  "updatedAt": "2026-12-08T08:07:02.651Z",
+  "updatedAt": "2026-12-08T15:45:19.168Z",
   "invariants": {
     "dbRowsLeftAfterCleanup": 4949,
     "filesLeftAfterCleanup": 240

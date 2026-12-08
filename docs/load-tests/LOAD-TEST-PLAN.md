@@ -523,6 +523,20 @@ covers `registration_requests` yet. Same reason `PUT /api/registrations/settings
 stays out: it flips a global flag, and a same-value write needs a fixture that
 reads the current value first.
 
+Two operational traps hit while verifying this batch, both worth knowing
+before the acceptance run:
+
+1. **Build in order.** `build-coverage-plan.mjs` re-creates every probe row the
+   suite consumes (placements 990001/990002, the visit report, the probe user
+   password, the probe session), so running only `build-write-plan.mjs` keeps the
+   *old* ids and the run answers 404 on `PUT /api/visit-reports/:id/status` and
+   the placement status chain. Always `build-coverage-plan` → `build-write-plan`
+   → suite.
+2. **Re-mint tokens for a long session.** A 401 cascade across the whole plan is
+   an expired `jwts.json` (6h TTL), not a permissions regression — re-run
+   `setup/make-jwt.mjs` and rebuild; the same plan then goes green unchanged,
+   which is the cheapest way to tell the two apart.
+
 Batch 7 (4 cases, verified 131/131): login/OTP as denial-only cases. The happy
 path needs the code from the sandbox SMS sink, which the suite cannot read, so
 these assert that bogus credentials, challenge tokens and codes are refused
