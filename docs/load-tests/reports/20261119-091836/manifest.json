@@ -1203,17 +1203,17 @@
     },
     "cleanupVerify": {
       "ok": false,
-      "rowsLeft": 4949,
+      "rowsLeft": 4957,
       "filesLeft": 240,
       "snapshotMismatches": 0,
-      "finishedAt": "2026-11-19T11:13:05.112Z"
+      "finishedAt": "2026-12-08T08:15:11.447Z"
     },
     "writeClasses": {
       "ok": true,
       "suite": "03-write-classes",
       "counts": {
-        "total": 142,
-        "passed": 142,
+        "total": 147,
+        "passed": 147,
         "failed": 0,
         "crossTenantLeaks": 0,
         "mismatches": 0,
@@ -1304,7 +1304,7 @@
     "bulkCustomers": 10000,
     "bulkWeekly": 100000
   },
-  "updatedAt": "2026-12-08T06:48:07.285Z",
+  "updatedAt": "2026-12-08T08:07:02.651Z",
   "invariants": {
     "dbRowsLeftAfterCleanup": 4949,
     "filesLeftAfterCleanup": 240

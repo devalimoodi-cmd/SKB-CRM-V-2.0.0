@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 142, "denied": 18, "delegated": 12, "pending": 20 },
+  "counts": { "writes": 174, "executed": 147, "denied": 18, "delegated": 12, "pending": 15 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **142 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **147 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -492,13 +492,36 @@ guard that looks wrong over HTTP can be right. Lesson for the rest of pass 2:
 **stateful families must run before any chain that touches `is_active`**, and a
 refusal should be reproduced against the guard itself before it is called a bug.
 
-**Open gap — no anonymous guest actor.** The public write endpoints
-(`POST /api/registrations`, `POST /api/customers/register`) cannot be exercised
-yet: `make-jwt` mints only staff / negative / ownership / portal tokens, and
-`03-write-classes.js` throws on an unknown actor key. Probing the queue with a
-`super_admin` token answers **403** (the route is guest-only), so the harness
-needs a `public: ""` entry — an empty token makes the runner omit the
-Authorization header — before the registration group (8 cases) can move.
+Batch 11 (5 cases, verified 147/147): the customer lifecycle plus logout.
+`POST /api/customers/register` mints a probe customer whose `full_name`/`email`
+carry the run tag and whose `mobile_number`/`email` get a per-build suffix from
+`Date.now()` — the run tag is frozen inside `coverage-plan.json`, so a leftover
+row from an earlier run would otherwise collide on the unique columns (that is
+exactly what happened first: 400 «شماره موبایل قبلاً ثبت شده است»). The chain
+then edits, disables and enables only that row. Deletion is deliberately left to
+`cleanup.mjs`: `DELETE /api/customers/:id` is a class-D denial spec and one spec
+per endpoint is the rule, so the probe row is swept by cleanup’s last step, which
+already matches `left(email, length(lt<tag>_)) = lt<tag>_`. Verified residue: 2
+tagged probe customers (453 from an earlier attempt, 454 from this run), both
+inside the cleanup scope. `POST /api/users/logout` runs last in `SPECS` on
+purpose: it revokes the caller session, and because `make-jwt` mints tokens
+without a `sid` claim, `auth.js` never consults `user_sessions` — a 200 proves
+the route, not the revocation.
+
+**Correction — the guest actor already exists.** An earlier note claimed the
+public write endpoints needed a `public: ""` token. They do not:
+`03-write-classes.js` seeds `TOKENS.anonymous = null` and the runner omits the
+`Authorization` header for a null token, and `ACTOR_ORDER`/`ACTOR_ROLE` already
+map `anonymous`, so `POST /api/registrations` can be written as an `anonymous`
+spec today. What actually blocks the registration queue (three routes under
+`/api/registrations`: `POST /`, `PUT /settings`, `POST /:id/approve|reject`) is a
+mix of data and housekeeping: the public route is gated by the
+`registration_enabled` setting +
+captcha + rate limit (so it is only "2xx" while that flag is on), approve/reject
+need a pending row that must be rejected again to stay clean, and no cleanup step
+covers `registration_requests` yet. Same reason `PUT /api/registrations/settings`
+stays out: it flips a global flag, and a same-value write needs a fixture that
+reads the current value first.
 
 Batch 7 (4 cases, verified 131/131): login/OTP as denial-only cases. The happy
 path needs the code from the sandbox SMS sink, which the suite cannot read, so
