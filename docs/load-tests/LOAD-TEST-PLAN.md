@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 147, "denied": 18, "delegated": 12, "pending": 15 },
+  "counts": { "writes": 174, "executed": 156, "denied": 18, "delegated": 12, "pending": 6 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **147 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **156 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -522,6 +522,35 @@ need a pending row that must be rejected again to stay clean, and no cleanup ste
 covers `registration_requests` yet. Same reason `PUT /api/registrations/settings`
 stays out: it flips a global flag, and a same-value write needs a fixture that
 reads the current value first.
+
+Batch 12 (7 cases, verified 154/154 twice): the placement → completion →
+flock-end chain. One scratch placement drives five endpoints without touching
+seeded rows: `POST /api/chick-placements` (needs `chick_source_id`, `breed_id`,
+`avg_initial_weight` and `total_chicks_count` — the validator rejects a body
+without them) creates the flock + an active placement and captures the flock id;
+`PUT /api/chick-placements/:id` rewrites the inactive probe row 990003;
+`complete-periods` resolves the active flock through `unit_ids` (a case can only
+capture one path, so the flock id stays single-use); `complete-flock` re-runs it
+with `is_update: true` and captures the completion id; `PUT`/`DELETE
+/flock-completions/:id` edit then remove the completion (which restores the
+flock); `PUT /api/flocks/:id/end` closes the restored flock.
+
+Two build-side lessons: the weekly probe placement needed its **own** cloned hall
+(`lt<tag>_probe_hall`, unique `hall_number` because of the
+(customer, unit, hall_number) constraint) so that the seeded hall stays free for
+`POST /api/chick-placements` — one active placement per hall is enforced; and
+`build-coverage-plan` now runs a janitor that deletes the previous run’s active
+placement + flock (+ their weekly/completion rows) so the chain is repeatable —
+proved by running the suite twice back to back.
+
+Batch 13 (2 cases, verified 156/156): two deletes that need a staged row.
+`DELETE /api/visit-reports/attachment/:id` works against a probe attachment whose
+file is absent (the controller only unlinks when `fs.existsSync` is true), and
+`DELETE /api/suggestions/:id/messages/:messageId` needed **two** messages: the
+controller refuses to delete the first message of a thread (400 «پیام اول گفتگو
+قابل حذف نیست»), which is exactly what the first attempt hit. The suggestion
+`subject` column is `varchar(20)`, so the marker is `lt<tag>_sug` while the
+longer marker lives in `title`.
 
 Two operational traps hit while verifying this batch, both worth knowing
 before the acceptance run:
