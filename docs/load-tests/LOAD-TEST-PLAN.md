@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 156, "denied": 18, "delegated": 12, "pending": 6 },
+  "counts": { "writes": 174, "executed": 157, "denied": 18, "delegated": 12, "pending": 5 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **156 of 174 executed**): the farm chain now runs too — a
+Pass 2 (in progress — **157 of 174 executed**): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -565,6 +565,25 @@ before the acceptance run:
    an expired `jwts.json` (6h TTL), not a permissions regression — re-run
    `setup/make-jwt.mjs` and rebuild; the same plan then goes green unchanged,
    which is the cheapest way to tell the two apart.
+
+**The last five, with reasons.** `PUT /api/registrations/settings` is now
+executed as an idempotent write (`auto_approve: false` — the value the code
+already applies when the row is absent), which leaves five routes pending:
+
+* `POST /api/registrations` — public registration is **closed** by the dataset
+  (`registration_enabled` has no row, so `isRegistrationEnabled(null)` is
+  false). Opening it is an operator decision, not a fixture; probing it with a
+  staff token is not an option either (guest-only route).
+* `POST /api/registrations/:id/approve` / `:id/reject` — both need a *pending*
+  request, which only the route above can create, and no `cleanup.mjs` step
+  covers `registration_requests` yet. Approve also creates a user + customer
+  row, so it would need its own residue strategy.
+* `POST /api/portal-requests/:id/approve` / `:id/reject` — the review routes
+  exist in the matrix, but approve applies the request payload to
+  units/halls/chick_placements (the tables behind the read golden) and the
+  payload contract has to be pinned per `request_type` first. Reject is safe
+  and is the obvious next step: the plan already has a
+  `portalRequestId` fixture slot waiting for a probe row.
 
 Batch 7 (4 cases, verified 131/131): login/OTP as denial-only cases. The happy
 path needs the code from the sandbox SMS sink, which the suite cannot read, so
