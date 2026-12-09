@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261119-091836",
+  "suite": "04-uploads",
+  "generatedAt": "2026-12-09T15:32:08.434Z",
+  "baseUrl": "http://127.0.0.1:5100",
+  "k6": {
+    "exitCode": 0,
+    "bin": "k6"
+  },
+  "counts": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "crossTenantLeaks": 0,
+    "mismatches": 0,
+    "absent": 0
+  },
+  "failures": [],
+  "mismatches": [],
+  "absentCases": [],
+  "results": [
+    {
+      "id": "POST /api/site-content/upload",
+      "actor": "sa",
+      "method": "POST",
+      "url": "/api/site-content/upload",
+      "expect": [
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "capture": null,
+      "ms": 80
+    },
+    {
+      "id": "POST /api/portal/documents",
+      "actor": "c0001",
+      "method": "POST",
+      "url": "/api/portal/documents",
+      "expect": [
+        200,
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "capture": {
+        "as": "docId",
+        "missing": false
+      },
+      "ms": 39
+    },
+    {
+      "id": "DELETE /api/portal/documents/:id",
+      "actor": "c0001",
+      "method": "DELETE",
+      "url": "/api/portal/documents/724",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "capture": null,
+      "ms": 22
+    },
+    {
+      "id": "POST /api/portal/farm/requests",
+      "actor": "c0001",
+      "method": "POST",
+      "url": "/api/portal/farm/requests",
+      "expect": [
+        200,
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "capture": {
+        "as": "farmRequestId",
+        "missing": false
+      },
+      "ms": 43
+    },
+    {
+      "id": "POST /api/portal/farm/requests/:id/cancel",
+      "actor": "c0001",
+      "method": "POST",
+      "url": "/api/portal/farm/requests/30005/cancel",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "capture": null,
+      "ms": 45
+    },
+    {
+      "id": "PATCH /api/portal/profile",
+      "actor": "c0001",
+      "method": "PATCH",
+      "url": "/api/portal/profile",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "capture": null,
+      "ms": 30
+    },
+    {
+      "id": "POST /api/portal/profile/mobile/request",
+      "actor": "c0001",
+      "method": "POST",
+      "url": "/api/portal/profile/mobile/request",
+      "expect": [
+        200,
+        201,
+        429
+      ],
+      "status": 429,
+      "ok": true,
+      "absent": false,
+      "capture": null,
+      "ms": 184
+    },
+    {
+      "id": "POST /api/users/register",
+      "actor": "sa",
+      "method": "POST",
+      "url": "/api/users/register",
+      "expect": [
+        200,
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "capture": null,
+      "ms": 171
+    },
+    {
+      "id": "PUT /api/users/:id",
+      "actor": "sa",
+      "method": "PUT",
+      "url": "/api/users/613",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "capture": null,
+      "ms": 17
+    },
+    {
+      "id": "POST /api/visit-reports",
+      "actor": "sa",
+      "method": "POST",
+      "url": "/api/visit-reports",
+      "expect": [
+        200,
+        201
+      ],
+      "status": 201,
+      "ok": true,
+      "absent": false,
+      "capture": {
+        "as": "visitReportId",
+        "missing": false
+      },
+      "ms": 25
+    },
+    {
+      "id": "PUT /api/visit-reports/:id",
+      "actor": "sa",
+      "method": "PUT",
+      "url": "/api/visit-reports/1115",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "capture": null,
+      "ms": 24
+    }
+  ]
+}

@@ -552,6 +552,40 @@ controller refuses to delete the first message of a thread (400 «پیام او�
 `subject` column is `varchar(20)`, so the marker is `lt<tag>_sug` while the
 longer marker lives in `title`.
 
+Batch 14 (11 cases, verified twice): `k6/coverage/04-uploads.js` now exists and
+covers 11 of the 12 routes that `DELEGATED` assigns to it — the multipart ones
+that could not ride the JSON plan of `03-write-classes.js`.
+
+What it runs, in order: site-content asset upload (field `file`, PNG, 201 with
+`data.url`); portal document upload + delete (self-cleaning chain, so the row
+*and* the file leave with the case); portal farm request create + cancel
+(`unit_update` payload, wiped by cleanup’s `portal_requests` step); `PATCH
+/api/portal/profile` writing back the current province (same-value write, no
+drift); OTP mobile-change request; staff `POST /api/users/register` and `PUT
+/api/users/:id` with field `profile_image`; visit-report create (`upload.array
+("files", 10)` — one file is enough) + its `PUT`.
+
+Three things the first runs taught:
+
+* `POST /api/visit-reports` answers `{ data: { reportId } }`, **not** a full row,
+  so the capture is a candidate list (`data.reportId`, `data.id`, …) — a missing
+  capture is reported as a failure, never as a silent skip.
+* `POST /api/portal/profile/mobile/request` legitimately answers **429** once the
+  OTP limiter window is exhausted (one challenge per window). The case accepts
+  `200|201|429` and says why; the limiter is the feature under test.
+* `POST /api/users/register` is not idempotent on its own (unique username /
+  email / mobile), so `build-coverage-plan` now deletes the
+  `lt<tag>_probe_upload_user` row before every build — the second run is green
+  for the same reason as the first.
+
+The script asserts its own table against `write-plan.json.delegated` at load
+time and fails with the two lists when they drift, so the day a route is added
+to or removed from `DELEGATED` the suite says so instead of quietly covering
+less. `POST /api/portal/profile/mobile/confirm` is the one route still
+uncovered: the OTP code only exists in the sandbox SMS sink, which k6 cannot
+read. Verified: 11/11 twice, and `03-write-classes.js` stayed at 157/157 in the
+same backend session.
+
 Two operational traps hit while verifying this batch, both worth knowing
 before the acceptance run:
 
