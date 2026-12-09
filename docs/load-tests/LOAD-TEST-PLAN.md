@@ -586,6 +586,16 @@ uncovered: the OTP code only exists in the sandbox SMS sink, which k6 cannot
 read. Verified: 11/11 twice, and `03-write-classes.js` stayed at 157/157 in the
 same backend session.
 
+**Cleanup gap found and closed while verifying Batch 14.** multer names every
+uploaded file randomly (`site_<ts>_<rand>.png`, `profile_…`,
+`customer_<id>_<date>_<ts>_<rand>.png`), so the tag filter in `scanFiles` could
+never see them and `filesLeftAfterCleanup` would have been a lie the moment the
+uploads suite ran. `cleanup.mjs` now also matches files under `uploads/site`,
+`uploads/profile_images`, `uploads/visit_reports` and `private/portal_documents`
+that are **newer than the run directory** (`isFreshUploadFile`). If the run
+directory or its timestamps cannot be read, the floor is infinite and the rule
+matches nothing — it can never widen into “delete everything”.
+
 Two operational traps hit while verifying this batch, both worth knowing
 before the acceptance run:
 
