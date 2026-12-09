@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "runId": "20261119-091836",
   "suite": "04-uploads",
-  "generatedAt": "2026-12-09T16:43:29.203Z",
+  "generatedAt": "2026-12-09T17:57:22.060Z",
   "baseUrl": "http://127.0.0.1:5100",
   "k6": {
     "exitCode": 0,
     "bin": "k6"
   },
   "counts": {
-    "total": 11,
-    "passed": 11,
+    "total": 12,
+    "passed": 12,
     "failed": 0,
     "crossTenantLeaks": 0,
     "mismatches": 0,
@@ -32,7 +32,7 @@
       "ok": true,
       "absent": false,
       "capture": null,
-      "ms": 23
+      "ms": 56
     },
     {
       "id": "POST /api/portal/documents",
@@ -50,13 +50,13 @@
         "as": "docId",
         "missing": false
       },
-      "ms": 30
+      "ms": 8267
     },
     {
       "id": "DELETE /api/portal/documents/:id",
       "actor": "c0001",
       "method": "DELETE",
-      "url": "/api/portal/documents/725",
+      "url": "/api/portal/documents/730",
       "expect": [
         200
       ],
@@ -64,7 +64,7 @@
       "ok": true,
       "absent": false,
       "capture": null,
-      "ms": 17
+      "ms": 79
     },
     {
       "id": "POST /api/portal/farm/requests",
@@ -82,13 +82,13 @@
         "as": "farmRequestId",
         "missing": false
       },
-      "ms": 27
+      "ms": 56
     },
     {
       "id": "POST /api/portal/farm/requests/:id/cancel",
       "actor": "c0001",
       "method": "POST",
-      "url": "/api/portal/farm/requests/30014/cancel",
+      "url": "/api/portal/farm/requests/30029/cancel",
       "expect": [
         200
       ],
@@ -96,7 +96,7 @@
       "ok": true,
       "absent": false,
       "capture": null,
-      "ms": 14
+      "ms": 35
     },
     {
       "id": "PATCH /api/portal/profile",
@@ -110,7 +110,32 @@
       "ok": true,
       "absent": false,
       "capture": null,
-      "ms": 8
+      "ms": 18
+    },
+    {
+      "id": "POST /api/portal/profile/mobile/confirm",
+      "actor": "c0001",
+      "method": "POST",
+      "url": "/api/portal/profile/mobile/confirm",
+      "expect": [
+        200
+      ],
+      "status": 200,
+      "ok": true,
+      "absent": false,
+      "capture": null,
+      "ms": 61,
+      "steps": [
+        {
+          "url": "/api/portal/profile/mobile/confirm",
+          "expect": [
+            200
+          ],
+          "status": 200,
+          "ok": true,
+          "ms": 415
+        }
+      ]
     },
     {
       "id": "POST /api/portal/profile/mobile/request",
@@ -126,7 +151,8 @@
       "ok": true,
       "absent": false,
       "capture": null,
-      "ms": 102
+      "ms": 11897,
+      "note": "429 = sms_failed (sandbox host unreachable) or otpLimiter — both are the guard"
     },
     {
       "id": "POST /api/users/register",
@@ -141,7 +167,7 @@
       "ok": true,
       "absent": false,
       "capture": null,
-      "ms": 123
+      "ms": 756
     },
     {
       "id": "PUT /api/users/:id",
@@ -155,7 +181,7 @@
       "ok": true,
       "absent": false,
       "capture": null,
-      "ms": 19
+      "ms": 24
     },
     {
       "id": "POST /api/visit-reports",
@@ -173,13 +199,13 @@
         "as": "visitReportId",
         "missing": false
       },
-      "ms": 18
+      "ms": 99
     },
     {
       "id": "PUT /api/visit-reports/:id",
       "actor": "sa",
       "method": "PUT",
-      "url": "/api/visit-reports/1120",
+      "url": "/api/visit-reports/1127",
       "expect": [
         200
       ],
@@ -187,7 +213,7 @@
       "ok": true,
       "absent": false,
       "capture": null,
-      "ms": 17
+      "ms": 3973
     }
   ]
 }

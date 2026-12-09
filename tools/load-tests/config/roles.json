@@ -1,0 +1,29 @@
+{
+  "$comment": "Fixture roles for the coverage & capacity suites. usernames are suffixed with the run tag at seed time: lt<runTag>_<suffix>.",
+  "roles": ["super_admin", "admin", "sub_admin", "expert", "customer"],
+  "staff": [
+    { "suffix": "sa", "role": "super_admin", "label": "full access" },
+    { "suffix": "ad", "role": "admin", "label": "admin baseline" },
+    { "suffix": "sub", "role": "sub_admin", "label": "sub admin baseline" },
+    { "suffix": "ex1", "role": "expert", "label": "expert baseline" },
+    { "suffix": "ex2", "role": "expert", "label": "expert baseline (second)" },
+    { "suffix": "ro", "role": "admin", "label": "read-only admin (permission override: view only)" }
+  ],
+  "negatives": [
+    { "suffix": "nolink", "role": "customer", "customerLink": null, "expect": "403 LINK_MISSING on every /api/portal/*" },
+    { "suffix": "inactive", "role": "customer", "customerLink": "self", "status": "inactive", "expect": "403 on every protected route" },
+    { "suffix": "pending", "role": "customer", "customerLink": "self", "status": "pending", "expect": "403 on every protected route" },
+    { "suffix": "blocked", "role": "admin", "status": "blocked", "expect": "403 on every protected route" }
+  ],
+  "ownership": {
+    "pairA": { "index": 1, "label": "cross-tenant requester" },
+    "pairB": { "index": 2, "label": "cross-tenant victim" },
+    "expectStatus": 404
+  },
+  "portalUsers": {
+    "count": 120,
+    "usernamePattern": "lt{runTag}_c{index:04d}",
+    "requireUniqueCustomerLink": true,
+    "requireStatusActive": true
+  }
+}

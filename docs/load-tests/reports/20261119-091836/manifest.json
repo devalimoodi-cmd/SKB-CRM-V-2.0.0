@@ -1094,7 +1094,8 @@
     "coverage": "coverage.json",
     "roleMatrix": "role-matrix.json",
     "writeClasses": "write-classes.json",
-    "uploads": "uploads.json"
+    "uploads": "uploads.json",
+    "cleanup": "cleanup.json"
   },
   "steps": {
     "preflight": {
@@ -1135,7 +1136,7 @@
     },
     "makeJwt": {
       "ok": true,
-      "generatedAt": "2026-12-09T15:25:13.860Z",
+      "generatedAt": "2026-12-09T17:46:35.619Z",
       "ttl": "6h",
       "counts": {
         "staff": 6,
@@ -1226,17 +1227,25 @@
       "ok": true,
       "suite": "04-uploads",
       "counts": {
-        "total": 11,
-        "passed": 11,
+        "total": 12,
+        "passed": 12,
         "failed": 0,
         "crossTenantLeaks": 0,
         "mismatches": 0,
         "absent": 0
       },
       "k6ExitCode": 0
+    },
+    "cleanup": {
+      "ok": true,
+      "mode": "teardown",
+      "rowsLeft": 0,
+      "filesLeft": 0,
+      "snapshotMismatches": 0,
+      "finishedAt": "2026-12-09T18:00:17.615Z"
     }
   },
-  "status": "verified",
+  "status": "cleaned",
   "baseUrl": "http://127.0.0.1:5100",
   "database": "SKB-CRM-loadtest",
   "dataset": "portal120-bulk10k",
@@ -1278,7 +1287,7 @@
   ],
   "seededAt": "2026-11-19T09:19:29.495Z",
   "jwt": {
-    "generatedAt": "2026-12-09T15:25:13.860Z",
+    "generatedAt": "2026-12-09T17:46:35.619Z",
     "ttl": "6h",
     "counts": {
       "staff": 6,
@@ -1318,18 +1327,19 @@
     "bulkCustomers": 10000,
     "bulkWeekly": 100000
   },
-  "updatedAt": "2026-12-09T16:43:29.210Z",
+  "updatedAt": "2026-12-09T17:57:22.075Z",
   "invariants": {
-    "dbRowsLeftAfterCleanup": 4949,
-    "filesLeftAfterCleanup": 240
+    "dbRowsLeftAfterCleanup": 0,
+    "filesLeftAfterCleanup": 0
   },
   "cleanup": {
-    "ok": false,
-    "mode": "verify",
+    "ok": true,
+    "mode": "teardown",
     "tagPrefix": "lt20261119091836_",
-    "rowsLeft": 4949,
-    "filesLeft": 240,
+    "rowsLeft": 0,
+    "filesLeft": 0,
     "snapshotMismatches": 0,
     "artifact": "cleanup.json"
-  }
+  },
+  "cleanedAt": "2026-12-09T18:00:17.615Z"
 }

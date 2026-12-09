@@ -6,6 +6,9 @@
 //     node tools/gate.mjs
 //     node tools/gate.mjs --skip=lint,test:cache
 //     node tools/gate.mjs --list        (show the resolved step list only)
+//     node tools/gate.mjs --with-loadtests
+//       (opt-in: also runs the load-test write suites — needs the :5100 test
+//        backend, the loadtest DB and k6; it rebuilds the plans first)
 //     node tools/gate.mjs --root=C:\path\to\repo
 //       (--root lets a copy of this runner gate ANY checkout, e.g. a merge
 //        checkpoint whose tree does not contain tools/ yet)
@@ -131,6 +134,54 @@ for (const step of run) {
   const line = `${step} :: exit=${code} pass=${pass} fail=${fail}`;
   if (!green) { anyFail = true; summary.push(`**${line}**`); } else { summary.push(`  ${line}`); }
   console.log(green ? `  ${line}` : `**${line}**`);
+}
+
+// ---- optional write-mode gate (opt-in, --with-loadtests) -------------------
+// The coverage suites need the disposable backend (:5100), the loadtest DB and
+// FRESH plans, so they never run by default. Order is the documented one:
+// builder -> builder -> suites (stale ids answer 404 and a consumed OTP
+// challenge fails the mobile chain).
+if (argv.includes('--with-loadtests')) {
+  const baseUrl = (process.env.BASE_URL || `http://127.0.0.1:${process.env.PORT || 5100}`).replace(/\/$/, '');
+  let reachable = false;
+  try {
+    const ping = await fetch(`${baseUrl}/api/ping`, { signal: AbortSignal.timeout(3000) });
+    reachable = ping.ok;
+  } catch {
+    reachable = false;
+  }
+
+  if (!reachable) {
+    const line = `loadtests :: ${baseUrl}/api/ping unreachable (start tools/load-tests/setup/start-test-backend.ps1)`;
+    anyFail = true;
+    summary.push(`**${line}**`);
+    console.log(`**${line}**`);
+  } else {
+    const loadSteps = [
+      ['build:coverage-plan', ['tools/load-tests/build/build-coverage-plan.mjs']],
+      ['build:write-plan', ['tools/load-tests/build/build-write-plan.mjs']],
+      [
+        'suite:write-classes',
+        ['tools/load-tests/coverage/run-suite.mjs', '--script=03-write-classes.js', '--prefix=LTWC', '--artifact=write-classes.json'],
+      ],
+      [
+        'suite:uploads',
+        ['tools/load-tests/coverage/run-suite.mjs', '--script=04-uploads.js', '--prefix=LTUP', '--artifact=uploads.json'],
+      ],
+    ];
+    const codes = [];
+    loadSteps.forEach(([name, args], index) => {
+      const out = path.join(logs, `loadtests-${index + 1}-${name.replace(/[:]/g, '_')}.txt`);
+      const res = spawnSync('node', args, { cwd: root, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      fs.writeFileSync(out, `${res.stdout || ''}${res.stderr || ''}`);
+      codes.push(typeof res.status === 'number' ? res.status : 1);
+    });
+    const green = codes.every((code) => code === 0);
+    const line = `loadtests :: exit=${codes.join(',')}`;
+    if (!green) anyFail = true;
+    summary.push(green ? `  ${line}` : `**${line}**`);
+    console.log(green ? `  ${line}` : `**${line}**`);
+  }
 }
 
 fs.writeFileSync(path.join(logs, 'summary.txt'), `${summary.join('\n')}\n`);

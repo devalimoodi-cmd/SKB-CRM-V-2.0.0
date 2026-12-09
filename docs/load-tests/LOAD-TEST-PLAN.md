@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (**162 of 174 executed**, 12 delegated — 11 of them covered by 04-uploads.js): the farm chain now runs too — a
+Pass 2 (**162 of 174 executed**, 12 delegated — all 12 now covered by 04-uploads.js, see Batch 16): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -553,8 +553,8 @@ controller refuses to delete the first message of a thread (400 «پیام او�
 longer marker lives in `title`.
 
 Batch 14 (11 cases, verified twice): `k6/coverage/04-uploads.js` now exists and
-covers 11 of the 12 routes that `DELEGATED` assigns to it — the multipart ones
-that could not ride the JSON plan of `03-write-classes.js`.
+covers the routes that `DELEGATED` assigns to it — 11 of them at the time (the
+12th, the OTP mobile-change confirmation, arrived in Batch 16).
 
 What it runs, in order: site-content asset upload (field `file`, PNG, 201 with
 `data.url`); portal document upload + delete (self-cleaning chain, so the row
@@ -570,9 +570,11 @@ Three things the first runs taught:
 * `POST /api/visit-reports` answers `{ data: { reportId } }`, **not** a full row,
   so the capture is a candidate list (`data.reportId`, `data.id`, …) — a missing
   capture is reported as a failure, never as a silent skip.
-* `POST /api/portal/profile/mobile/request` legitimately answers **429** once the
-  OTP limiter window is exhausted (one challenge per window). The case accepts
-  `200|201|429` and says why; the limiter is the feature under test.
+* `POST /api/portal/profile/mobile/request` answers **429** for two reasons and
+  both are the guard working: the OTP limiter, and — as Batch 16 found — a
+  `sms_failed` from `createChallenge` because the sandbox SMS host does not
+  resolve in this environment (`getaddrinfo ENOTFOUND sandbox-api.sms.ir`). The
+  case accepts `200|201|429` and records which contract it saw.
 * `POST /api/users/register` is not idempotent on its own (unique username /
   email / mobile), so `build-coverage-plan` now deletes the
   `lt<tag>_probe_upload_user` row before every build — the second run is green
@@ -581,10 +583,8 @@ Three things the first runs taught:
 The script asserts its own table against `write-plan.json.delegated` at load
 time and fails with the two lists when they drift, so the day a route is added
 to or removed from `DELEGATED` the suite says so instead of quietly covering
-less. `POST /api/portal/profile/mobile/confirm` is the one route still
-uncovered: the OTP code only exists in the sandbox SMS sink, which k6 cannot
-read. Verified: 11/11 twice, and `03-write-classes.js` stayed at 157/157 in the
-same backend session.
+less. Verified: 11/11 twice, and `03-write-classes.js` stayed at 157/157 in the
+same backend session. The 12th route was closed later — Batch 16.
 
 **Cleanup gap found and closed while verifying Batch 14.** multer names every
 uploaded file randomly (`site_<ts>_<rand>.png`, `profile_…`,
@@ -657,10 +657,77 @@ the `registration_enabled` / `registration_auto_approve` rows are deleted so the
 dataset returns to its own default (flag absent), which is what made the public
 route closed in the first place.
 
+Batch 16 (12 of 12 delegated, verified 174/174 twice): `POST
+/api/portal/profile/mobile/confirm` is executed — the last uncovered write. Two
+facts decided the design:
+
+* **The code does not have to come from the SMS sink.**
+  `services/otpRules.testCode()` exposes `LOGIN_OTP_TEST_CODE` outside production
+  (null in production, hard guard) and `verifyChallenge` accepts it directly, so
+  `OTP_TEST_CODE` is one known value on both sides: `config/env.loadtest` →
+  `-e OTP_TEST_CODE` → suite, and `LOGIN_OTP_TEST_CODE` → backend
+  (`start-test-backend.*`). ⚠️ It is not enough on its own: the sandbox host does
+  not resolve here (`getaddrinfo ENOTFOUND sandbox-api.sms.ir`), so
+  `createChallenge` returns `sms_failed`, answers 429 and writes **no** challenge
+  row. That is the real explanation for the 429 the request case has always seen —
+  it was never only the limiter.
+* **The seeded profile mobile cannot be restored through the API.** `seed-portal`
+  builds 10-digit mobiles (`mobile("7", seq)` = prefix + 6 tag digits + seq) while
+  `validateMobileChange` requires 11 digits starting `09` — for the **new** value.
+  Asking for the seeded value back answers 400 («شمارهٔ موبایل باید ۱۱ رقم…»).
+
+So `build-coverage-plan` stages two real `login_challenges` rows for the portal
+user (purpose `profile_mobile`, `status='pending'`, `payload.mobile_number`, and
+`code_hash = SHA-256(OTP_TEST_CODE + ':' + OTP_PEPPER)` computed from
+`Backend/.env`, so the suite still exercises the real hash compare), and the case
+applies both: the first walks the profile onto a probe number, the second puts it
+back on the other one. The pair comes from `09120000011` / `09120000012`, with the
+first guaranteed different from the current value and both checked to be unused by
+any other customer/user. That makes the chain a fixed point — run N ends exactly
+where it started, and only the very first run replaces the invalid seeded number
+with a valid probe number. Two back-to-back build → suite cycles report 162/162
+and 12/12.
+
+Two things the live runs taught:
+
+* **Order inside the table matters.** The confirm case must run *before*
+  `mobile/request`, because `createChallenge` cancels every pending challenge of
+  the same user+purpose (`otpService.js:134`) and would wipe both staged rows.
+* **A throw can hide cases behind exit 0.** The follow-up steps had no `actor`,
+  `perform()` threw, k6 ended the iteration silently and the suite printed
+  `cases: 6` with **exit 0**. The table now runs inside a per-case try/catch (a
+  throw becomes a failed case) and one extra check asserts that all 12 cases ran,
+  so a truncated table can never look green again.
+
+Cleanup learned two steps: `login_challenges` where `purpose='profile_mobile'` for
+users whose `customer_id` is a fixture customer (the challenge hangs off the
+customer's own user, not an `lt<tag>_` staff account), and `sms_logs` where
+`type='otp_profile_mobile'` (`otpService.sendCode` writes that row without
+`customer_id`, so the customer-scoped step could not see it). The build's janitor
+mirrors both, which also resets the 8-challenges-per-hour cap.
+
+**Zero-residue proof, run for real** (not `--verify`, which means nothing before a
+teardown): pass 1 deleted **5068 rows across 19 steps and 240 files**, then reported
+`remaining: 0 rows · 0 files` — and the two new steps matched exactly what the new
+cases create (3 `login_challenges`, 1 `sms_logs`). A second pass was needed because
+the suite had also left **13 files in `<repo>/uploads`**: multer resolves its
+destination against the **backend's cwd**, and both `start-test-backend.ps1` and the
+documented `Start-Process node Backend/server.js` run from the repo root, so a copy
+of every site/profile upload landed outside `Backend/uploads`, where `scanFiles`
+never looked. `cleanup.mjs` now scans `<root>/uploads` and `<root>/private` with the
+same "fresh since the run dir" floor (it can never widen into a blind delete),
+prunes the empty directory, and the second pass removed exactly those 13 files and
+finished CLEAN (0 rows, 0 files). `docs/load-tests/reports/<run>/cleanup.json` is
+that artifact.
+
+Gate: `node tools/gate.mjs --with-loadtests` (or `tools/gate.ps1 -WithLoadTests`)
+runs builder → builder → both suites after the 62 guard steps, with an
+`/api/ping` pre-check so a stopped backend is one clear line instead of a cascade.
+
 Batch 7 (4 cases, verified 131/131): login/OTP as denial-only cases. The happy
-path needs the code from the sandbox SMS sink, which the suite cannot read, so
-these assert that bogus credentials, challenge tokens and codes are refused
-(any 2xx is a mismatch).
+path needs the code from the sandbox SMS sink, which the suite cannot read (and
+the sink does not resolve here — Batch 16), so these assert that bogus
+credentials, challenge tokens and codes are refused (any 2xx is a mismatch).
 Batch 5 (2 cases, verified 120/120): visit reports — `PUT /:id/status` then
 `DELETE /:id` on a probe report that `build-coverage-plan` inserts (marker
 `lt<tag>_probe_visit`) and the suite removes. The third case

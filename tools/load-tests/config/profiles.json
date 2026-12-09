@@ -1,0 +1,80 @@
+{
+  "$comment": "Locked capacity profiles (decision D1 = dataset S only, D3 = soak 30m). Do not edit values between compared runs; bump the id instead.",
+  "version": 1,
+  "datasets": {
+    "S": {
+      "id": "portal120-bulk10k",
+      "portalUsers": 120,
+      "bulkCustomers": 10000,
+      "weeksPerPortalUser": 30,
+      "visitsPerPortalUser": 3,
+      "documentsPerPortalUser": 2,
+      "estimatedSeedMinutes": 10
+    }
+  },
+  "defaultDataset": "S",
+  "backend": { "baseUrl": "http://127.0.0.1:5100", "port": 5100, "db": "SKB-CRM-loadtest" },
+  "profiles": {
+    "smoke": {
+      "purpose": "sanity + warmup only, never reported as capacity",
+      "executor": "constant-vus",
+      "vus": 1,
+      "duration": "60s",
+      "reported": false
+    },
+    "load": {
+      "purpose": "steady-state baseline",
+      "executor": "constant-vus",
+      "vus": 30,
+      "duration": "5m",
+      "reported": true
+    },
+    "ramp": {
+      "purpose": "throughput curve / knee detection",
+      "executor": "ramping-vus",
+      "stages": [
+        { "duration": "1m", "target": 10 },
+        { "duration": "2m", "target": 50 },
+        { "duration": "2m", "target": 100 },
+        { "duration": "1m", "target": 150 }
+      ],
+      "reported": true
+    },
+    "stress": {
+      "purpose": "find saturation point",
+      "executor": "ramping-vus",
+      "stages": [
+        { "duration": "1m", "target": 50 },
+        { "duration": "2m", "target": 150 },
+        { "duration": "3m", "target": 250 },
+        { "duration": "2m", "target": 350 }
+      ],
+      "reported": true
+    },
+    "spike": {
+      "purpose": "burst + recovery",
+      "executor": "ramping-vus",
+      "stages": [
+        { "duration": "10s", "target": 20 },
+        { "duration": "1m", "target": 20 },
+        { "duration": "10s", "target": 200 },
+        { "duration": "1m", "target": 200 },
+        { "duration": "30s", "target": 20 }
+      ],
+      "reported": true
+    },
+    "soak": {
+      "purpose": "leak / pool exhaustion (decision D3: 30m)",
+      "executor": "constant-vus",
+      "vus": 25,
+      "duration": "30m",
+      "reported": true
+    }
+  },
+  "mix": {
+    "public": 10,
+    "dashboard": 30,
+    "customerPortal": 45,
+    "customerInfo": 15
+  }
+}

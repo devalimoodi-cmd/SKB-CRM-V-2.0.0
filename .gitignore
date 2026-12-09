@@ -107,8 +107,10 @@ backups/
 # ==== agent slice dumps (نباید کامیت شوند) ====
 .slices/
 
-# ==== load tests (local only) ====
-tools/load-tests/
+# ==== load tests ====
+# The harness itself is versioned (code · config · docs · schema dump); the
+# generated and secret parts stay out via tools/load-tests/.gitignore
+# (.run/, results/, fixtures/, the derived restore dump).
 # Bearer tokens must never be committed, even if a report dir is added by hand.
 docs/load-tests/reports/*/jwts.json
 

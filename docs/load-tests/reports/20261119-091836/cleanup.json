@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261119-091836",
+  "mode": "teardown",
+  "startedAt": "2026-12-09T18:00:16.795Z",
+  "finishedAt": "2026-12-09T18:00:17.615Z",
+  "database": "SKB-CRM-loadtest",
+  "tagPrefix": "lt20261119091836_",
+  "scope": {
+    "customers": 0,
+    "users": 0,
+    "bulkCustomers": 0,
+    "includeBulk": false,
+    "allRuns": false
+  },
+  "steps": [
+    {
+      "table": "portal_documents",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "visit_report_attachments",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "visit_report_experts",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "visit_report_halls",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "visit_reports",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "weekly_diseases",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "weekly_feeds",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "weekly_medicines",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "weekly_suggestions",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "weekly_vaccines",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "weekly_management",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "crop_test",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "flock_completion_halls",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "flock_completions",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "hall_hygiene",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "hall_physical_info",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "hall_systems",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "hall_system_items",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "hall_water_feed",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "periods",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "bookmarks",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "sms_logs",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "chick_placements",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "flocks",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "halls",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "units",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "portal_requests",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "bookmarks",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "app_settings",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "users",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "users",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "user_sessions",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "login_challenges",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "login_challenges",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "sms_logs",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "hall_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "chick_sources",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "chicken_breeds",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "cooling_system_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "diseases",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "feed_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "feeder_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "floor_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "heating_system_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "lighting_system_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "medicines",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "suggestion_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "vaccines",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "ventilation_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "water_inlet_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "waterer_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "unit_statuses",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "customer_types",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "registration_requests",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "app_settings",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "users",
+      "matched": 0,
+      "changed": 0
+    },
+    {
+      "table": "customer_personal_information",
+      "matched": 0,
+      "changed": 0
+    }
+  ],
+  "rows": {
+    "remaining": 0,
+    "perTable": {
+      "portal_documents": 0,
+      "visit_report_attachments": 0,
+      "visit_report_experts": 0,
+      "visit_report_halls": 0,
+      "visit_reports": 0,
+      "weekly_diseases": 0,
+      "weekly_feeds": 0,
+      "weekly_medicines": 0,
+      "weekly_suggestions": 0,
+      "weekly_vaccines": 0,
+      "weekly_management": 0,
+      "crop_test": 0,
+      "flock_completion_halls": 0,
+      "flock_completions": 0,
+      "hall_hygiene": 0,
+      "hall_physical_info": 0,
+      "hall_systems": 0,
+      "hall_system_items": 0,
+      "hall_water_feed": 0,
+      "periods": 0,
+      "bookmarks": 0,
+      "sms_logs": 0,
+      "chick_placements": 0,
+      "flocks": 0,
+      "halls": 0,
+      "units": 0,
+      "portal_requests": 0,
+      "user_sessions": 0,
+      "login_challenges": 0,
+      "hall_types": 0,
+      "chick_sources": 0,
+      "chicken_breeds": 0,
+      "cooling_system_types": 0,
+      "diseases": 0,
+      "feed_types": 0,
+      "feeder_types": 0,
+      "floor_types": 0,
+      "heating_system_types": 0,
+      "lighting_system_types": 0,
+      "medicines": 0,
+      "suggestion_types": 0,
+      "vaccines": 0,
+      "ventilation_types": 0,
+      "water_inlet_types": 0,
+      "waterer_types": 0,
+      "unit_statuses": 0,
+      "customer_types": 0,
+      "registration_requests": 0,
+      "users": 0,
+      "customer_personal_information": 0
+    },
+    "details": []
+  },
+  "snapshots": {
+    "file": "tools\\load-tests\\.run\\20261119-091836\\snapshots.json",
+    "total": 0,
+    "restored": 0,
+    "matched": 0,
+    "mismatches": [],
+    "note": "no snapshots.json — nothing to restore"
+  },
+  "files": {
+    "scanned": 13,
+    "removed": 13,
+    "dirsRemoved": [],
+    "remaining": 0,
+    "remainingPaths": []
+  },
+  "invariants": {
+    "dbRowsLeftAfterCleanup": 0,
+    "filesLeftAfterCleanup": 0
+  },
+  "ok": true
+}
