@@ -389,7 +389,7 @@ docs/load-tests/reports/<runId>/write-classes.json
       "method": "POST", "url": "/api/dictionary/hall-types", "body": { "name": "lt20261119091836_hall_types" },
       "expect": [201], "uses": [], "capture": { "path": "data.id", "as": "dict:hall-types" } }
   ] }],
-  "counts": { "writes": 174, "executed": 157, "denied": 18, "delegated": 12, "pending": 5 },
+  "counts": { "writes": 174, "executed": 162, "denied": 18, "delegated": 12, "pending": 0 },
   "delegated": [], "pending": []
 }
 ```
@@ -417,7 +417,7 @@ Housekeeping: the dictionary family (18 tables × POST/PUT/DELETE = 54 cases) is
 update → delete is a real write cycle; the suite's own DELETEs are the restore
 proof and `cleanup.mjs` additionally sweeps those 18 tables by prefix.
 
-Pass 2 (in progress — **157 of 174 executed**): the farm chain now runs too — a
+Pass 2 (**162 of 174 executed**, 12 delegated — 11 of them covered by 04-uploads.js): the farm chain now runs too — a
 scratch unit → scratch hall → the four hall-detail upserts (`hall_physical_info`,
 `hall_systems`, `hall_water_feed`, `hall_hygiene`) → their DELETEs → hall → unit.
 Every case after the first references a captured id, so no seeded row is touched,
@@ -628,6 +628,34 @@ already applies when the row is absent), which leaves five routes pending:
   payload contract has to be pinned per `request_type` first. Reject is safe
   and is the obvious next step: the plan already has a
   `portalRequestId` fixture slot waiting for a probe row.
+
+Batch 15 (5 cases, verified 162/162 twice): the two review queues — the last
+pending group. `build-coverage-plan` now turns the `registration_enabled` flag
+on (insert-if-absent, then update) and stages **two** pending requests, because
+the public create answers `{ status, auto_approved, message }` with no id to
+capture: the anonymous case mints a real request and asserts 201, `reject`
+closes one probe row and `approve` closes the other. It also stages two
+`portal_requests` rows (`unit_create`) so `approve` and `reject` each get one.
+
+Four things only the live runs could teach:
+
+* `POST /api/registrations` returns no request id — the capture had to move to
+  a staged row instead of a response field.
+* Approving with `customer_mode: "existing"` on the seeded customer answers 409
+  `CUSTOMER_LINK_TAKEN` (one user per profile), so the probe is approved in
+  **new profile** mode with a tagged `full_name`; cleanup then removes both the
+  customer and the user it creates.
+* `validateUnitData` demands a 11-digit manager phone, and the customer profile
+  fallback is not always 11 digits — the probe payload now carries
+  `manager_name`/`manager_phone` explicitly.
+* Both approvals are only idempotent because the build janitor also deletes the
+  rows they create (approved user, approved customer, approved unit). The suite
+  was run twice back to back at 162/162 and 11/11 to prove it.
+
+Cleanup learned two steps: `registration_requests` by `lt<tag>_` username, and
+the `registration_enabled` / `registration_auto_approve` rows are deleted so the
+dataset returns to its own default (flag absent), which is what made the public
+route closed in the first place.
 
 Batch 7 (4 cases, verified 131/131): login/OTP as denial-only cases. The happy
 path needs the code from the sandbox SMS sink, which the suite cannot read, so
