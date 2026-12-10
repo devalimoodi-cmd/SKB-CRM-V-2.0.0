@@ -1229,10 +1229,9 @@ app.get("/", (req, res) => {
 
 // ✅ ریدایرکت‌های با پسوند .html (برای سازگاری با app.service.js)
 // index.html → داشبورد
+// ✅ index.html → داشبورد (بدون ریدایرکت برای جلوگیری از حلقه)
 app.get("/index.html", (req, res) => {
-  // ✅ هدایت به HTTPS برای جلوگیری از حلقه ریدایرکت
-  const protocol = req.headers["x-forwarded-proto"] || req.protocol;
-  res.redirect(`${protocol}://${req.headers.host}/`);
+  res.sendFile(path.join(srcPath, "pages", "dashboard.html"));
 });
 
 // dashboard.html → داشبورد
