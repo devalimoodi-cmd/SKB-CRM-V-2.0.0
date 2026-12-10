@@ -722,6 +722,13 @@ permissionService.applyGuards();    // همهٔ المنانهای data-permissi
 مجوز در حین کار از کاربر گرفته شود | رویداد به همهٔ صفحه‌ها می‌رود (`permissions:applied`)؛ منو/دکمه‌ها مخفی و اگر مجوز خودِ صفحه بود، فوراً پیام + دکمهٔ بازگشت |
 
 - کلیدهای صفحه: `admin.panel.access` · `customers.list.view` · `customer.basic.view` · `dashboard.view` · `bookmarks.view`
+- ✅ **موج ۱۴.۶.۱ — «ورود به پنل مدیریت» یک قاعده دارد:** دروازهٔ صفحه،
+  `init` پنل و منوی هدر همه `permissionService.canAccessAdminPanel()` را
+  صدا می‌زنند:
+  `super_admin` همیشه · بقیه (از جمله **مدیر میانی**) با کلید
+  `admin.panel.access` · اگر دادهٔ مجوزها نیامده باشد فقط نقش `admin` عبور
+  می‌کند (fail-safe). پیش از این هر سه جا «فقط super_admin/admin» هاردکد
+  بود ⇒ آیکون «مدیریت» دیده می‌شد ولی صفحه پس می‌زد.
 - کلیدهای بخش‌های پروفایل مشتری: `customer.basic.view` · `charts.view` · `halls.view` · `hatchery.view` · `weekly.view` · `visit.view`
 - اگر مجوزها به‌دلیل خطای شبکه در دسترس نباشند، **هیچ‌چیز مسدود نمی‌شود** (fail-open) — پنل خالی نمی‌ماند.
 - **ضدحلقهٔ ریدایرکت:** نقش «مشتری» از گیت صفحه مستثنا است و صفحهٔ مقصد (داشبورد) کسی را بیرون نمی‌اندازد؛
@@ -972,6 +979,8 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
 > **بی‌درنگ** اعمال می‌شوند (`auto_applied`)، کارشناس «صف تأیید» ندارد و
 > فقط «لاگ ثبت مشتریان» را می‌بیند. فرم‌ها هم خودکارتر شدند: نام/شمارهٔ
 > سالن بسته، سن گله یک‌فرمولی، دان روزانه ↔ هفتگی و آلارم ۱۰ هفته.
+> ✅ **موج ۱۴.۶** ویرایش/حذف «گله» را اضافه کرد (**۲۱ نوع**): هر ردیف دوره
+> چهار اکشن و سرآکاردئون گله دو اکشن دارد.
 
 مشتری از پورتال **درخواست** ثبت واحد/سالن/جوجه‌ریزی می‌فرستد؛ تا تأیید کارشناس
 هیچ داده‌ای در سیستم ساخته نمی‌شود (الگوی ب). تأیید/رد در پنل مدیریت انجام می‌شود.
@@ -1045,8 +1054,8 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
 | رندرر | تب‌های گروه‌بندی‌شده + ۱۶ نوع فیلد (`dict`, `multi`, `items`, `radio`, `placement`, `week`, …) + بنر حذف |
 | پیش‌پرکردن | `GET /farm/halls/:id` · `GET /farm/placements/:id` · `GET /farm/weeklies/:id` — با cache و حفظ انتخاب کاربر |
 | دست‌نخورده ماندن تجهیزات | `itemsTouched` — تا کاربر ردیفی اضافه/حذف نکند کلید `items` ارسال نمی‌شود |
-| تأیید دوم حذف | چهار نوع حذفی: بنر قرمز + پنل تأیید (بدون `confirm` بومی)؛ `unit_delete` نام واحد را می‌خواهد |
-| اعتبارسنجی | آینهٔ سرور: اجباری‌ها، عدد/بازه، تلفن ۱۱ رقم، بازهٔ تاریخ هفته، `confirm_name`، «هیچ تغییری» |
+| تأیید دوم حذف | چهار نوع حذفی: بنر قرمز + پنل تأیید (بدون `confirm` بومی)؛ ✅ ۱۴.۴: `unit_delete` دیگر نام واحد نمی‌خواهد |
+| اعتبارسنجی | آینهٔ سرور: اجباری‌ها، عدد/بازه، تلفن ۱۱ رقم، بازهٔ تاریخ هفته، «هیچ تغییری» (✅ ۱۴.۴: `confirm_name` حذف شد) |
 | نوشتن‌های جدید API | صفر — فقط سه `GET` تازه؛ شمارش نوشتن‌های پورتال همان ۶ می‌ماند |
 | گارد پورتال | بخش تازهٔ **۱۳.۱۵** (۱۱ بررسی): ۱۸ نوع، برابری با فهرست سفید سرور، حذف فیلد انتخاب از payload، تأیید دوم حذف، هفته، تجهیزات، CSS/مستندات (تعداد کل: ۲۱۰) |
 
@@ -1124,7 +1133,7 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
 | هر بخش، فهرست خودش | `GET /api/portal/farm/requests?group=unit,hall` (پارامتر اختیاری، مقدار ناشناخته ⇒ بدون فیلتر) + شمارنده‌های همان گروه؛ نگاشت در `Backend/services/portalRequestRules.js` (`normalizeGroupFilter`) |
 | دکمهٔ هر بخش | `data-inline-open="units|halls|placements|weeks|flocks"` با نوع پیش‌فرض همان بخش (`FARM_PANEL_DEFAULT_TYPE`) |
 | ردیف هدف | `markFarmTarget(origin)` ⇒ کلاس `is-target` + باز نگه‌داشتن `<details>` والد + اسکرول محترم به `prefers-reduced-motion` |
-| نمودارها | `features/portal/portal.charts.js` — Chart.js از `node_modules/chart.js` (همان نسخهٔ `dashboard.html`) + تم `chart-theme.service` (app.service) + specهای `weeklyWeightSpec`/`dashboardSpecs`/`standardsSpec`، رجیستری `canvasId → Chart` (mount دوباره = destroy قبلی) و **fallback اجباری** به SVG ۱۳.۴ اگر `window.Chart` نبود |
+| نمودارها | `features/portal/portal.charts.js` — Chart.js از `node_modules/chart.js` (همان نسخهٔ `dashboard.html`) + تم `chart-theme.service` (app.service) + specهای `dashboardSpecs`/`standardsSpec`، رجیستری `canvasId → Chart` (mount دوباره = destroy قبلی) · ✅ ۱۴.۳: نمودار «روند وزن هفتگی» از `portal.trend.js` می‌آید (یک سری برای هر گله، پیش‌فرض آخرین گله) با **fallback** `renderTrendFallback` (SVG چندخطی) و سپس `renderWeeklyChart` |
 | سری‌های مشترک | `farmChartSeries` در `portal.renderer.js` ⇒ نمودار SVG و تعاملی هرگز دو عدد متفاوت نشان نمی‌دهند |
 | ریسپانسیو | `features/portal/portal.responsive.css` + `decorateTables` در «پایان دوره»، «گزارش نهایی» و «مقایسهٔ گله‌ها»؛ `100dvh`, `env(safe-area-inset-*)`, دکمه ≥۴۴px, فیلد ۱۶px |
 | استایل‌های تازه | `portal.inline.css` (فرم درون‌خطی، بدون `fixed`/قفل صفحه) · `portal.charts.css` (جعبهٔ canvas با ارتفاع صریح) · `portal.responsive.css` — `portal.css` سبک‌تر شد |

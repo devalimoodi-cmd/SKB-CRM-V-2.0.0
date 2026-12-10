@@ -147,10 +147,25 @@ export class PermissionManager {
             ${this.catalog.total} قابلیت در ${this.catalog.groups.length} گروه — از مشتری تا مدیر اصلی.
             تغییرات فقط با دکمهٔ «ذخیره» اعمال می‌شود.
           </p>
+          ${
+            enforced
+              ? ""
+              : `<p class="perm-sub">
+                   ⚠️ حالت آزمایشی (dry-run): سرور فعلاً برای درخواست بدون مجوز ۴۰۳ نمی‌دهد
+                   و فقط لاگ می‌کند؛ ولی منو/دکمه‌های رابط کاربری همچنان بر اساس همین
+                   مجوزها پنهان/نمایش داده می‌شوند. برای اعمال واقعی، در
+                   <code>Backend/.env</code> مقدار <code>PERMISSIONS_ENFORCE=true</code>
+                   را بگذارید و بک‌اند را ری‌استارت کنید.
+                 </p>`
+          }
         </div>
         <div class="perm-badges">
           <span class="perm-badge ${enforced ? "on" : "off"}"
-                title="حالت اجرای کنترل دسترسی روی سرور">
+                title="${
+                  enforced
+                    ? "کنترل واقعی روی سرور فعال است: هر درخواست بدون مجوز ۴۰۳ می‌گیرد."
+                    : "حالت آزمایشی: سرور ۴۰۳ نمی‌دهد؛ فقط لاگ. نمایش/پنهان‌شدن منوها در مرورگر مستقل از این حالت است."
+                }">
             <i class="fas fa-shield-halved"></i>
             ${enforced ? "کنترل فعال" : "حالت آزمایشی (dry-run)"}
           </span>

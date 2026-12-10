@@ -13,6 +13,8 @@
 //   ۶) کارت inline «این بخش برای نقش شما بسته است» ساخته و پاک می‌شود
 //   ۷) مودال «عدم دسترسی به صفحه» تک‌دکمه‌ای است (بدون انصراف/تایمر)
 // ============================================================
+import fs from "node:fs";
+import path from "node:path";
 import { notificationService } from "./src/core/services/notification.service.js";
 
 const results = [];
@@ -197,6 +199,89 @@ const resetToasts = () => {
   notificationService._recentTimes.length = 0;
   notificationService._pendingToast = null;
 };
+
+// ============================================================
+// ۰) ✅ ۱۴.۶.۱ — دروازهٔ «ورود به پنل مدیریت» مجوزمحور است
+// ------------------------------------------------------------
+//  باگ گزارش‌شده: «مدیر میانی» بعد از روشن‌کردن کلید «ورود به پنل
+//  مدیریت» از ماتریس نقش‌ها، آیکون «مدیریت» را می‌دید ولی صفحه پسش
+//  می‌زد؛ چون گیت صفحه، `init` پنل و منوی هدر هر کدام قاعدهٔ
+//  «فقط super_admin/admin» را جداگانه هاردکد کرده بودند.
+// ============================================================
+const srcOf = (rel) => {
+  try {
+    return fs.readFileSync(path.join(import.meta.dirname, "..", rel), "utf8");
+  } catch {
+    return "";
+  }
+};
+
+await permissionService.load({ force: true });
+
+check(
+  "۱۴.۶.۱ · کارشناس بدون کلید «ورود به پنل» ⇒ ممنوع (قاعده = کلید)",
+  permissionService.role === "expert" &&
+    permissionService.canAccessAdminPanel() === false,
+);
+
+permissionService.permissions.add("admin.panel.access");
+check(
+  "۱۴.۶.۱ · همان کارشناس با کلید باز ⇒ مجاز (مدیر میانی/هر نقش دیگر)",
+  permissionService.canAccessAdminPanel() === true,
+);
+
+permissionService.permissions.delete("admin.panel.access");
+permissionService.role = "admin";
+check(
+  "۱۴.۶.۱ · نقش admin با کلید بسته ⇒ ممنوع (ماتریس حاکم است، نه نقش)",
+  permissionService.canAccessAdminPanel() === false,
+);
+
+permissionService.role = "super_admin";
+check(
+  "۱۴.۶.۱ · سوپرادمین همیشه مجاز (ضدقفل‌شدگی)",
+  permissionService.canAccessAdminPanel() === true,
+);
+
+permissionService.clear();
+permissionService.role = "admin";
+check(
+  "۱۴.۶.۱ · بدون دادهٔ مجوز، نقش admin ⇒ مجاز (fail-safe، پنل قفل نمی‌شود)",
+  permissionService.hasData() === false &&
+    permissionService.canAccessAdminPanel() === true,
+);
+
+permissionService.role = null;
+check(
+  "۱۴.۶.۱ · بدون داده و بدون نقش ⇒ ممنوع",
+  permissionService.canAccessAdminPanel() === false,
+);
+
+// بازگرداندن وضعیت واقعی برای بخش‌های بعدی همین تست
+await permissionService.load({ force: true });
+
+check(
+  "۱۴.۶.۱ · منبع یکتا: گیت صفحه، init پنل و منوی هدر یک قاعده را صدا می‌زنند",
+  /permissionService\.canAccessAdminPanel\(\)/.test(
+    srcOf("Frontend/src/core/services/app.service.js"),
+  ) &&
+    /permissionService\.canAccessAdminPanel\(\)/.test(
+      srcOf("Frontend/src/shared/layouts/Header/header.service.js"),
+    ) &&
+    /await this\.canAccessAdminPanel\(\)/.test(
+      srcOf("Frontend/src/core/services/auth.service.js"),
+    ) &&
+    /async canAccessAdminPanel\(\)/.test(
+      srcOf("Frontend/src/core/services/auth.service.js"),
+    ) &&
+    // 🚫 گیت هاردکد نقش نباید برگردد
+    !/فقط super_admin و admin به ادمین‌پنل دسترسی دارند/.test(
+      srcOf("Frontend/src/core/services/auth.service.js"),
+    ) &&
+    !/if \(\s*config\.requiresAdmin &&\s*!authService\.hasRole/.test(
+      srcOf("Frontend/src/core/services/app.service.js"),
+    ),
+);
 
 // ============================================================
 // ۱) ۴۰۳ ⇒ یک توست با نام فارسی مجوز + تازه‌سازی مجوزها

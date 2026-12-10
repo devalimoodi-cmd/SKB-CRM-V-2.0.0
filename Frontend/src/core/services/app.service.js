@@ -413,13 +413,10 @@ class AppService {
     }
 
     // بررسی دسترسی پنل مدیریت:
-    //   • نقش مدیر/سوپرادمین (مثل قبل)  ← یا ←
-    //   • داشتن مجوز admin.panel.access (قابل دادن به هر نقش از پنل)
-    if (
-      config.requiresAdmin &&
-      !authService.hasRole(["super_admin", "admin"]) &&
-      !permissionService.can("admin.panel.access")
-    ) {
+    //   ✅ موج ۱۴.۶.۱ — یک قاعدهٔ مشترک با منوی هدر و init پنل:
+    //      نقش مدیریتی (`super_admin`/`admin`) **یا** کلید
+    //      `admin.panel.access` برای هر نقش دیگر (مدیر میانی/کارشناس…).
+    if (config.requiresAdmin && !permissionService.canAccessAdminPanel()) {
       await this.denyPageAccess("admin.panel.access");
       window.location.href = this.afterDenyLanding();
       return;

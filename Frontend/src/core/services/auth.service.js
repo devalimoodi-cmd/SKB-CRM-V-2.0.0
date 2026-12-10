@@ -337,8 +337,12 @@ class AuthService {
       return false;
     }
 
-    // فقط super_admin و admin به ادمین‌پنل دسترسی دارند (sub_admin خیر)
-    if (!this.hasRole(["super_admin", "admin"])) {
+    // ✅ مجوزمحور (موج ۱۴.۶.۱): تا پیش از این فقط `super_admin`/`admin`
+    //    اجازهٔ ورود داشتند و «مدیر میانی» — حتی وقتی مدیر اصلی کلید
+    //    «ورود به پنل مدیریت» را از ماتریس نقش‌ها برایش روشن می‌کرد —
+    //    همان اول به «/» پس زده می‌شد. قاعدهٔ مشترک در permissionService
+    //    است (نقش مدیریتی **یا** کلید `admin.panel.access`).
+    if (!(await this.canAccessAdminPanel())) {
       const user = this.getUser();
       if (user?.role === "sub_admin" || user?.role === "expert") {
         window.location.href = "/";
@@ -352,6 +356,32 @@ class AuthService {
     }
 
     return true;
+  }
+
+  // ============================================================
+  // ✅ پل «آیا این کاربر مجاز به ورود به پنل مدیریت است؟»
+  // ------------------------------------------------------------
+  //  قاعده در `permissionService.canAccessAdminPanel()` است تا
+  //  دروازهٔ صفحه، init پنل و منوی هدر یک تصمیم بگیرند.
+  //  ⚠️ import داینامیک: permissionService خودش authService را import
+  //     می‌کند؛ import ایستا چرخه می‌ساخت.
+  // ============================================================
+  async canAccessAdminPanel() {
+    if (this.hasRole(["super_admin", "admin"])) return true;
+    try {
+      const { permissionService } = await import("./permission.service.js");
+      if (!permissionService.hasData()) {
+        // داده نداریم ⇒ یک‌بار بخوان تا «مجوز تازه‌داده‌شده» فوراً اثر کند
+        try {
+          await permissionService.load();
+        } catch {
+          /* بی‌صدا — تصمیم با همان وضعیت فعلی */
+        }
+      }
+      return permissionService.canAccessAdminPanel();
+    } catch {
+      return false;
+    }
   }
 
   async checkExpertPageAccess() {

@@ -1,4 +1,6 @@
 import { authService } from "../../../core/services/auth.service.js";
+// ✅ موج ۱۴.۶.۱ — قاعدهٔ مشترک «ورود به پنل مدیریت» (نقش یا کلید)
+import { permissionService } from "../../../core/services/permission.service.js";
 import { headerBookmarksService } from "./header-bookmarks.service.js";
 import { headerDropdownService } from "./header-dropdown.service.js";
 import { messagesService } from "../../../features/messages/messages.service.js";
@@ -229,8 +231,12 @@ class HeaderService {
     const nav = this.elements.nav;
     if (!nav) return;
 
-    // ===== مخفی کردن لینک «مدیریت» برای نقش‌های غیر از super_admin و admin =====
-    if (!authService.hasRole(["super_admin", "admin"])) {
+    // ===== لینک «مدیریت» =====
+    // ✅ موج ۱۴.۶.۱ — قاعدهٔ مشترک با دروازهٔ صفحه (نقش مدیریتی **یا**
+    //    کلید `admin.panel.access`). پیش از این فقط نقش سنجیده می‌شد و
+    //    «مدیر میانی» با مجوز روشن، آیکون را (از راه applyGuards) می‌دید
+    //    ولی صفحه پسش می‌زد — همان ناهم‌خوانی گزارش‌شده.
+    if (!permissionService.canAccessAdminPanel()) {
       const adminItem = nav.querySelector('.header-nav-item[data-page="admin"]');
       if (adminItem) {
         adminItem.style.display = "none";
