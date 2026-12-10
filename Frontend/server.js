@@ -856,9 +856,9 @@ const injectPwaTags = (html, filePath) => {
   let output = html;
 
   // ۱) تگ‌های <head> — هر تگ فقط اگر نبود (idempotent)
-  const missing = PWA_HEAD_TAGS.filter((spec) => !spec.present.test(output)).map(
-    (spec) => spec.tag,
-  );
+  const missing = PWA_HEAD_TAGS.filter(
+    (spec) => !spec.present.test(output),
+  ).map((spec) => spec.tag);
   if (missing.length) {
     output = output.replace(
       /<\/head>/i,
@@ -1230,7 +1230,9 @@ app.get("/", (req, res) => {
 // ✅ ریدایرکت‌های با پسوند .html (برای سازگاری با app.service.js)
 // index.html → داشبورد
 app.get("/index.html", (req, res) => {
-  res.redirect("/");
+  // ✅ هدایت به HTTPS برای جلوگیری از حلقه ریدایرکت
+  const protocol = req.headers["x-forwarded-proto"] || req.protocol;
+  res.redirect(`${protocol}://${req.headers.host}/`);
 });
 
 // dashboard.html → داشبورد
