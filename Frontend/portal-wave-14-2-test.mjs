@@ -202,7 +202,10 @@ check(
 check(
   "۱۴.۲ · خط زمانی: گلهٔ بسته بریده می‌شود و آلارم ۱۰ هفته دارد",
   /isEnded/.test(WEEKPLAN) &&
-    /endDate: group\.isEnded \? group\.capDate : null/.test(WEEKPLAN) &&
+    // ✅ ۱۴.۳ — برش فقط با «پایان واقعی» (realEndOn) انجام می‌شود
+    /endDate: group\.isEnded && group\.realEndOn \? group\.capDate : null/.test(
+      WEEKPLAN,
+    ) &&
     /data-week-flock-ended/.test(WEEKPLAN) &&
     /portal-week-alert--danger/.test(WEEKPLAN) &&
     /canWrite && !group\.isEnded/.test(WEEKPLAN),
@@ -238,6 +241,44 @@ check(
 // ============================================================
 // نتیجه
 // ============================================================
+// ✅ ۱۴.۴ — حذف واحد بدون بازتایپ نام
+check(
+  "۱۴.۴ · فرم حذف واحد فقط «واحد + توضیح» دارد",
+  (() => {
+    const spec = FARM_FORM_SPEC.unit_delete || [];
+    return (
+      spec.map((field) => field.key).join(",") === "unit_id,note" &&
+      !farmPayloadKeysOf("unit_delete").includes("confirm_name")
+    );
+  })(),
+);
+
+check(
+  "۱۴.۴ · payload حذف واحد حتی با ورودی نام، confirm_name را دور می‌ریزد",
+  (() => {
+    const payload = farmPayload("unit_delete", {
+      unit_id: 4,
+      confirm_name: "واحد الف",
+      note: "حذف آزمایشی",
+    });
+    return String(payload.unit_id) === "4" && !("confirm_name" in payload);
+  })(),
+);
+
+check(
+  "۱۴.۴ · سرور: فهرست سفید/اعتبارسنج/اعمال حذف واحد به confirm_name وابسته نیست",
+  (() => {
+    const rulesSource = read("Backend/services/portalRequestRules.js");
+    const serviceSource = read("Backend/services/portalRequestService.js");
+    return (
+      !/unit_delete: \["unit_id", "confirm_name"/.test(rulesSource) &&
+      !/REQUEST_MESSAGES\.confirm_name_required/.test(rulesSource) &&
+      !/payload\.confirm_name/.test(serviceSource) &&
+      /unit_delete: \["unit_id", "note"\]/.test(rulesSource)
+    );
+  })(),
+);
+
 const passed = results.filter(Boolean).length;
 console.log(`\n✅ portal-wave-14-2-test (Frontend): ${passed}/${results.length} بررسی موفق`);
 if (passed !== results.length) process.exitCode = 1;

@@ -26,12 +26,15 @@ import {
   renderWeeklyChart,
 } from "./portal.renderer.js";
 // ✅ ۱۳.۲۳ — نمودارهای تعاملی Chart.js (با fallback خودکار به SVG بالا)
+//  ✅ ۱۴.۳ — نمودار «روند وزن هفتگی» از موتور چندگله‌ای portal.trend.js
+import { destroyChartsIn, ensureChartJs, resizeCharts } from "./portal.charts.js";
+// ✅ ۱۴.۳ — یک کارت، یک موتور: روند وزن به‌تفکیک گله (پیش‌فرض آخرین گله)
 import {
-  ensureChartJs,
-  mountWeeklyLiveChart,
-  renderWeeklyLiveChart,
-  resizeCharts,
-} from "./portal.charts.js";
+  mountTrendLiveChart,
+  renderTrendControls,
+  renderTrendFallback,
+  renderTrendLiveChart,
+} from "./portal.trend.js";
 import { notificationService } from "../../core/services/notification.service.js";
 // ✅ موج ۱۳.۸ — تب‌های «پروفایل من» و «داشبورد تحلیلی» (mixin جدا)
 import { EXTRA_TABS, applyPortalExtra } from "./portal.extra.js";
@@ -623,9 +626,8 @@ class PortalService {
     }
 
     if (!this.sections[key].loaded) this.loadSection(key);
-    if (key === "weeks" && typeof this.loadWeekTrend === "function") {
-      this.loadWeekTrend();
-    }
+    // ✅ ۱۴.۳ — نمودار روند داخل همان کارت «روند وزن هفتگی» رندر می‌شود
+    //  (کارت دوم حذف شد؛ یک نمودار، یک موتور).
   }
 
   // تب‌ها فقط وقتی «پروندهٔ متصل» داریم معنا دارند
@@ -734,6 +736,8 @@ class PortalService {
             placements: options.placements || [],
             halls: options.halls || [],
             weeks: state.items || [],
+            // ✅ ۱۴.۳ — سقف نمایش هفته‌ها (از options.flock_limits سرور)
+            maxWeeks: (options.flockLimits || {}).max_weeks || null,
           },
           {
             canWrite:
@@ -757,18 +761,36 @@ class PortalService {
     }
   }
 
-  // نمودار روند وزن: Chart.js اگر بارگذاری شده باشد، وگرنه SVG ۱۳.۴
-  //  ✅ ۱۳.۲۳ — داده همان دادهٔ همین صفحه است (صفر درخواست اضافه).
+  // ✅ ۱۴.۳ — کارت تکی «روند وزن هفتگی (کیلوگرم)»
+  // ------------------------------------------------------------
+  //  • یک خط برای **هر گله**؛ پیش‌فرض روی **آخرین گله** (موتور trend)
+  //  • انتخاب گله/شاخص/بازه از کنترل‌های بالای همان کارت
+  //  • بدون Chart.js ⇒ SVG چندخطی همان موتور (نه خط ترکیبی گله‌ها)
+  //  🔒 داده همان `state.items` همین صفحه است (صفر درخواست اضافه).
   renderChart(items) {
     const box = this.el("portalChart");
     if (!box) return;
-    const live = renderWeeklyLiveChart(items);
+
+    const state =
+      (this.extra && this.extra.dashboard && this.extra.dashboard.weekTrend) ||
+      {};
+
+    const controls = this.el("portalChartControls");
+    if (controls) {
+      const html = renderTrendControls(items, state);
+      controls.innerHTML = html
+        ? html.replace("data-trend-controls", "data-week-trend-controls")
+        : "";
+    }
+
+    destroyChartsIn(box);
+    const live = renderTrendLiveChart(items, state, "portalChartWeight");
     if (live) {
       box.innerHTML = live;
-      mountWeeklyLiveChart(items);
+      mountTrendLiveChart(items, state, "portalChartWeight");
       return;
     }
-    box.innerHTML = renderWeeklyChart(items);
+    box.innerHTML = renderTrendFallback(items, state) || renderWeeklyChart(items);
   }
 
   setSectionStatus(key, status) {

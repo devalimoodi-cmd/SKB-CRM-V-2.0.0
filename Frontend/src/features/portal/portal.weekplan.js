@@ -91,7 +91,10 @@ export const buildFlockWeekPlans = ({
   halls = [],
   weeks = [],
   today = null,
+  // ✅ ۱۴.۳ — سقف نمایش هفته‌ها (از options.flock_limits سرور)
+  maxWeeks = null,
 } = {}) => {
+  const weekLimit = Number(maxWeeks) > 0 ? Number(maxWeeks) : null;
   const hallById = new Map(
     (Array.isArray(halls) ? halls : []).map((hall) => [
       Number(hall.id),
@@ -145,6 +148,8 @@ export const buildFlockWeekPlans = ({
         status: flock.status || null,
         isEnded,
         capDate,
+        // ✅ ۱۴.۳ — پایان واقعی (بدون fallback) برای بریدن خط زمانی
+        realEndOn: placement.real_end_on || flock.real_end_on || null,
         ageDays,
         ageWeeks,
         shouldWarn: placement.should_warn_10w === true,
@@ -162,8 +167,16 @@ export const buildFlockWeekPlans = ({
             placement,
             weeks: weeksByPlacement.get(Number(placement.id)) || [],
             today,
-            // ✅ ۱۴.۲ — گلهٔ بسته: خط زمانی روی تاریخ پایان بریده می‌شود
-            endDate: group.isEnded ? group.capDate : null,
+            // ✅ ۱۴.۳ — گلهٔ بسته: خط زمانی فقط با «پایان واقعی» بریده می‌شود
+            //  (اگر پایان واقعی نیست، endDate نمی‌دهیم تا buildWeekPlan
+            //  به‌جای «تا امروز»، فقط هفته‌های ثبت‌شده را نگه دارد)
+            endDate: group.isEnded && group.realEndOn ? group.capDate : null,
+            isEnded: group.isEnded,
+            endedOnReal: group.realEndOn,
+            maxWeeks:
+              weekLimit ||
+              Number(placement.max_weeks) ||
+              undefined,
           });
           return { placement, plan };
         })
@@ -187,7 +200,12 @@ export const buildFlockWeekPlans = ({
 };
 
 export const renderWeekPlan = (data = {}, { canWrite = false } = {}) => {
-  const groups = buildFlockWeekPlans(data);
+  // ✅ ۱۴.۳ — سقف نمایش هفته (خودِ سرور تعیین می‌کند؛ پیش‌فرض ۱۰)
+  const maxWeeks =
+    Number(data.maxWeeks) ||
+    Number(data.flockLimits && data.flockLimits.max_weeks) ||
+    10;
+  const groups = buildFlockWeekPlans({ ...data, maxWeeks });
   if (!groups.length) {
     return `<div class="portal-views__empty">
       <i class="fas fa-calendar-days" aria-hidden="true"></i>
@@ -283,7 +301,9 @@ export const renderWeekPlan = (data = {}, { canWrite = false } = {}) => {
         <span>انتخاب گله</span>
         <select data-week-flock-filter>${options}</select>
       </label>
-      <span class="portal-week-plan__hint">هفته‌ها از تاریخ جوجه‌ریزی ساخته می‌شوند؛ تاریخ‌ها را سیستم تعیین می‌کند.</span>
+      <span class="portal-week-plan__hint">هفته‌ها از تاریخ جوجه‌ریزی ساخته می‌شوند؛ تاریخ‌ها را سیستم تعیین می‌کند و حداکثر ${faNumber(
+        maxWeeks,
+      )} هفته نمایش داده می‌شود.</span>
     </div>
     <div class="portal-week-plan__groups">${blocks}</div>
   </div>`;

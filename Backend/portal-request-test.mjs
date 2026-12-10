@@ -53,6 +53,9 @@ const WAVE_1314_TYPES = [
   "placement_delete",
   "placement_activate",
   "placement_deactivate",
+  // ✅ ۱۴.۶ — ویرایش/حذف گله (بین دوره و هفتگی)
+  "flock_update",
+  "flock_delete",
   "weekly_create",
   "weekly_update",
   "weekly_delete",
@@ -101,7 +104,7 @@ check(
 //     (یعنی «هیچ فیلتری») و هرگز به کوئری نمی‌رسد.
 // ============================================================
 check(
-  "۱۳.۲۳ · هر ۱۹ نوع دقیقاً یک گروه دارند و شش گروه کامل پوشش داده شده‌اند",
+  "۱۳.۲۳ · هر نوع دقیقاً یک گروه دارند و شش گروه کامل پوشش داده شده‌اند",
   rules.REQUEST_TYPE_KEYS.every((key) =>
     rules.REQUEST_GROUP_KEYS.includes(rules.groupOf(key)),
   ) &&
@@ -562,12 +565,14 @@ check(
 );
 
 check(
-  "۱۳.۱۳ · حذف واحد بدون بازتایپ نام واحد رد می‌شود",
-  rules.validatePayload("unit_delete", { unit_id: 7 }).isValid === false &&
-    rules.validatePayload("unit_delete", {
+  "۱۴.۴ · حذف واحد فقط با شناسهٔ واحد معتبر است (بازتایپ نام حذف شد)",
+  rules.validatePayload("unit_delete", { unit_id: 7 }).isValid === true &&
+    rules.validatePayload("unit_delete", {}).isValid === false &&
+    !rules.ALLOWED_PAYLOAD_KEYS.unit_delete.includes("confirm_name") &&
+    rules.sanitizePayload("unit_delete", {
       unit_id: 7,
       confirm_name: "واحد الف",
-    }).isValid === true,
+    }).confirm_name === undefined,
 );
 
 check(
@@ -818,10 +823,14 @@ check(
 check(
   "۱۳.۱۴ · انواع حذف دوره/هفته در فهرست هشدار و ستون هدف آمده‌اند",
   rules.DESTRUCTIVE_TYPES.join(",") ===
-    "unit_delete,hall_delete,placement_delete,weekly_delete" &&
+    // ✅ ۱۴.۶ — «حذف گله» هم حذفی است (به‌ترتیب همان آرایهٔ نوع‌ها)
+    "unit_delete,hall_delete,placement_delete,flock_delete,weekly_delete" &&
     rules.targetFieldOf("placement_activate") === "placement_id" &&
     rules.targetFieldOf("weekly_create") === "chick_placement_id" &&
-    rules.targetFieldOf("weekly_delete") === "weekly_id",
+    rules.targetFieldOf("weekly_delete") === "weekly_id" &&
+    // ✅ ۱۴.۶ — هدف انواع گله
+    rules.targetFieldOf("flock_update") === "flock_id" &&
+    rules.targetFieldOf("flock_delete") === "flock_id",
 );
 
 const weeklyPayload = rules.sanitizePayload("weekly_create", {

@@ -106,7 +106,8 @@ export const VIEW_TABS = {
   },
   placements: {
     permission: "customer.portal.menu.hatchery.placements",
-    title: "دوره‌های جوجه‌ریزی",
+    // ✅ ۱۴.۵ — عنوان تازه به‌درخواست مشتری
+    title: "تعریف گله",
     bodyId: "portalPlacementsBody",
     statusId: "portalPlacementsStatus",
     requires: "customer.portal.farm",
@@ -116,7 +117,8 @@ export const VIEW_TABS = {
   //    فقط آخرین وضعیت ثبت‌شدهٔ هر سالن نمایش داده می‌شود.
   hygiene: {
     permission: "customer.portal.menu.hatchery.hygiene",
-    title: "ضدعفونی دوره",
+    // ✅ ۱۴.۵ — عنوان تازه
+    title: "ضدعفونی پایان دوره",
     bodyId: "portalHygieneBody",
     statusId: "portalHygieneStatus",
     requires: "customer.portal.farm",
@@ -124,7 +126,8 @@ export const VIEW_TABS = {
   // ✅ ۱۳.۱۹ — «پایان دوره»: فهرست دوره‌های بسته‌شده + شاخص‌های نهایی
   completion: {
     permission: "customer.portal.menu.hatchery.completion",
-    title: "پایان دوره",
+    // ✅ ۱۴.۵ — عنوان تازه
+    title: "پایان دوره گله",
     bodyId: "portalCompletionBody",
     statusId: "portalCompletionStatus",
     requires: "customer.portal.completion",
@@ -453,9 +456,22 @@ export const renderHallsAccordion = ({
 // ۳) دوره‌های جوجه‌ریزی — آکاردئون «گله ← دوره‌ها» (۱۳.۲۱)
 // ============================================================
 // هر دوره داخل آکاردئون گله — همان دکمهٔ «جزئیات» (رویداد موجود)
-const placementItem = (placement) => `<li class="portal-acc__row" data-view-placement-card="${escapeHtml(
-  placement.id,
-)}">
+// ✅ ۱۴.۶ — هر دوره: جزئیات + ویرایش/حذف/پایان/فعال‌سازی
+const placementItem = (placement, canWrite = false) => {
+  const id = escapeHtml(placement.id);
+  const actions = canWrite
+    ? `<span class="portal-acc__row-actions">
+        ${farmActionButton("placement_update", "ویرایش", "fa-pen-to-square", `data-farm-placement="${id}"`)}
+        ${
+          placement.is_active
+            ? farmActionButton("placement_deactivate", "پایان دوره", "fa-circle-stop", `data-farm-placement="${id}"`)
+            : farmActionButton("placement_activate", "فعال‌سازی", "fa-circle-play", `data-farm-placement="${id}"`)
+        }
+        ${farmActionButton("placement_delete", "حذف", "fa-trash-can", `data-farm-placement="${id}"`)}
+      </span>`
+    : "";
+
+  return `<li class="portal-acc__row" data-view-placement-card="${id}">
   <span class="portal-acc__row-title">
     <i class="fas fa-egg" aria-hidden="true"></i>
     دورهٔ ${escapeHtml(dateOf(placement.placement_date) || "بدون تاریخ")}
@@ -464,35 +480,49 @@ const placementItem = (placement) => `<li class="portal-acc__row" data-view-plac
     ${escapeHtml(labelFor("total_chicks_count"))}: ${valueOf("total_chicks_count", placement.total_chicks_count)}
     · ${escapeHtml(labelFor("is_active"))}: ${valueOf("is_active", placement.is_active)}
   </span>
-  <button type="button" class="portal-btn portal-btn--sm" data-view-placement="${escapeHtml(
-    placement.id,
-  )}">
+  <button type="button" class="portal-btn portal-btn--sm" data-view-placement="${id}">
     <i class="fas fa-list" aria-hidden="true"></i>
     جزئیات و هفته‌ها
   </button>
+  ${actions}
 </li>`;
+};
+
+// ✅ ۱۴.۶ — اکشن‌های سطح «گله» روی سرآکاردئون گروه
+const flockGroupActions = (flockId, canWrite) => {
+  const id = Number(flockId);
+  if (!canWrite || !Number.isInteger(id) || id <= 0) return "";
+  return [
+    farmActionButton("flock_update", "ویرایش گله", "fa-pen-to-square", `data-farm-flock="${id}"`),
+    farmActionButton("flock_delete", "حذف گله", "fa-trash-can", `data-farm-flock="${id}"`),
+  ].join("");
+};
 
 export const renderPlacementsView = ({
   placements = [],
   detail = null,
   dictionaries = {},
+  // ✅ ۱۴.۶ — دکمه‌های ویرایش/حذف (دوره و گله)
+  canWrite = false,
 } = {}) => {
   const rows = Array.isArray(placements) ? placements : [];
   const groups = groupPlacementsByFlock(rows);
 
   const list = rows.length
     ? `<div class="portal-acc__stack" data-view-placements>${groups
-        .map((group) =>
-          treeAccordion({
+        .map((group) => {
+          const flockId = Number((group.placements[0] || {}).flock_id);
+          return treeAccordion({
             id: `flock-${group.key}`,
             title: group.label,
             badge: `${group.placements.length} دوره`,
             level: 1,
+            actions: flockGroupActions(flockId, canWrite),
             body: `<ul class="portal-acc__rows">${group.placements
-              .map(placementItem)
+              .map((placement) => placementItem(placement, canWrite))
               .join("")}</ul>`,
-          }),
-        )
+          });
+        })
         .join("")}</div>`
     : renderNotice(
         "دوره‌ای ثبت نشده است",
@@ -898,6 +928,8 @@ export const portalViewsMixin = {
         if (action) {
           event.preventDefault();
           const id =
+            // ✅ ۱۴.۶ — گله
+            action.getAttribute("data-farm-flock") ||
             action.getAttribute("data-farm-hall") ||
             action.getAttribute("data-farm-unit") ||
             action.getAttribute("data-farm-placement") ||
@@ -1096,7 +1128,9 @@ export const portalViewsMixin = {
     }
   },
 
-  // options با کش (units + halls + placements + dictionaries)
+  // options با کش (units + halls + flocks + placements + dictionaries)
+  //  ✅ ۱۴.۳ — `flocks` هم کش می‌شود: تا پیش از این حذف می‌شد و خط زمانی
+  //  هیچ‌وقت `status/ended_at` گله را نمی‌دید (ریشهٔ «هفته تا امروز»).
   async farmOptionsCached() {
     if (this.unitsCache) return this.unitsCache;
     const data = payloadDataOf(await portalApi.getFarmOptions());
@@ -1104,8 +1138,11 @@ export const portalViewsMixin = {
     this.unitsCache = {
       units: options.units || [],
       halls: options.halls || [],
+      flocks: options.flocks || [],
       placements: options.placements || [],
       dictionaries: options.dictionaries || {},
+      // ✅ ۱۴.۳ — سقف نمایش هفته‌ها (سرور می‌دهد؛ کلاینت هم پیش‌فرض ۱۰ دارد)
+      flockLimits: options.flock_limits || {},
     };
     return this.unitsCache;
   },
@@ -1352,6 +1389,8 @@ export const portalViewsMixin = {
       placements: state.placements,
       detail: state.detail,
       dictionaries: state.dictionaries,
+      // ✅ ۱۴.۶ — گیت نوشتن همان کلید «ثبت درخواست» پورتال
+      canWrite: this.unitsCanWrite(),
     });
     // ✅ ۱۳.۲۱ — جدول جزئیات دوره در موبایل کارت می‌شود (بدون اسکرول افقی)
     decorateTables(body);

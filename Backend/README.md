@@ -605,11 +605,22 @@ Backend/private/portal_documents/customer_<customerId>/doc_<ts>_<rand>.<ext>
 
 ## درخواست‌های فارم: درخواست مشتری + تأیید کارشناس (موج ۱۳.۱۱)
 
-> ⚠️ **موج ۱۴.۲ این الگو را بازنشسته کرد**: از این موج هر ۱۹ نوع نوشتن
+> ⚠️ **موج ۱۴.۲ این الگو را بازنشسته کرد**: از این موج همهٔ ۱۹ نوع نوشتن
 > پورتال **بی‌درنگ** اعمال می‌شوند (`auto_applied = true`,
 > `reviewed_by = NULL`) و کارشناس/مدیر فقط «لاگ ثبت مشتریان» را می‌بیند.
+> ✅ **موج ۱۴.۶** دو نوع `flock_update`/`flock_delete` را اضافه کرد
+> (**۲۱ نوع**؛ حذف اتمیک گله با `services/farm/flockWrite.js`).
 > ستون‌های صف (`pending`/`approve`/`reject`) فقط برای ردیف‌های **قبل از**
 > این موج باقی مانده‌اند.
+
+> ✅ **موج ۱۴.۳ — تقویم گله**: `services/farm/flockTimeline.js` علاوه بر
+> `is_ended`/`cap_date`/`should_warn_10w` این‌ها را هم می‌دهد:
+> `real_end_on` (پایان واقعی؛ در نبودش `null` می‌ماند تا کلاینت هفتهٔ خالی
+> نسازد)، `max_weeks` (سقف ۱۰ هفته برای **ساخت ردیف خالی**؛ هفتهٔ ثبت‌شده
+> همیشه می‌ماند) و تشخیص پایان دورهٔ دادهٔ قدیمی بر اساس `hall_id`
+> (`FlockCompletion.hall_id`) وقتی `flock_id` خالی است. این‌ها در
+> `GET /api/portal/farm/options` روی هر گله/دوره و به‌صورت
+> `flock_limits.max_weeks` برمی‌گردند.
 
 مشتری از پورتال **درخواست** ثبت واحد/سالن/جوجه‌ریزی می‌فرستد. تا تأیید کارشناس
 هیچ ردیفی در `units`/`halls`/`chick_placements` ساخته نمی‌شود (الگوی ب).
@@ -691,6 +702,7 @@ Backend/services/farm/
   hallDetailsWrite.js   savePhysicalInfo / saveSystem / saveWaterFeed / saveHygiene
   placementWrite.js     create/update/delete/activate/deactivate + deleteFlockGroup
   weeklyWrite.js        createWeekly / updateWeekly / deleteWeekly (+ ترتیب/تکرار هفته)
+  flockWrite.js         ✅ ۱۴.۶ — deleteFlockGroup (cascade امن) / updateFlockGroup
 Backend/validations/hallDetailValidation.js   قاعدهٔ خالص چهار حوزهٔ جزئیات سالن
 ```
 
@@ -739,7 +751,7 @@ npm run lint                  # ۰ خطا
 | قواعد | `services/portalRequestRules.js` — فهرست سفید چهار حوزه از `validations/hallDetailValidation.FIELDS` مشتق می‌شود (بدون `unit_id`) |
 | اعمال | `services/portalRequestService.js` → `APPLIERS` / `HALL_DETAIL_APPLIERS` → `services/farm/*` با `{ transaction }` |
 | مالکیت | `requireOwnedUnit` / `requireOwnedHall` با `SELECT … FOR UPDATE` داخل تراکنش؛ ردیف غیرخودی ⇒ ۴۰۴ |
-| حذف واحد | بازتایپ `confirm_name` (حذف آبشاری: سالن‌ها، گله‌ها، هفته‌ها، بازدیدها، نشان‌ها) |
+| حذف واحد | تأیید دوم UI (بنر قرمز + دکمهٔ «بله») — ✅ ۱۴.۴: بدون بازتایپ `confirm_name` (حذف آبشاری: سالن‌ها، گله‌ها، هفته‌ها، بازدیدها، نشان‌ها) |
 | آرایهٔ تجهیزات | `hall_system_save.items[]` با فهرست سفید ردیف و سقف ۶۰ ردیف |
 | سقف payload | **۸KB** (از ۴KB؛ برای جا شدن ۶۰ ردیف تجهیزات) |
 | اندپوینت تازه | `GET /api/portal/farm/halls/:id` (پیش‌پرکردن فرم ویرایش + پرچم‌های `has_*`) |

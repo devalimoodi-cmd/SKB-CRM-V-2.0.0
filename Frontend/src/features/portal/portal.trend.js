@@ -20,6 +20,7 @@ import { faNumber } from "./portal.renderer.js";
 import {
   baseOptions,
   chartShellHtml,
+  hasChartJs,
   mountChartById,
   SERIES_PALETTE,
   specSummaryRows,
@@ -358,7 +359,11 @@ export const trendSpec = (rows = [], state = {}) => {
 };
 
 // پوستهٔ نمودار + mount (همان Chart.js و همان جدول دادهٔ دسترس‌پذیر)
+//  ✅ ۱۴.۳ — بدون Chart.js رشتهٔ خالی می‌دهد تا سرویس به SVG چندخطی
+//  (`renderTrendFallback`) برگردد؛ پیش از این پوستهٔ canvas خالی می‌ساخت
+//  و نمودار نامرئی می‌شد.
 export const renderTrendLiveChart = (rows = [], state = {}, id = "portalTrendChartCanvas") => {
+  if (!hasChartJs()) return "";
   const spec = trendSpec(rows, state);
   if (!spec) return "";
   const indicator = indicatorOf(state.indicator);
@@ -379,3 +384,86 @@ export const mountTrendLiveChart = (
   state = {},
   id = "portalTrendChartCanvas",
 ) => mountChartById(id, trendSpec(rows, state));
+
+// ============================================================
+// ✅ ۱۴.۳ — fallback بدون Chart.js: یک خط برای **هر گله**
+// ------------------------------------------------------------
+//  چرا؟ پیش از این نمودار «روند وزن هفتگی» در نبود Chart.js یک خط
+//  ترکیبی از همهٔ گله‌ها می‌کشید (۲۰ هفتهٔ آخر، بی‌تفکیک). حالا همان
+//  spec چندسری‌ای که Chart.js می‌گیرد به SVG تبدیل می‌شود تا خروجی
+//  در هر شرایطی «به‌تفکیک گله» بماند.
+//  🔒 همهٔ برچسب‌ها escaped؛ هیچ کتابخانهٔ تازه‌ای import نمی‌شود.
+// ============================================================
+export const renderTrendFallback = (rows = [], state = {}) => {
+  const spec = trendSpec(rows, state);
+  if (!spec) return "";
+  const labels = spec.data.labels;
+  const datasets = (spec.data.datasets || []).map((row, index) => ({
+    label: row.label,
+    color: SERIES_PALETTE[index % SERIES_PALETTE.length],
+    values: (Array.isArray(row.data) ? row.data : []).map((value) => Number(value)),
+  }));
+  if (!labels.length || !datasets.length) return "";
+
+  const numbers = datasets
+    .flatMap((row) => row.values)
+    .filter((value) => Number.isFinite(value) && value > 0);
+  if (!numbers.length) return "";
+
+  const W = 640;
+  const H = 220;
+  const PAD_X = 36;
+  const PAD_Y = 26;
+  const maxY = Math.max(...numbers);
+  const minY = Math.min(...numbers);
+  const spanY = maxY - minY || 1;
+  const stepX = (W - PAD_X * 2) / Math.max(1, labels.length - 1);
+  const yOf = (value) => H - PAD_Y - ((value - minY) / spanY) * (H - PAD_Y * 2);
+
+  const series = datasets
+    .map((row) => {
+      const points = row.values
+        .map((value, index) => ({ value, index }))
+        .filter((point) => Number.isFinite(point.value) && point.value > 0)
+        .map((point) => ({
+          cx: Number((PAD_X + stepX * point.index).toFixed(1)),
+          cy: Number(yOf(point.value).toFixed(1)),
+          label: labels[point.index],
+          value: point.value,
+        }));
+      if (!points.length) return "";
+      const polyline = points.map((point) => `${point.cx},${point.cy}`).join(" ");
+      const dots = points
+        .map(
+          (point) =>
+            `<circle class="portal-chart__dot" cx="${point.cx}" cy="${point.cy}" r="3" fill="${escapeHtml(
+              row.color,
+            )}"><title>${escapeHtml(row.label)} · ${escapeHtml(
+              point.label,
+            )}: ${escapeHtml(faNumber(point.value, { digits: 3, group: false }))}</title></circle>`,
+        )
+        .join("");
+      return `<polyline fill="none" stroke="${escapeHtml(row.color)}" stroke-width="2" points="${polyline}" />${dots}`;
+    })
+    .join("");
+
+  const legend = datasets
+    .map(
+      (row) =>
+        `<span class="portal-chart__legend-item"><i style="background:${escapeHtml(
+          row.color,
+        )}"></i>${escapeHtml(row.label)}</span>`,
+    )
+    .join("");
+
+  return `
+    <div class="portal-chart__head">
+      <span class="portal-chart__title">روند وزن هفتگی (کیلوگرم)</span>
+      <span class="portal-chart__range">${faNumber(minY)} تا ${faNumber(maxY)}</span>
+    </div>
+    <svg class="portal-chart__svg" viewBox="0 0 ${W} ${H}" role="img"
+      aria-label="روند وزن هفتگی به تفکیک گله">
+      ${series}
+    </svg>
+    <div class="portal-chart__legend">${legend}</div>`;
+};

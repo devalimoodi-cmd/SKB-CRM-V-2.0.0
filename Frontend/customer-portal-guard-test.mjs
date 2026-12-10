@@ -130,6 +130,8 @@ const FILES = {
   farmService: "Backend/services/portalRequestService.js",
   // ✅ موج ۱۳.۲۳ — نمودارهای تعاملی + استایل فرم درون‌خطی
   portalCharts: "Frontend/src/features/portal/portal.charts.js",
+  // ✅ ۱۴.۳ — موتور روند چندگله (نمودار وزن به‌تفکیک گله)
+  portalTrend: "Frontend/src/features/portal/portal.trend.js",
   portalChartsCss: "Frontend/src/features/portal/portal.charts.css",
   portalInlineCss: "Frontend/src/features/portal/portal.inline.css",
   // ✅ موج ۱۳.۱۳ — هستهٔ نوشتن + مسیرها + اعتبارسنجی جزئیات سالن
@@ -224,6 +226,8 @@ const SRC = {
   portalFarmWeeks: read(FILES.portalFarmWeeks),
   // ✅ موج ۱۳.۲۳ — نمودارها و استایل‌های تازه
   portalCharts: read(FILES.portalCharts),
+  // ✅ ۱۴.۳
+  portalTrend: read(FILES.portalTrend),
   portalChartsCss: read(FILES.portalChartsCss),
   portalInlineCss: read(FILES.portalInlineCss),
   // ✅ موج ۱۳.۱۶
@@ -1297,7 +1301,10 @@ check(
     !/window\.Chart/.test(SRC.portalRenderer) &&
     !/\b(apexcharts|echarts|highcharts)\b|\bd3\b/i.test(SRC.portalRenderer) &&
     /window\.Chart/.test(SRC.portalCharts) &&
-    /export const renderWeeklyLiveChart/.test(SRC.portalCharts) &&
+    // ✅ ۱۴.۳ — نمودار وزن از موتور trend می‌آید (سری جدا برای هر گله)
+    /export const renderTrendLiveChart/.test(SRC.portalTrend) &&
+    /export const renderTrendFallback/.test(SRC.portalTrend) &&
+    /hasChartJs\(\)\) return ""/.test(SRC.portalTrend) &&
     !/<script/.test(SRC.portalCharts) &&
     !/\b(apexcharts|echarts|highcharts)\b|\bd3\b/i.test(SRC.portalCharts) &&
     /chart\.umd\.min\.js/.test(SRC.portalHtml) &&
@@ -2693,12 +2700,49 @@ check(
 );
 
 check(
-  "۱۳.۱۳ · حذف واحد بازتایپ نام می‌خواهد و حذف سالن از هشدار رد نمی‌شود",
-  /confirm_name/.test(SRC.farmRules) &&
-    /confirm_name_mismatch/.test(SRC.farmService) &&
+  "۱۴.۴ · حذف واحد بدون بازتایپ نام است (تأیید دوم UI تنها محافظ)",
+  !/unit_delete: \["unit_id", "confirm_name"/.test(SRC.farmRules) &&
+    !/REQUEST_MESSAGES\.confirm_name_required/.test(SRC.farmRules) &&
+    !/confirm_name/.test(SRC.portalFarmRules) &&
+    !/confirm_name_mismatch/.test(SRC.farmService) &&
     /DESTRUCTIVE_TYPES/.test(SRC.farmRules) &&
     /unitWrite\.deleteUnit\(/.test(SRC.farmService) &&
     /hallWrite\.deleteHall\(/.test(SRC.farmService),
+);
+
+// ✅ ۱۴.۶ — ویرایش/حذف «دوره» و «گله» در پنل «تعریف گله»
+const FLOCK_WRITE = read("Backend/services/farm/flockWrite.js");
+const VIEWS_146 = read("Frontend/src/features/portal/portal.views.js");
+// ⚠️ `farmRules` پایین‌تر در همین فایل import می‌شود؛ برای همین این‌جا
+//    نسخهٔ مستقل بارگذاری می‌شود (TDZ).
+const FLOCK_RULES = await import(
+  "./src/features/portal/portal.farm.rules.js"
+);
+
+check(
+  "۱۴.۶ · ردیف دوره چهار اکشن و سرآکاردئون گله دو اکشن دارد",
+  /placement_update/.test(VIEWS_146) &&
+    /placement_delete/.test(VIEWS_146) &&
+    /placement_activate/.test(VIEWS_146) &&
+    /placement_deactivate/.test(VIEWS_146) &&
+    /flockGroupActions/.test(VIEWS_146) &&
+    /data-farm-flock/.test(VIEWS_146) &&
+    /canWrite: this\.unitsCanWrite\(\)/.test(VIEWS_146),
+);
+
+check(
+  "۱۴.۶ · سیم‌کشی: data-farm-flock، پیش‌پر گله و cascade امن سرور",
+  /action\.getAttribute\("data-farm-flock"\)/.test(VIEWS_146) &&
+    /type === "flock_update" \|\| type === "flock_delete"/.test(SRC.portalFarm) &&
+    FLOCK_RULES.farmTypeAllowedInPanel("flock_update", "placements") === true &&
+    FLOCK_RULES.farmTypeAllowedInPanel("flock_delete", "placements") === true &&
+    /flockWrite\.deleteFlockGroup\(/.test(SRC.farmService) &&
+    /flockWrite\.updateFlockGroup\(/.test(SRC.farmService) &&
+    /const requireOwnedFlock = async/.test(SRC.farmService) &&
+    /WeeklyManagement\.destroy/.test(FLOCK_WRITE) &&
+    /FlockCompletionHall\.destroy/.test(FLOCK_WRITE) &&
+    /CropTest\.destroy/.test(FLOCK_WRITE) &&
+    /Bookmark\.destroy/.test(FLOCK_WRITE),
 );
 
 check(
@@ -2883,21 +2927,22 @@ const serverFarmRules = require("../Backend/services/portalRequestRules");
 const sortedText = (list = []) => [...list].sort().join(",");
 
 check(
-  "۱۳.۱۵ · هر ۱۹ نوع فرم دارد و گروه‌ها همهٔ نوع‌ها را می‌پوشانند",
-  farmRules.FARM_TYPE_KEYS.length === 19 &&
-    Object.keys(farmRules.FARM_FORM_SPEC).length === 19 &&
+  "۱۳.۱۵ · هر نوع فرم دارد و گروه‌ها همهٔ نوع‌ها را می‌پوشانند (۲۱ نوع)",
+  farmRules.FARM_TYPE_KEYS.length === 21 &&
+    Object.keys(farmRules.FARM_FORM_SPEC).length === 21 &&
     sortedText(farmRules.FARM_FORM_GROUPS.flatMap((group) => group.types)) ===
       sortedText(farmRules.FARM_TYPE_KEYS) &&
     farmRules.FARM_FORM_GROUPS.length === 6,
 );
 
 check(
-  "۱۳.۱۵ · نوع‌های کلاینت و سرور یکی‌اند (۱۸ نوع)",
+  "۱۳.۱۵ · نوع‌های کلاینت و سرور یکی‌اند (۲۱ نوع)",
   sortedText(serverFarmRules.REQUEST_TYPE_KEYS) ===
     sortedText(farmRules.FARM_TYPE_KEYS) &&
     sortedText(serverFarmRules.DESTRUCTIVE_TYPES) ===
       sortedText(farmRules.FARM_DESTRUCTIVE_TYPES) &&
-    farmRules.FARM_DESTRUCTIVE_TYPES.length === 4,
+    // ✅ ۱۴.۶ — حذف گله حذفی است ⇒ ۴ + ۱ = ۵ نوع حذفی
+    farmRules.FARM_DESTRUCTIVE_TYPES.length === 5,
 );
 
 check(
@@ -3004,15 +3049,15 @@ check(
 );
 
 check(
-  "۱۳.۱۵ · حذف: هشدار روشن + نام واحد برای تأیید + رد ناهمخوانی",
+  "۱۴.۴ · حذف: هشدار روشن + تأیید دوم (بدون بازتایپ نام)",
   /portal-farm__danger/.test(SRC.portalFarmRenderer) &&
     /data-farm-abort/.test(SRC.portalFarmRenderer) &&
     /farmIsDestructive\(this\.farm\.activeType\) && !this\.farm\.confirmOpen/.test(
       SRC.portalFarm,
     ) &&
-    /confirm_name/.test(SRC.portalFarmRules) &&
-    /typed !== current/.test(SRC.portalFarm) &&
-    /confirm_name_mismatch/.test(SRC.farmService),
+    !/confirm_name/.test(SRC.portalFarmRules) &&
+    !/typed !== current/.test(SRC.portalFarm) &&
+    !/confirm_name_mismatch/.test(SRC.farmService),
 );
 
 check(
@@ -3120,13 +3165,13 @@ check(
 );
 
 check(
-  "۱۳.۱۶ · متادیتا دقیقاً کلیدهای سفید همهٔ نوع‌ها را می‌پوشاند (۷۰ کلید)",
+  "۱۳.۱۶ · متادیتا دقیقاً کلیدهای سفید همهٔ نوع‌ها را می‌پوشاند (۶۹ کلید)",
   // 🔒 جاافتادگی = نمایش کلید خام به کاربر ⇒ شکست گارد
-  // ✅ ۱۴.۲ — hall_name/hall_number از payload حذف شدند (سرور می‌سازد)
-  //  ⇒ ۷۲ − ۲ = ۷۰ کلید
+  // ✅ ۱۴.۲ — hall_name/hall_number از payload حذف شدند (سرور می‌سازد) ⇒ ۷۰
+  // ✅ ۱۴.۴ — confirm_name از unit_delete حذف شد ⇒ ۶۹
   metaKeyUnion.join(",") === specKeyUnion.join(",") &&
-    metaKeyUnion.length === 70 &&
-    specKeyUnion.length === 70 &&
+    metaKeyUnion.length === 69 &&
+    specKeyUnion.length === 69 &&
     metaKeyUnion.every(
       (key) =>
         payloadRules.PAYLOAD_FIELD_META[key].label &&

@@ -12,13 +12,17 @@
 //  🔒 قواعد:
 //   ۱) «تمام‌شده» = status در {completed, cancelled} یا ended_at یا
 //      وجود flock_completions یا نبودِ هیچ جوجه‌ریزی فعال.
-//   ۲) «سقف ساخت هفته» = ended_at → completion_date → slaughter_end →
-//      slaughter_date → آخرین هفتهٔ ثبت‌شده → امروز.
+//   ۲) «سقف ساخت هفته» = real_end_on → آخرین هفتهٔ ثبت‌شده → امروز.
+//      ✅ ۱۴.۳ — «پایان واقعی» (real_end_on) فقط از وضعیت/تاریخ پایان/
+//      کشتار می‌آید؛ اگر گله بسته باشد و هیچ‌کدام نباشد، null می‌ماند تا
+//      کلاینت هفتهٔ خالی نسازد (پیش از این زنجیره به «امروز» می‌رسید).
 //   ۳) سن = روزهای سپری‌شده از جوجه‌ریزی تا سقف + ۱ (همان فرمول
 //      weekScheduleFor) — یک فرمول، نه دو تا.
 //   ۴) آلارم ۱۰ هفته فقط برای گلهٔ **باز** است (گلهٔ بسته آلارم ندارد).
 //   ۵) هیچ کوئری‌ای این‌جا نیست؛ محاسبه خالص است تا تست‌پذیر باشد
 //      (گاردها همین را مستقیم import می‌کنند).
+//   ۶) ✅ ۱۴.۳ — `max_weeks` (۱۰) سقف **ساخت ردیف خالی** است؛ هفتهٔ
+//      ثبت‌شده همیشه نمایش داده می‌شود.
 // ============================================================
 "use strict";
 
@@ -27,6 +31,13 @@ const { isoDateOf, addDays, daysBetween } = require("./weekSchedule");
 // آستانهٔ هشدار — یک عدد مشترک برای سرور/کلاینت/تست
 const PORTAL_FLOCK_WARN_WEEKS = 10;
 const PORTAL_FLOCK_WARN_DAYS = PORTAL_FLOCK_WARN_WEEKS * 7;
+
+// ✅ ۱۴.۳ — سقف نمایش هفته‌ها.
+//  چرخهٔ پرورش مرغ گوشتی عملاً از ۱۰ هفته بیشتر نمی‌شود؛ ساختن ردیف
+//  «هفتهٔ ثبت‌نشده» تا امروز برای گله‌های رهاشده/قدیمی بی‌معنا بود.
+//  ⚠️ این سقف فقط **ساخت ردیف خالی** را می‌بندد؛ هفتهٔ ثبت‌شده هرگز
+//     پنهان نمی‌شود (کلاینت max را با آخرین هفتهٔ ثبت‌شده بالا می‌برد).
+const PORTAL_MAX_WEEKS = 10;
 
 // وضعیت‌هایی که «گلهٔ باز» نیستند
 const ENDED_FLOCK_STATUSES = ["completed", "cancelled"];
@@ -85,15 +96,19 @@ const flockTimelineOf = ({
     hasCompletion ||
     !hasActivePlacement;
 
-  // تاریخ «پایان مؤثر» (برای بریدن خط زمانی و محاسبهٔ سن نهایی)
-  const endDate = firstDateOf(
+  // ✅ ۱۴.۳ — «پایان واقعی» فقط از منابع معتبر (وضعیت/تاریخ پایان/کشتار).
+  //  پیش از این اگر هیچ‌کدام نبود، زنجیره به «امروز» می‌رسید و کلاینت
+  //  فکر می‌کرد گله همین امروز تمام شده ⇒ هفته‌ها تا امروز ساخته
+  //  می‌شدند. حالا این حالت `real_end_on = null` می‌دهد.
+  const realEnd = firstDateOf(
     endedAt,
     completion && completion.completion_date,
     completion && completion.slaughter_end_date,
     completion && completion.slaughter_date,
-    lastWeekEnd,
-    todayIso,
   );
+
+  // تاریخ «پایان مؤثر» (برای بریدن خط زمانی و محاسبهٔ سن نهایی)
+  const endDate = firstDateOf(realEnd, lastWeekEnd, todayIso);
 
   // سقف ساخت هفته: گلهٔ باز ⇒ امروز، گلهٔ بسته ⇒ تاریخ پایان مؤثر
   const capDate = isEnded && endDate && endDate < todayIso ? endDate : todayIso;
@@ -109,11 +124,15 @@ const flockTimelineOf = ({
   return {
     is_ended: isEnded,
     ended_on: isEnded ? endDate || null : null,
+    // ✅ ۱۴.۳ — پایان واقعی (بدون fallback). null ⇒ «پایان نامعلوم»
+    real_end_on: isEnded ? realEnd || null : null,
     placement_date: placementDate || null,
     cap_date: placementDate ? capDate : null,
     last_week_end: lastWeekEnd || null,
     age_days: ageDays,
     age_weeks: ageWeeks,
+    // ✅ ۱۴.۳ — سقف نمایش هفته (کلاینت با آخرین هفتهٔ ثبت‌شده بالا می‌برد)
+    max_weeks: PORTAL_MAX_WEEKS,
     // ✅ آلارم ۱۰ هفته: فقط گلهٔ باز و بر پایهٔ سن تا امروز
     warn_after_days: PORTAL_FLOCK_WARN_DAYS,
     should_warn_10w:
@@ -145,9 +164,23 @@ const buildFlockTimelines = ({
     (Array.isArray(flocks) ? flocks : []).map((row) => [Number(row.id), row]),
   );
   const completionByFlock = new Map();
+  // ✅ ۱۴.۳ — پایان دورهٔ دادهٔ قدیمی بر اساس سالن (وقتی flock_id خالی است)
+  //  اگر چند پایان دوره برای یک سالن ثبت شده باشد، «آخرین» انتخاب می‌شود.
+  const completionByHall = new Map();
   (Array.isArray(completions) ? completions : []).forEach((row) => {
     const id = Number(row && row.flock_id);
-    if (Number.isInteger(id) && id > 0) completionByFlock.set(id, row);
+    if (Number.isInteger(id) && id > 0) {
+      completionByFlock.set(id, row);
+      return;
+    }
+    const hallId = Number(row && row.hall_id);
+    if (!Number.isInteger(hallId) || hallId <= 0) return;
+    const previous = completionByHall.get(hallId);
+    const currentDate = isoDateOf(row.completion_date);
+    const previousDate = isoDateOf(previous && previous.completion_date);
+    if (!previous || (currentDate && currentDate > previousDate)) {
+      completionByHall.set(hallId, row);
+    }
   });
 
   const weeksByPlacement = new Map();
@@ -191,7 +224,11 @@ const buildFlockTimelines = ({
     const timeline = flockTimelineOf({
       flock,
       placement: groupPlacement,
-      completion: flockId ? completionByFlock.get(flockId) || null : null,
+      // ✅ ۱۴.۳ — اول با flock_id، بعد (برای دادهٔ قدیمی) با hall_id
+      completion:
+        (flockId ? completionByFlock.get(flockId) : null) ||
+        completionByHall.get(Number(primary.hall_id)) ||
+        null,
       weeks: allWeeks,
       today,
     });
@@ -229,6 +266,8 @@ const summarizeUnitTimelines = (rows = []) => {
 module.exports = {
   PORTAL_FLOCK_WARN_WEEKS,
   PORTAL_FLOCK_WARN_DAYS,
+  // ✅ ۱۴.۳ — سقف نمایش هفته‌ها (یک منبع برای سرور/کلاینت/تست)
+  PORTAL_MAX_WEEKS,
   ENDED_FLOCK_STATUSES,
   isEndedStatus,
   lastWeekEndOf,

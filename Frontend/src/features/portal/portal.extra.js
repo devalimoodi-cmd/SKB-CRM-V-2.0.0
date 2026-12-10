@@ -319,14 +319,17 @@ export const portalExtraMixin = {
           return this.renderStandardsBlock();
         }
 
-        // ✅ نمودار روند مدیریت هفتگی (scope جدا؛ کنترل‌های همان portal.trend)
+        // ✅ ۱۴.۳ — کنترل‌های همان کارت «روند وزن هفتگی» (یک نمودار)
+        //  scope جدا از داشبورد تا رویدادها با هم تداخل نکنند.
         const weekTrendScope = event.target.closest("[data-week-trend-controls]");
         if (weekTrendScope) {
           const weekTrend = state.weekTrend;
+          const repaint = () =>
+            this.renderChart((this.sections.weeks || {}).items || []);
           const indicator = event.target.closest("[data-trend-indicator]");
           if (indicator) {
             weekTrend.indicator = indicator.value || "weight";
-            return this.renderWeekTrend();
+            return repaint();
           }
           const flock = event.target.closest("[data-trend-flock]");
           if (flock) {
@@ -342,17 +345,17 @@ export const portalExtraMixin = {
               current.delete(key);
             }
             weekTrend.flockKeys = [...current].slice(0, 5);
-            return this.renderWeekTrend();
+            return repaint();
           }
           const from = event.target.closest("[data-trend-from]");
           if (from) {
             weekTrend.fromWeek = from.value || "";
-            return this.renderWeekTrend();
+            return repaint();
           }
           const to = event.target.closest("[data-trend-to]");
           if (to) {
             weekTrend.toWeek = to.value || "";
-            return this.renderWeekTrend();
+            return repaint();
           }
         }
 

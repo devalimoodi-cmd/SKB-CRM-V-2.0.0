@@ -78,6 +78,11 @@ const STEPS = [
   'test:portal-tickets',
   // ✅ ۱۴.۲ — ثبت بی‌درنگ + تقویم گله + لاگ ثبت مشتریان
   'test:portal:wave142',
+  // ✅ ۱۴.۳ — سقف ۱۰ هفته + نمودار وزن به‌تفکیک گله
+  'test:portal:weeks-limit',
+  'test:portal:week-trend',
+  // ✅ ۱۴.۶ — ویرایش/حذف گله و دوره (اکشن‌های ردیف + cascade امن)
+  'test:portal:flock-actions',
   'test:registration',
   'test:api-base',
   'test:pwa',

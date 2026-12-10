@@ -44,9 +44,9 @@ const unitWrite = require("./services/farm/unitWrite.js");
 // ۱) همهٔ نوع‌ها بی‌درنگ‌اند
 // ============================================================
 check(
-  "۱۴.۲ · DIRECT_TYPES همهٔ ۱۹ نوع را پوشش می‌دهد و APPROVAL_TYPES خالی است",
+  "۱۴.۲ · DIRECT_TYPES همهٔ ۲۱ نوع را پوشش می‌دهد و APPROVAL_TYPES خالی است",
   rules.DIRECT_TYPES.length === rules.REQUEST_TYPE_KEYS.length &&
-    rules.DIRECT_TYPES.length === 19 &&
+    rules.DIRECT_TYPES.length === 21 &&
     rules.APPROVAL_TYPES.length === 0,
   `direct=${rules.DIRECT_TYPES.length} all=${rules.REQUEST_TYPE_KEYS.length}`,
 );
@@ -323,6 +323,79 @@ check(
   /auto_applied/.test(MIGRATION) &&
     /describeTable/.test(MIGRATION) &&
     /async down/.test(MIGRATION),
+);
+
+// ============================================================
+// ۶) ✅ ۱۴.۳ — «پایان واقعی»، سقف ۱۰ هفته و تشخیص پایان با سالن
+// ============================================================
+check(
+  "۱۴.۳ · گلهٔ بستهٔ بی‌تاریخ: real_end_on=null ولی cap_date=امروز",
+  (() => {
+    const row = timeline.flockTimelineOf({
+      flock: { status: "active" },
+      placement: { placement_date: "2026-01-01", is_active: false },
+      today: "2026-03-20",
+    });
+    return (
+      row.is_ended === true &&
+      row.real_end_on === null &&
+      row.cap_date === "2026-03-20"
+    );
+  })(),
+);
+
+check(
+  "۱۴.۳ · سقف نمایش هفته‌ها ۱۰ است و در خروجی تقویم می‌آید",
+  timeline.PORTAL_MAX_WEEKS === 10 &&
+    timeline.flockTimelineOf({
+      flock: { status: "active", placement_date: "2026-01-01" },
+      placement: { placement_date: "2026-01-01", is_active: true },
+      today: "2026-01-10",
+    }).max_weeks === 10,
+);
+
+check(
+  "۱۴.۳ · پایان دورهٔ دادهٔ قدیمی با hall_id (بدون flock_id) تشخیص داده می‌شود",
+  (() => {
+    const built = timeline.buildFlockTimelines({
+      flocks: [],
+      placements: [
+        {
+          id: 7,
+          flock_id: null,
+          hall_id: 3,
+          placement_date: "2026-01-01",
+          is_active: false,
+          unit_id: 1,
+        },
+      ],
+      completions: [
+        { id: 9, flock_id: null, hall_id: 3, completion_date: "2026-02-11" },
+      ],
+      weeks: [
+        { chick_placement_id: 7, week_number: 1, week_end_date: "2026-01-07" },
+      ],
+      today: "2026-03-20",
+    });
+    const entry = built.byPlacement.get(7);
+    return entry.is_ended === true && entry.real_end_on === "2026-02-11";
+  })(),
+);
+
+check(
+  "۱۴.۴ · سرویس: هر «نمای خروجی» که استفاده می‌شود import هم شده است",
+  (() => {
+    // 🔒 ریشهٔ ۵۰۰ پنل: `adminRequestView` در listLogs استفاده شده بود ولی
+    // در destructuring نیامده بود ⇒ ReferenceError. این گارد همان کلاس
+    // خطا را برای هر نمای آینده می‌بندد.
+    const used = (SERVICE.match(/\b[a-zA-Z]+RequestView\(/g) || []).map((item) =>
+      item.replace(/\($/, ""),
+    );
+    const importBlock = (
+      SERVICE.match(/const \{[\s\S]*?\} = require\("\.\/portalRequestRules"\);/) || [""]
+    )[0];
+    return used.length > 0 && used.every((name) => importBlock.includes(name));
+  })(),
 );
 
 // ============================================================

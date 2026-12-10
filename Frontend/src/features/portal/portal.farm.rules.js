@@ -64,6 +64,9 @@ export const FARM_FORM_GROUPS = [
       "placement_activate",
       "placement_deactivate",
       "placement_delete",
+      // ✅ ۱۴.۶ — گله (ویرایش/حذف گروه دوره‌ها)
+      "flock_update",
+      "flock_delete",
     ],
   },
   {
@@ -99,6 +102,9 @@ export const FARM_REQUEST_TYPES = [
   { key: "placement_delete", label: "حذف جوجه‌ریزی", icon: "fa-trash-can", target: "placement_id", destructive: true },
   { key: "placement_activate", label: "فعال‌سازی دوره", icon: "fa-circle-play", target: "placement_id" },
   { key: "placement_deactivate", label: "پایان دوره", icon: "fa-circle-stop", target: "placement_id" },
+  // ✅ ۱۴.۶ — ویرایش/حذف «گله» (گروه همهٔ دوره‌های یک واحد)
+  { key: "flock_update", label: "ویرایش گله", icon: "fa-pen-to-square", target: "flock_id" },
+  { key: "flock_delete", label: "حذف گله", icon: "fa-trash-can", target: "flock_id", destructive: true },
   { key: "weekly_create", label: "ثبت اطلاعات هفتگی", icon: "fa-calendar-plus", target: "chick_placement_id" },
   { key: "weekly_update", label: "ویرایش اطلاعات هفتگی", icon: "fa-calendar-check", target: "weekly_id" },
   { key: "weekly_delete", label: "حذف اطلاعات هفتگی", icon: "fa-calendar-xmark", target: "weekly_id", destructive: true },
@@ -260,6 +266,15 @@ const hallMulti = (extra = {}) => ({
   wide: true,
   ...extra,
 });
+// ✅ ۱۴.۶ — انتخاب «گله» برای ویرایش/حذف (همهٔ گله‌ها، نه فقط فعال‌ها)
+const flockSelect = (extra = {}) => ({
+  key: "flock_id",
+  label: "گله",
+  type: "flock",
+  required: true,
+  filter: "all",
+  ...extra,
+});
 // توضیح آزاد مشتری برای کارشناس (همیشه آخرین فیلد)
 const noteField = () => memo("note", "توضیح برای کارشناس");
 
@@ -360,15 +375,8 @@ export const FARM_FORM_SPEC = {
     num("latitude", "عرض جغرافیایی", { step: "any" }),
     noteField(),
   ],
-  unit_delete: [
-    unitSelect(),
-    text("confirm_name", "نام واحد را برای تأیید بنویسید", {
-      required: true,
-      maxLength: 100,
-      hint: "عیناً همان نامی که در فهرست واحدها می‌بینید (حساس به بزرگی/کوچکی حرف نیست)",
-    }),
-    noteField(),
-  ],
+  // ✅ ۱۴.۴ — بازتایپ نام حذف شد؛ حذف واحد فقط انتخاب واحد + «تأیید دوم UI».
+  unit_delete: [unitSelect(), noteField()],
 
   // ---------- سالن ----------
   // ✅ ۱۴.۲ — نام و شمارهٔ سالن **خودکار و بسته** است:
@@ -553,6 +561,24 @@ export const FARM_FORM_SPEC = {
     },
     noteField(),
   ],
+
+  // ---------- گله (گروه همهٔ دوره‌های یک واحد) — ✅ ۱۴.۶ ----------
+  //  🔒 `flock_id` از فهرست سرور می‌آید و اولین فیلد است تا با
+  //     `data-farm-flock` پیش‌پر شود.
+  flock_update: [
+    flockSelect(),
+    num("flock_number", "شمارهٔ گله", {
+      min: 1,
+      step: 1,
+      hint: "خالی بگذارید تا تغییر نکند",
+    }),
+    date("placement_date", "تاریخ جوجه‌ریزی", {
+      hint: "فقط وقتی هیچ هفته‌ای برای این گله ثبت نشده باشد قابل تغییر است",
+    }),
+    memo("notes", "توضیح گله", { maxLength: 300 }),
+    noteField(),
+  ],
+  flock_delete: [flockSelect(), noteField()],
 
   // ---------- اطلاعات هفتگی ----------
   weekly_create: [

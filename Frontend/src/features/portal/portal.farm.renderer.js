@@ -475,26 +475,31 @@ export const fieldInput = (field, ctx = {}) => {
   }
 
   if (field.type === "flock") {
-    const flocks = ((options && options.flocks) || []).filter(
-      (row) => !row.status || String(row.status) === "active",
+    // ✅ ۱۴.۶ — `filter: "all"` ⇒ همهٔ گله‌ها (ویرایش/حذف گلهٔ پایان‌یافته هم)
+    const all = String(field.filter || "") === "all";
+    const flocks = ((options && options.flocks) || []).filter((row) =>
+      all ? true : !row.status || String(row.status) === "active",
     );
     if (!flocks.length) {
       return fieldBox(
         field,
         `<select id="${id}" disabled>
-          <option value="">گلهٔ فعالی ندارید — گلهٔ جدید ساخته می‌شود</option>
+          <option value="">گله‌ای ندارید — ابتدا گله تعریف کنید</option>
         </select>`,
       );
     }
+    const emptyLabel = all
+      ? "— انتخاب کنید —"
+      : "— خودکار (جدیدترین گلهٔ فعال) —";
     return fieldBox(
       field,
-      `<select id="${id}">
-        <option value="">— خودکار (جدیدترین گلهٔ فعال) —</option>
+      `<select id="${id}"${required}>
+        <option value="">${emptyLabel}</option>
         ${groupedOptions(flocks, unitsOf(options), {
           labelOf: (row) =>
             `گله ${row.flock_number}${
               row.placement_date ? ` — ${jalaliDate(row.placement_date)}` : ""
-            }`,
+            }${row.status && String(row.status) !== "active" ? " (پایان‌یافته)" : ""}`,
           // ✅ ۱۴.۲ — انتخاب گله هم باید بعد از رندر دوباره حفظ شود
           selected,
         })}
@@ -756,6 +761,9 @@ const DANGER_HINT = {
     "این دوره به‌همراه همهٔ هفته‌های ثبت‌شدهٔ آن حذف می‌شود و بازگشت‌پذیر نیست.",
   weekly_delete:
     "این هفته و آیتم‌های وابستهٔ آن (بیماری/واکسن/دارو/خوراک/پیشنهاد) حذف می‌شود.",
+  // ✅ ۱۴.۶ — حذف گله
+  flock_delete:
+    "این گله با همهٔ دوره‌ها، هفته‌ها و سوابق پایان دوره‌اش حذف می‌شود و بازگشت‌پذیر نیست.",
 };
 
 const typeTabHtml = (type, activeType) => `

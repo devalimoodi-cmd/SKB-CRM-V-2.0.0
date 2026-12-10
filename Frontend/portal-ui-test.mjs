@@ -52,6 +52,8 @@ const UI_CSS = read("Frontend/src/features/portal/portal.ui.css");
 const INFO_CSS = read("Frontend/src/styles/info-pages.css");
 const RENDERER = read("Frontend/src/features/portal/portal.renderer.js");
 const CHARTS = read("Frontend/src/features/portal/portal.charts.js");
+// ✅ ۱۴.۳ — موتور روند (نمودار وزن به‌تفکیک گله)
+const TREND = read("Frontend/src/features/portal/portal.trend.js");
 const SW = read("Frontend/src/public/sw.js");
 const MANIFEST_RAW = read("Frontend/src/public/manifest.webmanifest");
 const PKG_RAW = read("Frontend/package.json");
@@ -152,8 +154,9 @@ check(
     /padding: 10,/.test(CHARTS),
 );
 check(
-  "۱۳.۲۶ · نمودارها: رفتار قبلی حفظ شده (fill/dash/autoSkip/tooltip فارسی)",
-  /fill: true,/.test(CHARTS) &&
+  "۱۴.۳ · نمودارها: رفتار قبلی حفظ شده (خط چندگله/dash/autoSkip/tooltip فارسی)",
+  // مسیر fill:true با حذف نمودار تک‌خطی به موتور trend منتقل شد
+  /spanGaps: true,/.test(TREND) &&
     /borderDash: index === 0 \? \[\] : \[4, 3\]/.test(CHARTS) &&
     /autoSkip: true,/.test(CHARTS) &&
     /label: \(context\) => \{/.test(CHARTS),

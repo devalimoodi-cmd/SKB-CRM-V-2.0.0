@@ -137,7 +137,8 @@ const PORTAL_PANELS = [
   },
   {
     id: "flocks",
-    title: "گله‌های من",
+    // ✅ ۱۴.۵ — نام تازهٔ پنل (هم‌نام با منو)
+    title: "مدیریت هفتگی گله‌ها",
     route: "#/hatchery/flocks",
     menuKeys: ["customer.portal.menu.hatchery.flocks"],
     content: { keys: [KEYS.FLOCKS], mode: "any" },
@@ -176,7 +177,8 @@ const PORTAL_PANELS = [
   //    بدون تغییر، به‌عنوان گیت هر بخش).
   {
     id: "placements",
-    title: "دوره‌های جوجه‌ریزی",
+    // ✅ ۱۴.۵ — نام تازهٔ پنل
+    title: "تعریف گله",
     route: "#/hatchery/placements",
     menuKeys: ["customer.portal.menu.hatchery.placements"],
     content: { keys: [KEYS.FARM], mode: "any" },
@@ -185,7 +187,8 @@ const PORTAL_PANELS = [
   },
   {
     id: "completion",
-    title: "پایان دوره",
+    // ✅ ۱۴.۵ — نام تازهٔ پنل
+    title: "پایان دوره گله",
     route: "#/hatchery/completion",
     menuKeys: ["customer.portal.menu.hatchery.completion"],
     content: { keys: [KEYS.COMPLETION], mode: "any" },
@@ -207,7 +210,8 @@ const PORTAL_PANELS = [
     //    داده از همان GET /farm/options می‌آید (halls[].hygiene) و فقط
     //    «آخرین وضعیت ثبت‌شده» را نشان می‌دهد؛ تاریخچه در DB نیست.
     id: "hygiene",
-    title: "ضدعفونی دوره",
+    // ✅ ۱۴.۵ — نام تازهٔ پنل
+    title: "ضدعفونی پایان دوره",
     route: "#/hatchery/hygiene",
     menuKeys: ["customer.portal.menu.hatchery.hygiene"],
     content: { keys: [KEYS.FARM], mode: "any" },

@@ -252,35 +252,37 @@
 
                             <li class="portal-nav__item" data-portal-menu="hatchery">
                                 <a class="portal-nav__link" href="#/hatchery" data-portal-route="#/hatchery"
-                                    data-portal-tab="flocks" data-permission="customer.portal.menu.hatchery">
+                                    data-portal-tab="placements" data-permission="customer.portal.menu.hatchery">
                                     <i class="fas fa-egg" aria-hidden="true"></i>
                                     <span>جوجه‌ریزی</span>
                                 </a>
+                                <!-- ✅ ۱۴.۵ — ترتیب و عناوین به‌درخواست مشتری:
+                                     تعریف گله → مدیریت هفتگی گله‌ها → پایان دوره گله → ضدعفونی پایان دوره -->
                                 <ul class="portal-nav__sub">
-                                    <li>
-                                        <a class="portal-nav__sublink" href="#/hatchery/flocks"
-                                            data-portal-route="#/hatchery/flocks" data-portal-tab="flocks"
-                                            data-permission="customer.portal.menu.hatchery.flocks">گله‌های من</a>
-                                    </li>
                                     <li>
                                         <a class="portal-nav__sublink" href="#/hatchery/placements"
                                             data-portal-route="#/hatchery/placements" data-portal-tab="placements"
-                                            data-permission="customer.portal.menu.hatchery.placements">دوره‌های جوجه‌ریزی</a>
+                                            data-permission="customer.portal.menu.hatchery.placements">تعریف گله</a>
                                     </li>
                                     <li>
-                                        <a class="portal-nav__sublink"
-                                            href="#/hatchery/hygiene" data-portal-route="#/hatchery/hygiene"
-                                            data-portal-tab="hygiene"
-                                            data-permission="customer.portal.menu.hatchery.hygiene">
-                                            ضدعفونی دوره
-                                        </a>
+                                        <a class="portal-nav__sublink" href="#/hatchery/flocks"
+                                            data-portal-route="#/hatchery/flocks" data-portal-tab="flocks"
+                                            data-permission="customer.portal.menu.hatchery.flocks">مدیریت هفتگی گله‌ها</a>
                                     </li>
                                     <li>
                                         <a class="portal-nav__sublink"
                                             href="#/hatchery/completion" data-portal-route="#/hatchery/completion"
                                             data-portal-tab="completion"
                                             data-permission="customer.portal.menu.hatchery.completion">
-                                            پایان دوره
+                                            پایان دوره گله
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="portal-nav__sublink"
+                                            href="#/hatchery/hygiene" data-portal-route="#/hatchery/hygiene"
+                                            data-portal-tab="hygiene"
+                                            data-permission="customer.portal.menu.hatchery.hygiene">
+                                            ضدعفونی پایان دوره
                                         </a>
                                     </li>
                                 </ul>
@@ -508,10 +510,10 @@
                         </p>
                     </div>
 
-                    <div class="portal-card portal-tabpanel" data-portal-panel="flocks" role="region" aria-label="گله‌های من" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="flocks" role="region" aria-label="مدیریت هفتگی گله‌ها" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-egg"></i>
-                            <span>همهٔ گله‌های من</span>
+                            <span>مدیریت هفتگی گله‌ها</span>
                         </div>
                         <div class="portal-tab__status" id="portalFlocksStatus"></div>
                         <div class="portal-inline-slot" data-inline-slot="flocks">
@@ -543,13 +545,11 @@
                             </div>
                         </div>
                         <div class="portal-views" id="portalWeeksList"></div>
-                        <!-- ۱۳.۴ — نمودار SVG از دادهٔ همین صفحه (بدون کتابخانه/اندپوینت تازه) -->
-                        <div class="portal-chart" id="portalChart"></div>
-                        <!-- ✅ ۱۴.۱ — نمودار روند چندگله/چندسالنه در مدیریت هفتگی -->
-                        <div class="portal-chart portal-trend" id="portalWeekTrendSection">
-                            <div id="portalWeekTrendControls"></div>
-                            <div class="portal-tab__status" id="portalWeekTrendStatus"></div>
-                            <div id="portalWeekTrendChart"></div>
+                        <!-- ✅ ۱۴.۳ — یک کارت نمودار: روند وزن به‌تفکیک گله
+                             (یک خط برای هر گله؛ پیش‌فرض = آخرین گله). کارت دوم حذف شد. -->
+                        <div class="portal-chart portal-trend" id="portalChartSection">
+                            <div id="portalChartControls"></div>
+                            <div class="portal-chart" id="portalChart"></div>
                         </div>
                         <div class="portal-list__pager" id="portalWeeksPager"></div>
                     </div>
@@ -595,10 +595,10 @@
                          آکاردئون تودرتو داخل پنل «سالن‌ها» شدند (همان چهار
                          کلید منو، به‌عنوان گیت هر بخش). -->
 
-                    <div class="portal-card portal-tabpanel" data-portal-panel="placements" role="region" aria-label="دوره‌های جوجه‌ریزی" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="placements" role="region" aria-label="تعریف گله" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-egg"></i>
-                            <span>دوره‌های جوجه‌ریزی من</span>
+                            <span>تعریف گله</span>
                         </div>
                         <div class="portal-tab__status" id="portalPlacementsStatus"></div>
                         <div class="portal-inline-slot" data-inline-slot="placements">
@@ -622,10 +622,10 @@
                                          + GET /api/portal/completions/:id
                          ⚠️ :id فقط از پاسخ همان فهرست می‌آید، نه از URL؛ سرور
                             مالکیت ردیف را با customer_id می‌سنجد (۴۰۴). -->
-                    <div class="portal-card portal-tabpanel" data-portal-panel="completion" role="region" aria-label="پایان دوره" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="completion" role="region" aria-label="پایان دوره گله" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-flag-checkered"></i>
-                            <span>پایان دوره‌های من</span>
+                            <span>پایان دوره گله</span>
                         </div>
                         <div class="portal-tab__status" id="portalCompletionStatus"></div>
                         <div class="portal-views" id="portalCompletionBody"></div>
@@ -644,10 +644,10 @@
 
                     <!-- ✅ موج ۱۴.۱ — «ضدعفونی دوره» فعال شد؛ فقط وضعیت فعلی هر سالن
                          (hall_hygiene تاریخچه ندارد و دادهٔ ساختگی ساخته نمی‌شود). -->
-                    <div class="portal-card portal-tabpanel" data-portal-panel="hygiene" role="region" aria-label="ضدعفونی دوره" hidden>
+                    <div class="portal-card portal-tabpanel" data-portal-panel="hygiene" role="region" aria-label="ضدعفونی پایان دوره" hidden>
                         <div class="portal-card__head">
                             <i class="fas fa-spray-can-sparkles"></i>
-                            <span>ضدعفونی دوره</span>
+                            <span>ضدعفونی پایان دوره</span>
                         </div>
                         <div class="portal-tab__status" id="portalHygieneStatus"></div>
                         <div class="portal-views" id="portalHygieneBody"></div>

@@ -317,41 +317,6 @@ export const chartShellHtml = ({
 // ============================================================
 // ۳) مشخصات نمودارها (spec) — خالص و قابل تست بدون DOM واقعی
 // ============================================================
-export const weeklyWeightSpec = (items = []) => {
-  const rows = (Array.isArray(items) ? items : [])
-    .filter((row) => Number.isFinite(Number(row.weekly_weight)))
-    .slice(-20)
-    .map((row, index) => ({
-      label: `هفتهٔ ${faNumber(Number(row.week_number) || index + 1)}`,
-      value: Number(row.weekly_weight),
-    }));
-
-  if (rows.length < 2) return null;
-  const colors = chartThemeColors();
-
-  return {
-    type: "line",
-    data: {
-      labels: rows.map((row) => row.label),
-      datasets: [
-        {
-          label: "وزن هفتگی (کیلوگرم)",
-          data: rows.map((row) => row.value),
-          borderColor: colors.primary,
-          backgroundColor: colors.primarySoft,
-          borderWidth: 2,
-          tension: 0.35,
-          fill: true,
-          pointRadius: 3,
-          pointHoverRadius: 6,
-          pointBackgroundColor: colors.primary,
-        },
-      ],
-    },
-    options: baseOptions({ unit: "کیلوگرم" }),
-  };
-};
-
 // سری‌های داشبورد — هر کلید فقط اگر سرور مجاز داده باشد
 const DASHBOARD_SERIES = [
   { key: "weight", title: "وزن هفتگی (کیلوگرم)", unit: "کیلوگرم", type: "line", source: "weight" },
@@ -740,24 +705,6 @@ export const resizeCharts = () => {
 // ============================================================
 // ۵) اتصال به داده‌های واقعی پورتال
 // ============================================================
-// تب «هفته‌های مدیریتی»: پوسته + mount (رشتهٔ خالی ⇒ SVG قبلی)
-export const renderWeeklyLiveChart = (items = []) => {
-  if (!hasChartJs()) return "";
-  const spec = weeklyWeightSpec(items);
-  if (!spec) return "";
-  const values = spec.data.datasets[0].data;
-  return chartShellHtml({
-    rows: specSummaryRows(spec),
-    id: "portalChartWeight",
-    title: "روند وزن هفتگی (کیلوگرم)",
-    range: `${faNumber(Math.min(...values))} تا ${faNumber(Math.max(...values))}`,
-    hint: `${faNumber(values.length)} هفتهٔ آخر از دادهٔ همین صفحه — با نشانگر روی هر نقطه مقدار دقیق را ببینید.`,
-  });
-};
-
-export const mountWeeklyLiveChart = (items = []) =>
-  mountChartById("portalChartWeight", weeklyWeightSpec(items));
-
 // داشبورد تحلیلی: شبکهٔ نمودارها
 export const renderDashboardLiveCharts = (data = {}, flags = {}) => {
   if (!hasChartJs()) return "";

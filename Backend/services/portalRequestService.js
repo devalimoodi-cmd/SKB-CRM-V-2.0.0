@@ -126,6 +126,8 @@ const hallWrite = require("./farm/hallWrite");
 const hallDetailsWrite = require("./farm/hallDetailsWrite");
 const placementWrite = require("./farm/placementWrite");
 const weeklyWrite = require("./farm/weeklyWrite");
+// ✅ ۱۴.۶ — ویرایش/حذف «گله» (گروه دوره‌های یک واحد) با cascade امن
+const flockWrite = require("./farm/flockWrite");
 const {
   weekScheduleFor,
   nextWeekNumberFor,
@@ -144,6 +146,8 @@ const {
   canReview,
   // ✅ ۱۴.۲ — ثبت بی‌درنگ (بدون صف تأیید)
   isDirectType,
+  // ✅ ۱۴.۴ (رفع ۵۰۰) — نمای خروجی لاگ؛ فراموش شده بود و listLogs را می‌شکست
+  adminRequestView,
   rejectionPatch,
   sanitizePayload,
   validatePayload,
@@ -225,6 +229,10 @@ const duplicateKeyOf = (type, payload = {}) => {
     type === "placement_deactivate"
   ) {
     return [payload.placement_id];
+  }
+  // ✅ ۱۴.۶ — گله (کلید طبیعی = شناسهٔ گله)
+  if (type === "flock_update" || type === "flock_delete") {
+    return [payload.flock_id];
   }
   if (type === "weekly_create") {
     return [payload.chick_placement_id, payload.week_number];
@@ -796,9 +804,10 @@ const applyUnitUpdate = async ({ customerId, payload, transaction }) => {
 // --------------------------------------------
 // ۸.۱.۲) حذف واحد  (✅ ۱۳.۱۳)
 // ------------------------------------------------------------
-//  ⚠️ حذف آبشاری است (هفته‌ها/گله‌ها/بازدیدها/سالن‌ها). به همین دلیل
-//  مشتری باید نام واحد را بازتایپ کند و همین‌جا با نام فعلی سنجیده
-//  می‌شود — اگر بین ثبت و تأیید نام عوض شده باشد، تأیید نمی‌شود.
+//  ⚠️ حذف آبشاری است (هفته‌ها/گله‌ها/بازدیدها/سالن‌ها).
+//  ✅ ۱۴.۴ — بازتایپ نام (`confirm_name`) حذف شد: مالکیت/قفل ردیف
+//  (`requireOwnedUnit`) و «تأیید دوم UI» (بنر قرمز + دکمهٔ بله) تنها
+//  محافظ‌ها هستند. نام فعلی فقط برای خلاصهٔ فارسی خوانده می‌شود.
 // --------------------------------------------
 const applyUnitDelete = async ({ customerId, payload, transaction }) => {
   const unit = await requireOwnedUnit({
@@ -807,11 +816,7 @@ const applyUnitDelete = async ({ customerId, payload, transaction }) => {
     transaction,
   });
 
-  const typedName = String(payload.confirm_name || "").trim();
   const currentName = String(unit.unit_name || "").trim();
-  if (typedName.toLowerCase() !== currentName.toLowerCase()) {
-    throw serviceError("confirm_name_mismatch", 400);
-  }
 
   await unitWrite.deleteUnit(unit.id, { transaction });
 
@@ -1267,6 +1272,84 @@ const applyPlacementDeactivate = async ({
 };
 
 // --------------------------------------------
+// ✅ ۱۴.۶) «گله» — ویرایش و حذف (گروه همهٔ دوره‌های یک واحد)
+// ------------------------------------------------------------
+//  🔒 مالکیت از `Flock.customer_id` (همان کوئری + قفل ردیف)؛
+//  `unit_id`/`customer_id` هرگز از payload خوانده نمی‌شوند.
+//  ⚠️ حذف گله = حذف همهٔ دوره‌ها + هفته‌ها + پایان دوره + آزمون کشتار
+//     + نشان‌ها، در **یک تراکنش** (services/farm/flockWrite).
+// --------------------------------------------
+const requireOwnedFlock = async ({ customerId, flockId, transaction }) => {
+  const flock = await Flock.findOne({
+    where: { id: flockId, customer_id: customerId },
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
+  if (!flock) throw serviceError("flock_not_found", 404);
+  return flock;
+};
+
+const applyFlockUpdate = async ({ customerId, payload, transaction }) => {
+  const flock = await requireOwnedFlock({
+    customerId,
+    flockId: payload.flock_id,
+    transaction,
+  });
+
+  let result;
+  try {
+    result = await flockWrite.updateFlockGroup(flock.id, payload, {
+      transaction,
+    });
+  } catch (error) {
+    // کدهای سرویس (flock_has_weeks / flock_number_taken / nothing_to_change)
+    if (error && error.code) {
+      throw serviceError(
+        error.code,
+        Number(error.status) || 400,
+        error.message,
+      );
+    }
+    throw error;
+  }
+
+  const renamed = Number(result.renamedPlacements) || 0;
+  return {
+    entityId: result.flock.id,
+    summary: `گلهٔ ${result.flock.flock_number} ویرایش شد${
+      renamed > 0 ? ` (${renamed} دوره همگام شد)` : ""
+    }`,
+  };
+};
+
+const applyFlockDelete = async ({ customerId, payload, transaction }) => {
+  const flock = await requireOwnedFlock({
+    customerId,
+    flockId: payload.flock_id,
+    transaction,
+  });
+
+  let result;
+  try {
+    result = await flockWrite.deleteFlockGroup(flock.id, { transaction });
+  } catch (error) {
+    if (error && error.code) {
+      throw serviceError(
+        error.code,
+        Number(error.status) || 400,
+        error.message,
+      );
+    }
+    throw error;
+  }
+
+  return {
+    entityId: flock.id,
+    summary: `گلهٔ ${flock.flock_number} همراه ${result.removedPlacements} دوره و ${result.removedWeeks} هفته حذف شد`,
+  };
+};
+
+// --------------------------------------------
 // ۸.۶) اطلاعات هفتگی  (✅ ۱۳.۱۴)
 // ------------------------------------------------------------
 //  🔒 مالکیت: `WeeklyManagement.customer_id` برای ویرایش/حذف و
@@ -1529,6 +1612,9 @@ const APPLIERS = {
   placement_delete: applyPlacementDelete,
   placement_activate: applyPlacementActivate,
   placement_deactivate: applyPlacementDeactivate,
+  // ✅ ۱۴.۶ — گله
+  flock_update: applyFlockUpdate,
+  flock_delete: applyFlockDelete,
   weekly_create: applyWeeklyCreate,
   weekly_update: applyWeeklyUpdate,
   weekly_delete: applyWeeklyDelete,
@@ -1592,7 +1678,16 @@ const optionsFor = async (customerId) => {
     }),
       Flock.findAll({
         where: { customer_id: customerId },
-        attributes: ["id", "unit_id", "flock_number", "placement_date", "status", "ended_at"],
+        // ✅ ۱۴.۶ — `notes` برای پیش‌پرکردن فرم «ویرایش گله»
+        attributes: [
+          "id",
+          "unit_id",
+          "flock_number",
+          "placement_date",
+          "status",
+          "ended_at",
+          "notes",
+        ],
         order: [["placement_date", "DESC"]],
       }),
       // ✅ ۱۳.۱۴: دوره‌های خودم (برای ثبت هفته/ویرایش دوره)
@@ -1614,11 +1709,14 @@ const optionsFor = async (customerId) => {
         ],
       }),
       // ✅ ۱۴.۲ — پایان دوره‌های ثبت‌شده (برای «گلهٔ بسته» شدن حتی بدون ended_at)
+      //  ✅ ۱۴.۳ — `hall_id` هم لازم است: دادهٔ قدیمی `flock_id` ندارد و
+      //  پایان دوره فقط با سالن قابل تشخیص است.
       FlockCompletion.findAll({
         where: { customer_id: customerId },
         attributes: [
           "id",
           "flock_id",
+          "hall_id",
           "completion_date",
           "slaughter_date",
           "slaughter_end_date",
@@ -1793,12 +1891,16 @@ const optionsFor = async (customerId) => {
         placement_date: row.placement_date || null,
         status: row.status || null,
         ended_at: row.ended_at || null,
+        // ✅ ۱۴.۶ — توضیح گله (فرم ویرایش)
+        notes: row.notes || null,
         // ✅ ۱۴.۲ — تقویم گله (همان خروجی سرور برای خط زمانی/آلارم)
         ...(timeline || {}),
       };
     }),
     // ✅ ۱۳.۱۶: دیکشنری‌ها همان خروجی فهرست مشترک (بدون بازسازی این‌جا)
     dictionaries,
+    // ✅ ۱۴.۳ — سقف نمایش هفته‌ها (یک عدد مشترک با سرور/کلاینت/تست)
+    flock_limits: { max_weeks: flockTimeline.PORTAL_MAX_WEEKS },
     // ✅ ۱۳.۱۴: دوره‌های خودم (پیش‌پرکردن فرم هفته/ویرایش دوره)
     placements: placements.map((row) => {
       const timeline = timelineOfPlacement(row.id);

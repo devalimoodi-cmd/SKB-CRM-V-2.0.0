@@ -53,6 +53,9 @@ export const REQUEST_TYPE_LABELS = {
   weekly_delete: "حذف اطلاعات هفتگی",
   // ✅ ۱۴.۲ — پایان دوره در لاگ ثبت مشتریان هم دیده می‌شود
   completion_submit: "ثبت پایان دوره",
+  // ✅ ۱۴.۶ — گله
+  flock_update: "ویرایش گله",
+  flock_delete: "حذف گله",
 };
 
 // ✅ ۱۳.۱۳/۱۳.۱۴: انواع «حذف» — مودال بازبینی هشدار قرمز نشان می‌دهد
@@ -61,6 +64,8 @@ export const DESTRUCTIVE_TYPE_KEYS = [
   "hall_delete",
   "placement_delete",
   "weekly_delete",
+  // ✅ ۱۴.۶ — حذف گله (گروه همهٔ دوره‌ها)
+  "flock_delete",
 ];
 
 // کلیدهای آرایه‌ای payload (در گرید ویرایش پیش از تأیید نمی‌آیند)

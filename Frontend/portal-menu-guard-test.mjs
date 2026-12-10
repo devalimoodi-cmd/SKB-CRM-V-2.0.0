@@ -249,6 +249,23 @@ check(
 );
 
 check(
+  "۱۴.۵ · ترتیب و عنوان‌های سری «جوجه‌ریزی» (تعریف گله → … → ضدعفونی پایان دوره)",
+  (() => {
+    const hatchery = PORTAL_MENUS.find((menu) => menu.id === "hatchery");
+    if (!hatchery) return false;
+    return (
+      hatchery.items.map((item) => item.id).join(",") ===
+        "placements,flocks,completion,hygiene" &&
+      hatchery.items.map((item) => item.label).join("|") ===
+        "تعریف گله|مدیریت هفتگی گله‌ها|پایان دوره گله|ضدعفونی پایان دوره" &&
+      // لنگر منو = اولین آیتم (تعریف گله)
+      hatchery.panel === "placements" &&
+      hatchery.items[0].panel === "placements"
+    );
+  })(),
+);
+
+check(
   "۱۳.۱۷ · زیرمنوها همیشه زیر ریشهٔ همان منو می‌نشینند",
   PORTAL_MENUS.every((menu) =>
     (menu.items || []).every((item) => item.route.startsWith(`#/${menu.id}/`)),

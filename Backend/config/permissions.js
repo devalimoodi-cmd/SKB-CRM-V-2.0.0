@@ -348,12 +348,14 @@ const PORTAL = [
   item("customer.portal.menu.hatchery", "منوی «جوجه‌ریزی» (پورتال)", D.customerOnly),
   item(
     "customer.portal.menu.hatchery.flocks",
-    "زیرمنوی «گله‌های من» (پورتال)",
+    // ✅ ۱۴.۵ — برچسب کاتالوگ هم‌نام با منو
+    "زیرمنوی «مدیریت هفتگی گله‌ها» (پورتال)",
     D.customerOnly,
   ),
   item(
     "customer.portal.menu.hatchery.placements",
-    "زیرمنوی «دوره‌های جوجه‌ریزی» (پورتال)",
+    // ✅ ۱۴.۵
+    "زیرمنوی «تعریف گله» (پورتال)",
     D.customerOnly,
   ),
   // ⚠️ دو زیرمنوی زیر در ۱۳.۱۷ پنل «به‌زودی» دارند (اندپوینت پورتال
@@ -361,12 +363,14 @@ const PORTAL = [
   //    هست تا مدیر بتواند حتی همان صفحهٔ اطلاع‌رسانی را ببندد.
   item(
     "customer.portal.menu.hatchery.hygiene",
-    "زیرمنوی «ضدعفونی دوره» (پورتال)",
+    // ✅ ۱۴.۵
+    "زیرمنوی «ضدعفونی پایان دوره» (پورتال)",
     D.customerOnly,
   ),
   item(
     "customer.portal.menu.hatchery.completion",
-    "زیرمنوی «پایان دوره» (پورتال)",
+    // ✅ ۱۴.۵
+    "زیرمنوی «پایان دوره گله» (پورتال)",
     D.customerOnly,
   ),
   // — لایهٔ منو: مدیریت هفتگی —

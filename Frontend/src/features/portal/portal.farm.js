@@ -114,6 +114,8 @@ const CHANGE_TYPES = [
   "hall_update",
   ...HALL_DETAIL_TYPES,
   "placement_update",
+  // ✅ ۱۴.۶ — گله (مقایسه با مقادیر پیش‌پر)
+  "flock_update",
   "weekly_update",
 ];
 
@@ -906,6 +908,31 @@ export const portalFarmMixin = {
     // انتخاب فعلی را نگه می‌داریم تا رندر «در حال بارگذاری» انتخاب را نبرد
     this.farm.values = { ...this.farm.values, [field.key]: String(raw) };
 
+    // ---- ✅ ۱۴.۶) گله: ویرایش/حذف (پیش‌پر از options.flocks) ----
+    if (type === "flock_update" || type === "flock_delete") {
+      const flock = (this.farm.options.flocks || []).find(
+        (row) => String(row.id) === String(raw),
+      );
+      if (!flock) return this.keepFarmSelection();
+
+      if (type === "flock_delete") {
+        return this.applyFarmValues(
+          { flock_id: String(flock.id) },
+          `گلهٔ ${flock.flock_number} همراه همهٔ دوره‌ها، هفته‌ها و سوابق پایان دوره حذف می‌شود؛ این کار بازگشت‌پذیر نیست.`,
+        );
+      }
+
+      return this.applyFarmValues(
+        {
+          flock_id: String(flock.id),
+          flock_number: flock.flock_number ?? "",
+          placement_date: flock.placement_date || "",
+          notes: flock.notes || "",
+        },
+        "مقادیر فعلی گله بارگذاری شد؛ فقط موارد تغییرکرده را اصلاح کنید",
+      );
+    }
+
     // ---- ۰) ثبت سالن: نام/شمارهٔ خودکار از پاسخ سرور ----
     //  ✅ ۱۴.۲ — ورودی کاربر برای نام/شماره وجود ندارد؛ همین‌جا پیش‌نمایش
     //  می‌شود تا فرم بسته و شفاف باشد.
@@ -932,9 +959,10 @@ export const portalFarmMixin = {
       );
       if (!unit) return this.keepFarmSelection();
       if (type === "unit_delete") {
+        // ✅ ۱۴.۴ — بدون بازتایپ نام؛ فقط هشدار روشن و تأیید دوم UI
         return this.applyFarmValues(
           { ...farmValuesFromUnit(unit) },
-          `نام ثبت‌شدهٔ این واحد: «${unit.unit_name}» — برای تأیید، همان نام را در کادر زیر بنویسید`,
+          `واحد «${unit.unit_name}» همراه همهٔ سالن‌ها، دوره‌ها و هفته‌هایش حذف می‌شود؛ این کار بازگشت‌پذیر نیست.`,
         );
       }
       return this.applyFarmValues(
@@ -1253,19 +1281,8 @@ export const portalFarmMixin = {
     const dateProblem = weeklyDateError(input);
     if (dateProblem) return dateProblem;
 
-    // ۶) تطابق نام واحد برای حذف (سرور: confirm_name_mismatch)
-    if (type === "unit_delete") {
-      const unit = (this.farm.options.units || []).find(
-        (row) => String(row.id) === String(input.unit_id || ""),
-      );
-      const typed = String(input.confirm_name || "").trim().toLowerCase();
-      const current = String((unit && unit.unit_name) || "")
-        .trim()
-        .toLowerCase();
-      if (unit && typed !== current) {
-        return `نام واحد را عیناً بنویسید: «${unit.unit_name}»`;
-      }
-    }
+    // ✅ ۱۴.۴ — گام «تطابق نام واحد برای حذف» حذف شد (فیلد بازتایپ رفت)
+    //  تور ایمنی: بنر قرمز + تأیید دوم (`confirmOpen`) در UI.
 
     // ۷) «هیچ تغییری» — همان قاعدهٔ nothing_to_change سرور
     return this.farmNoChangeError(input, spec);

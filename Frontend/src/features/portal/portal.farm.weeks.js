@@ -84,6 +84,27 @@ export const weekPlanFor = ({ placement = {}, weeks = [], today = null } = {}) =
   };
 };
 
+// ✅ ۱۴.۳ — سقف نمایش هفته‌ها (آینهٔ PORTAL_MAX_WEEKS سرور)
+//  چرخهٔ پرورش عملاً از ۱۰ هفته بیشتر نمی‌شود؛ ساختن ردیف خالی تا
+//  «امروز» برای گله‌های قدیمی/رهاشده بی‌معنا بود.
+//  ⚠️ هفتهٔ **ثبت‌شده** هرگز پنهان نمی‌شود (max با آن بالا می‌رود).
+export const PORTAL_MAX_WEEKS = 10;
+
+// بزرگ‌ترین شمارهٔ هفتهٔ ثبت‌شده
+const lastRecordedWeekOf = (rows = []) =>
+  (Array.isArray(rows) ? rows : []).reduce((max, row) => {
+    const number = Number(row && row.week_number);
+    return Number.isInteger(number) && number > max ? number : max;
+  }, 0);
+
+// بزرگ‌ترین «پایان هفتهٔ ثبت‌شده»
+const lastWeekEndOf = (rows = []) =>
+  (Array.isArray(rows) ? rows : []).reduce((latest, row) => {
+    const value = isoDateOf(row && row.week_end_date);
+    if (!value) return latest;
+    return !latest || value > latest ? value : latest;
+  }, "");
+
 // خط زمانی کامل هفته‌های یک گله/سالن — هم‌قاعده با calculateWeeks کارشناس.
 // هفته‌های تولیدشده فقط نمایشی‌اند؛ رکورد DB فقط با ثبت/تأیید ساخته می‌شود.
 export const buildWeekPlan = ({
@@ -91,19 +112,49 @@ export const buildWeekPlan = ({
   weeks = [],
   today = null,
   endDate = null,
+  // ✅ ۱۴.۳
+  isEnded = false,
+  endedOnReal = null,
+  maxWeeks = PORTAL_MAX_WEEKS,
 } = {}) => {
   const rows = Array.isArray(weeks) ? weeks : [];
   const start = isoDateOf(placement.placement_date);
   const todayIso = isoDateOf(today) || isoDateOf(new Date());
   if (!start) return [];
 
-  const hardEnd = isoDateOf(endDate);
-  const cap = hardEnd && hardEnd < todayIso ? hardEnd : todayIso;
+  const lastRecorded = lastRecordedWeekOf(rows);
+  const lastRecordedEnd = lastWeekEndOf(rows);
+
+  // سقف زمانی: ۱) پایان واقعی گله ۲) آخرین هفتهٔ ثبت‌شده (برای گلهٔ بستهٔ
+  // بی‌تاریخ) ۳) امروز. برای گلهٔ بسته‌ای که هیچ‌کدام را ندارد، هیچ ردیفی
+  // ساخته نمی‌شود (پیش از این تا «امروز» هفته می‌ساخت).
+  let cap = todayIso;
+  if (isEnded) {
+    const realEnd = isoDateOf(endedOnReal);
+    const hardEnd = isoDateOf(endDate);
+    if (realEnd) {
+      cap = realEnd < todayIso ? realEnd : todayIso;
+    } else if (hardEnd && !lastRecordedEnd) {
+      // سازگاری: فراخوان‌های قدیمی فقط endDate می‌دهند
+      cap = hardEnd < todayIso ? hardEnd : todayIso;
+    } else if (lastRecordedEnd) {
+      cap = lastRecordedEnd < todayIso ? lastRecordedEnd : todayIso;
+    } else {
+      return [];
+    }
+  } else if (endDate) {
+    const hardEnd = isoDateOf(endDate);
+    if (hardEnd && hardEnd < todayIso) cap = hardEnd;
+  }
+
   const totalDays = daysBetween(start, cap);
   if (totalDays === null || totalDays < 0) return [];
 
   const ageInDays = totalDays + 1;
-  const weekCount = Math.ceil(ageInDays / 7);
+  // ✅ سقف: هرگز بیشتر از maxWeeks ردیف خالی؛ هفتهٔ ثبت‌شده همیشه می‌ماند
+  const allowed = Math.max(Number(maxWeeks) || PORTAL_MAX_WEEKS, lastRecorded);
+  const weekCount = Math.min(Math.ceil(ageInDays / 7), allowed);
+
   const byWeek = new Map();
   rows.forEach((row) => {
     const number = Number(row && row.week_number);

@@ -168,6 +168,27 @@ const REQUEST_TYPES = [
     target: "placement_id",
   },
   // --------------------------------------------
+  // ✅ ۱۴.۶ — ویرایش/حذف «گله» (گروه همهٔ دوره‌های یک واحد)
+  // --------------------------------------------
+  {
+    key: "flock_update",
+    label: "ویرایش گله",
+    description:
+      "تغییر شمارهٔ گله یا توضیح آن (تاریخ جوجه‌ریزی فقط وقتی هفته‌ای ثبت نشده باشد)",
+    icon: "fa-pen-to-square",
+    destructive: false,
+    target: "flock_id",
+  },
+  {
+    key: "flock_delete",
+    label: "حذف گله",
+    description:
+      "حذف گله همراه همهٔ دوره‌ها، هفته‌ها و سوابق پایان دورهٔ آن (بازگشت‌ناپذیر)",
+    icon: "fa-trash-can",
+    destructive: true,
+    target: "flock_id",
+  },
+  // --------------------------------------------
   // ✅ ۱۳.۱۴ — اطلاعات هفتگی دوره
   // --------------------------------------------
   {
@@ -273,6 +294,9 @@ const REQUEST_TYPE_GROUPS = {
   placement_activate: "placement",
   placement_deactivate: "placement",
   placement_delete: "placement",
+  // ✅ ۱۴.۶ — ویرایش/حذف گله در همان گروه «دوره»
+  flock_update: "placement",
+  flock_delete: "placement",
   weekly_create: "weekly",
   weekly_update: "weekly",
   weekly_delete: "weekly",
@@ -409,15 +433,16 @@ const REQUEST_MESSAGES = {
   flock_not_found: "گلهٔ انتخاب‌شده در پروندهٔ شما نیست",
   flock_not_active: "گلهٔ انتخاب‌شده فعال نیست",
   flock_unit_mismatch: "گلهٔ انتخاب‌شده متعلق به این واحد نیست",
+  // ✅ ۱۴.۶ — ویرایش/حذف گله
+  flock_number_taken: "گله‌ای با این شماره در این واحد وجود دارد",
+  flock_has_weeks:
+    "برای این گله هفته ثبت شده است؛ تاریخ جوجه‌ریزی قابل تغییر نیست",
   manager_info_missing:
     "نام و شمارهٔ مدیر واحد نه در درخواست بود و نه در پروندهٔ شما؛ لطفاً آن را در درخواست بنویسید",
   note_too_long: `توضیح درخواست حداکثر ${MAX_NOTE_LENGTH} کاراکتر است`,
   // ✅ ۱۳.۱۳ — ویرایش/حذف/جزئیات
   nothing_to_change: "هیچ تغییری برای ثبت ارسال نشده است",
-  confirm_name_required:
-    "برای حذف واحد باید نام واحد را عیناً در فیلد تأیید بنویسید",
-  confirm_name_mismatch:
-    "نام واردشده برای تأیید حذف با نام فعلی واحد مطابقت ندارد",
+  // ✅ ۱۴.۴ — پیام‌های «بازتایپ نام واحد» حذف شدند (فیلد از فرم و سرور رفت)
   hall_detail_hall_missing: "سالن انتخاب‌شده در پروندهٔ شما نیست",
   too_many_items: `حداکثر ${MAX_LIST_ITEMS} ردیف تجهیزات برای هر سالن مجاز است`,
   // ✅ ۱۳.۱۴ — دوره/جوجه‌ریزی و اطلاعات هفتگی
@@ -524,7 +549,7 @@ const ALLOWED_PAYLOAD_KEYS = {
     "manager_phone",
     "note",
   ],
-  unit_delete: ["unit_id", "confirm_name", "note"],
+  unit_delete: ["unit_id", "note"],
   hall_update: [
     "hall_id",
     "nominal_capacity",
@@ -556,6 +581,15 @@ const ALLOWED_PAYLOAD_KEYS = {
   placement_delete: ["placement_id", "note"],
   placement_activate: ["placement_id", "note"],
   placement_deactivate: ["placement_id", "note"],
+  // ✅ ۱۴.۶ — گله (گروه دوره‌های یک واحد)
+  flock_update: [
+    "flock_id",
+    "flock_number",
+    "placement_date",
+    "notes",
+    "note",
+  ],
+  flock_delete: ["flock_id", "note"],
   // ✅ ۱۳.۱۴ — اطلاعات هفتگی (بدون service_expert_id/status/is_active)
   weekly_create: WEEKLY_PORTAL_KEYS,
   weekly_update: ["weekly_id", ...WEEKLY_PORTAL_KEYS],
@@ -696,6 +730,9 @@ const NUMERIC_FIELDS = {
   placement_delete: ["placement_id"],
   placement_activate: ["placement_id"],
   placement_deactivate: ["placement_id"],
+  // ✅ ۱۴.۶ — گله
+  flock_update: ["flock_id", "flock_number"],
+  flock_delete: ["flock_id"],
   weekly_create: [
     "chick_placement_id",
     "week_number",
@@ -810,6 +847,9 @@ const DATE_FIELDS = {
   placement_delete: [],
   placement_activate: [],
   placement_deactivate: [],
+  // ✅ ۱۴.۶ — گله
+  flock_update: ["placement_date"],
+  flock_delete: [],
   weekly_create: ["week_start_date", "week_end_date"],
   weekly_update: ["week_start_date", "week_end_date"],
   weekly_delete: [],
@@ -831,8 +871,7 @@ const TEXT_LIMITS = {
   operator_name: 100,
   placement_date: 30,
   note: MAX_NOTE_LENGTH,
-  // ✅ ۱۳.۱۳
-  confirm_name: 100,
+  // ✅ ۱۴.۴ — `confirm_name` حذف شد: حذف واحد فقط «تأیید دوم UI» دارد
   length: 20,
   width: 20,
   height: 20,
@@ -1275,8 +1314,9 @@ const NON_CHANGE_KEYS = [
   "placement_id",
   "chick_placement_id",
   "weekly_id",
+  // ✅ ۱۴.۶ — شناسهٔ گله «تغییر» حساب نمی‌شود
+  "flock_id",
   "note",
-  "confirm_name",
 ];
 
 const changeKeysOf = (payload) =>
@@ -1303,16 +1343,16 @@ const validateUnitUpdatePayload = (payload) => {
   return { isValid: errors.length === 0, errors };
 };
 
+// ✅ ۱۴.۴ — حذف واحد فقط به «شناسهٔ واحد» نیاز دارد.
+//  بازتایپ نام (`confirm_name`) حذف شد؛ تور ایمنی، «تأیید دوم UI»
+//  (بنر قرمز + دکمهٔ بله) است و مالکیت/قفل ردیف در لایهٔ اعمال سنجیده
+//  می‌شود. ردیف‌های `pending` قدیمی که `confirm_name` دارند هم بدون
+//  مشکل تأیید می‌شوند (کلید اضافه در sanitize حذف می‌شود).
 const validateUnitDeletePayload = (payload) => {
   const errors = [];
 
   if (!isPositiveInt(payload.unit_id)) {
     errors.push("شناسهٔ واحد الزامی است");
-  }
-  if (!payload.confirm_name) {
-    errors.push(REQUEST_MESSAGES.confirm_name_required);
-  } else if (payload.confirm_name.trim().length < 2) {
-    errors.push("نام واحد برای تأیید حذف معتبر نیست");
   }
 
   return { isValid: errors.length === 0, errors };
@@ -1400,6 +1440,47 @@ const validatePlacementIdPayload = (payload) => {
   const errors = [];
   if (!isPositiveInt(payload.placement_id)) {
     errors.push("شناسهٔ جوجه‌ریزی الزامی است");
+  }
+  return { isValid: errors.length === 0, errors };
+};
+
+// --------------------------------------------
+// ✅ ۱۴.۶ — گله: ویرایش و حذف
+// ------------------------------------------------------------
+//  ویرایش: شناسهٔ گله + حداقل یک تغییر واقعی (شماره/تاریخ/توضیح).
+//  🔒 `flock_number` فقط عدد مثبت؛ تاریخ با همان قاعدهٔ ISO.
+//  حذف: فقط شناسهٔ گله.
+// --------------------------------------------
+const validateFlockUpdatePayload = (payload) => {
+  const errors = [];
+
+  if (!isPositiveInt(payload.flock_id)) {
+    errors.push("شناسهٔ گله الزامی است");
+  }
+  if (changeKeysOf(payload).length === 0) {
+    errors.push(REQUEST_MESSAGES.nothing_to_change);
+  }
+  if (payload.flock_number !== undefined) {
+    if (!isPositiveInt(payload.flock_number)) {
+      errors.push("شمارهٔ گله باید عددی مثبت باشد");
+    }
+  }
+  if (
+    payload.placement_date !== undefined &&
+    payload.placement_date !== null &&
+    payload.placement_date !== "" &&
+    !/^\d{4}-\d{2}-\d{2}$/.test(String(payload.placement_date).slice(0, 10))
+  ) {
+    errors.push("تاریخ جوجه‌ریزی معتبر نیست");
+  }
+
+  return { isValid: errors.length === 0, errors };
+};
+
+const validateFlockDeletePayload = (payload) => {
+  const errors = [];
+  if (!isPositiveInt(payload.flock_id)) {
+    errors.push("شناسهٔ گله الزامی است");
   }
   return { isValid: errors.length === 0, errors };
 };
@@ -1558,6 +1639,9 @@ const PAYLOAD_VALIDATORS = {
   placement_delete: validatePlacementIdPayload,
   placement_activate: validatePlacementIdPayload,
   placement_deactivate: validatePlacementIdPayload,
+  // ✅ ۱۴.۶ — گله
+  flock_update: validateFlockUpdatePayload,
+  flock_delete: validateFlockDeletePayload,
   weekly_create: validateWeeklyCreatePayload,
   weekly_update: validateWeeklyUpdatePayload,
   weekly_delete: validateWeeklyDeletePayload,

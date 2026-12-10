@@ -104,6 +104,25 @@ const weeklyRows = [
   { week_number: 3, weekly_weight: 760 },
 ];
 
+// ✅ ۱۴.۳ — fixture روند: دو گله؛ گلهٔ ۲ جدیدتر است (پیش‌فرض انتخاب)
+const trendRows = [
+  { chick_placement_id: 11, flock_group_id: 5, flock_number: 1, week_number: 1, weekly_weight: 180, weekly_feed_intake: 100, weekly_mortality: 0, total_chicks_count: 1000, placement_date: "2026-01-01", is_active: false },
+  { chick_placement_id: 11, flock_group_id: 5, flock_number: 1, week_number: 2, weekly_weight: 420, weekly_feed_intake: 120, weekly_mortality: 0, total_chicks_count: 1000, placement_date: "2026-01-01", is_active: false },
+  { chick_placement_id: 21, flock_group_id: 6, flock_number: 2, week_number: 1, weekly_weight: 200, weekly_feed_intake: 90, weekly_mortality: 0, total_chicks_count: 900, placement_date: "2026-03-01", is_active: true },
+  { chick_placement_id: 21, flock_group_id: 6, flock_number: 2, week_number: 2, weekly_weight: 450, weekly_feed_intake: 110, weekly_mortality: 0, total_chicks_count: 900, placement_date: "2026-03-01", is_active: true },
+  { chick_placement_id: 21, flock_group_id: 6, flock_number: 2, week_number: 3, weekly_weight: 800, weekly_feed_intake: 130, weekly_mortality: 0, total_chicks_count: 900, placement_date: "2026-03-01", is_active: true },
+];
+
+// ✅ ۱۴.۳ — fixture خطی برای تست mount/destroy (جای weeklyWeightSpec حذف‌شده)
+const lineSpec = () => ({
+  type: "line",
+  data: {
+    labels: ["هفتهٔ ۱", "هفتهٔ ۲", "هفتهٔ ۳"],
+    datasets: [{ label: "روند", data: [1, 2, 3] }],
+  },
+  options: charts.baseOptions({ unit: "کیلوگرم" }),
+});
+
 // ============================================================
 // ۱) کتابخانه و مشخصات خالص
 // ============================================================
@@ -113,33 +132,44 @@ check(
 );
 
 check(
-  "۱۳.۲۳ · weeklyWeightSpec: کمتر از دو هفته ⇒ null (بی‌نمودار)",
-  charts.weeklyWeightSpec([]) === null &&
-    charts.weeklyWeightSpec(null) === null &&
-    charts.weeklyWeightSpec([{ weekly_weight: 100 }]) === null &&
-    charts.weeklyWeightSpec([
-      { weekly_weight: "x" },
-      { weekly_weight: null },
-    ]) === null,
+  "۱۴.۳ · trendSpec: بدون داده/هفته ⇒ null (بی‌نمودار)",
+  trend.trendSpec([]) === null &&
+    trend.trendSpec(null) === null &&
+    trend.trendSpec([{ weekly_weight: 100 }]) === null,
 );
 
 check(
-  "۱۳.۲۳ · weeklyWeightSpec: خطی با برچسب فارسی و همان داده",
+  "۱۴.۳ · روند وزن: یک سری برای هر گله، پیش‌فرض آخرین گله، هفته‌به‌هفته",
   (() => {
-    const spec = charts.weeklyWeightSpec(weeklyRows);
+    const spec = trend.trendSpec(trendRows, { indicator: "weight" });
     if (!spec) return false;
-    const dataset = spec.data.datasets[0];
+    const labels = spec.data.labels;
+    const datasets = spec.data.datasets;
     return (
       spec.type === "line" &&
-      spec.data.labels.length === 3 &&
-      spec.data.labels[0] === "هفتهٔ ۱" &&
-      dataset.data.join(",") === "180,420,760" &&
-      dataset.fill === true &&
-      spec.options.responsive === true &&
-      spec.options.maintainAspectRatio === false &&
-      spec.options.interaction.mode === "index" &&
-      spec.options.plugins.tooltip.rtl === true &&
-      typeof spec.options.plugins.tooltip.callbacks.label === "function"
+      labels.length === 3 &&
+      labels[0] === "هفتهٔ ۱" &&
+      labels[2] === "هفتهٔ ۳" &&
+      datasets.length === 1 &&
+      datasets[0].label.includes("گلهٔ ۲") &&
+      datasets[0].data.length === 3 &&
+      datasets[0].data[2] > 0 &&
+      spec.options.plugins.legend.display === true
+    );
+  })(),
+);
+
+check(
+  "۱۴.۳ · انتخاب دو گله ⇒ دو سری مستقل روی همان محور هفته",
+  (() => {
+    const spec = trend.trendSpec(trendRows, {
+      indicator: "weight",
+      flockKeys: ["g:5", "g:6"],
+    });
+    return (
+      spec.data.datasets.length === 2 &&
+      spec.data.datasets[0].label !== spec.data.datasets[1].label &&
+      spec.data.datasets[0].borderColor !== spec.data.datasets[1].borderColor
     );
   })(),
 );
@@ -147,11 +177,11 @@ check(
 check(
   "۱۳.۲۳ · tooltip عدد را فارسی و با واحد نشان می‌دهد",
   (() => {
-    const spec = charts.weeklyWeightSpec(weeklyRows);
-    const label = spec.options.plugins.tooltip.callbacks.label({
+    const options = charts.baseOptions({ unit: "کیلوگرم" });
+    const label = options.plugins.tooltip.callbacks.label({
       parsed: { y: 420 },
     });
-    return label.includes("۴۲۰") && label.includes("گرم");
+    return label.includes("۴۲۰") && label.includes("کیلوگرم");
   })(),
 );
 
@@ -404,7 +434,7 @@ check(
     FakeChart.instances = [];
     const chart = charts.mountChart(
       canvasOf("portalChartWeight"),
-      charts.weeklyWeightSpec(weeklyRows),
+      lineSpec(),
     );
     return (
       Boolean(chart) &&
@@ -418,7 +448,7 @@ check(
   "۱۳.۲۳ · mount دوباره ⇒ نمونهٔ قبلی destroy می‌شود (ضد نشتی)",
   (() => {
     const first = FakeChart.instances[0];
-    charts.mountChart(canvasOf("portalChartWeight"), charts.weeklyWeightSpec(weeklyRows));
+    charts.mountChart(canvasOf("portalChartWeight"), lineSpec());
     return (
       first.destroyed === true &&
       FakeChart.instances.length === 2 &&
@@ -429,9 +459,9 @@ check(
 
 check(
   "۱۳.۲۳ · mount با canvas نامعتبر یا spec خالی ⇒ null و بدون استثنا",
-  charts.mountChart(null, charts.weeklyWeightSpec(weeklyRows)) === null &&
+  charts.mountChart(null, lineSpec()) === null &&
     charts.mountChart(canvasOf(), null) === null &&
-    charts.mountChart({ id: "x" }, charts.weeklyWeightSpec(weeklyRows)) === null,
+    charts.mountChart({ id: "x" }, lineSpec()) === null,
 );
 
 check(
@@ -453,8 +483,8 @@ check(
 check(
   "۱۳.۲۳ · destroyChartsIn: همهٔ canvasهای یک ظرف پاک می‌شوند",
   (() => {
-    charts.mountChart(canvasOf("portalDashChart-weight"), charts.weeklyWeightSpec(weeklyRows));
-    charts.mountChart(canvasOf("portalDashChart-feed"), charts.weeklyWeightSpec(weeklyRows));
+    charts.mountChart(canvasOf("portalDashChart-weight"), lineSpec());
+    charts.mountChart(canvasOf("portalDashChart-feed"), lineSpec());
     const root = {
       querySelectorAll: () => [
         { id: "portalDashChart-weight" },
@@ -473,7 +503,7 @@ check(
     FakeChart.instances = [];
     const chart = charts.mountChart(
       canvasOf("portalChartStandards"),
-      charts.weeklyWeightSpec(weeklyRows),
+      lineSpec(),
     );
     const resized = charts.resizeCharts();
     const cleared = charts.destroyAllCharts();
@@ -491,13 +521,13 @@ check(
     const saved = globalThis.window.Chart;
     globalThis.window.Chart = undefined;
     const noLib = charts.hasChartJs();
-    const weekly = charts.renderWeeklyLiveChart(weeklyRows);
+    const weekly = trend.renderTrendLiveChart(trendRows, { indicator: "weight" }, "portalChartWeight");
     const dash = charts.renderDashboardLiveCharts({ flocks: flocksSample }, {});
     const standards = charts.renderStandardsLiveChart(
       { flocks: flocksSample.map((row) => ({ ...row, data: { weighting: [10, 20], target: [12, 22] } })) },
       {},
     );
-    const mounted = charts.mountChartById("portalChartWeight", charts.weeklyWeightSpec(weeklyRows));
+    const mounted = charts.mountChartById("portalChartWeight", lineSpec());
     globalThis.window.Chart = saved;
     return (
       noLib === false &&
@@ -513,7 +543,7 @@ check(
 check(
   "۱۳.۲۳ · با Chart.js: پوستهٔ نمودار هفته/داشبورد/استاندارد ساخته می‌شود",
   (() => {
-    const weekly = charts.renderWeeklyLiveChart(weeklyRows);
+    const weekly = trend.renderTrendLiveChart(trendRows, { indicator: "weight" }, "portalChartWeight");
     const dash = charts.renderDashboardLiveCharts({ flocks: flocksSample }, {});
     return (
       weekly.includes('canvas id="portalChartWeight"') &&
@@ -526,10 +556,10 @@ check(
 );
 
 check(
-  "۱۳.۲۳ · mountWeeklyLiveChart پوستهٔ واقعی صفحه را پر می‌کند",
+  "۱۴.۳ · mountTrendLiveChart پوستهٔ واقعی کارت نمودار را پر می‌کند",
   (() => {
     FakeChart.instances = [];
-    const chart = charts.mountWeeklyLiveChart(weeklyRows);
+    const chart = trend.mountTrendLiveChart(trendRows, { indicator: "weight" }, "portalChartWeight");
     const cleared = charts.destroyAllCharts();
     return Boolean(chart) && chart.spec.type === "line" && cleared === 0;
   })(),
@@ -563,10 +593,13 @@ check(
 );
 
 check(
-  "۱۳.۲۳ · سرویس: نمودار تب هفته‌ها از Chart.js می‌آید و SVG fallback است",
-  /renderWeeklyLiveChart\(items\)/.test(SERVICE) &&
-    /mountWeeklyLiveChart\(items\)/.test(SERVICE) &&
-    /renderWeeklyChart\(items\)/.test(SERVICE) &&
+  "۱۴.۳ · سرویس: نمودار وزن به‌تفکیک گله + fallback SVG چندخطی",
+  /renderTrendLiveChart\(items, state, "portalChartWeight"\)/.test(SERVICE) &&
+    /mountTrendLiveChart\(items, state, "portalChartWeight"\)/.test(SERVICE) &&
+    /renderTrendFallback\(items, state\) \|\| renderWeeklyChart\(items\)/.test(
+      SERVICE,
+    ) &&
+    /renderTrendControls\(items, state\)/.test(SERVICE) &&
     /resizeCharts\(\)/.test(SERVICE),
 );
 

@@ -151,47 +151,51 @@ export const PORTAL_MENUS = [
     icon: "fa-egg",
     key: `${MENU}.hatchery`,
     route: "#/hatchery",
-    panel: "flocks",
-    contentKey: FLOCKS,
+    // ✅ ۱۴.۵ — پنل پیش‌فرض این منو «تعریف گله» است (اولین زیرمنو)
+    //  🔒 کلید محتوا با همان پنل هم‌خوان شد (`FARM`)، وگرنه گارد
+    //     «کلید محتوای مسیر = کلید محتوای پنل اسکیما» می‌شکست.
+    panel: "placements",
+    contentKey: FARM,
     alias: true,
+    // ✅ ۱۴.۵ — ترتیب و عناوین به‌درخواست مشتری:
+    //   تعریف گله → مدیریت هفتگی گله‌ها → پایان دوره گله → ضدعفونی پایان دوره
+    //  🔒 `id`/`route`/`key`/`contentKey` دست‌نخورده‌اند (گاردها و مجوزها
+    //     به همین شناسه‌ها وابسته‌اند؛ فقط ترتیب نمایش و برچسب عوض شده).
     items: [
       {
+        id: "placements",
+        label: "تعریف گله",
+        route: "#/hatchery/placements",
+        panel: "placements",
+        key: `${MENU}.hatchery.placements`,
+        contentKey: FARM,
+      },
+      {
         id: "flocks",
-        label: "گله‌های من",
+        label: "مدیریت هفتگی گله‌ها",
         route: "#/hatchery/flocks",
         panel: "flocks",
         key: `${MENU}.hatchery.flocks`,
         contentKey: FLOCKS,
       },
       {
-        id: "placements",
-        label: "دوره‌های جوجه‌ریزی",
-        route: "#/hatchery/placements",
-        panel: "placements",
-        key: `${MENU}.hatchery.placements`,
-        contentKey: FARM,
+        id: "completion",
+        label: "پایان دوره گله",
+        route: "#/hatchery/completion",
+        panel: "completion",
+        key: `${MENU}.hatchery.completion`,
+        contentKey: COMPLETION,
       },
-      // ⚠️ «ضدعفونی دوره» در ۱۳.۱۷/۱۳.۱۹ همچنان پنل «به‌زودی» دارد:
-      //    hall_hygiene فقط «وضعیت فعلی» هر سالن است، تاریخچهٔ دوره‌ای
-      //    ندارد؛ تا جدول تاریخچه ساخته نشود دادهٔ جعلی نشان نمی‌دهیم.
-      //    (وضعیت فعلی در «مزرعهٔ من → بهداشت» دیده می‌شود.)
+      // ⚠️ «ضدعفونی» فقط «وضعیت فعلی» هر سالن را نشان می‌دهد
+      //    (`hall_hygiene` تاریخچه ندارد)؛ دادهٔ جعلی ساخته نمی‌شود.
       {
         id: "hygiene",
-        label: "ضدعفونی دوره",
+        label: "ضدعفونی پایان دوره",
         route: "#/hatchery/hygiene",
         panel: "hygiene",
         key: `${MENU}.hatchery.hygiene`,
         // ✅ ۱۴.۱ — داده از /portal/farm/options (halls[].hygiene) می‌آید
         contentKey: FARM,
-      },
-      // ✅ ۱۳.۱۹: پنل واقعی — GET /api/portal/completions
-      {
-        id: "completion",
-        label: "پایان دوره",
-        route: "#/hatchery/completion",
-        panel: "completion",
-        key: `${MENU}.hatchery.completion`,
-        contentKey: COMPLETION,
       },
     ],
   },
@@ -223,7 +227,8 @@ export const PORTAL_MENUS = [
         panel: "weeks",
         key: `${MENU}.weekly.trend`,
         contentKey: WEEKS,
-        anchor: "portalWeekTrendSection",
+        // ✅ ۱۴.۳ — کارت دوم حذف شد؛ روند وزن داخل همان کارت نمودار است
+        anchor: "portalChartSection",
       },
     ],
   },
