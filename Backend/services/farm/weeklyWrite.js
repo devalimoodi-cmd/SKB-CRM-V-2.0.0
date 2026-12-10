@@ -163,12 +163,56 @@ const formatWeeklyRecord = (row) => {
 };
 
 // ============================================
+// ✅ ۱۴.۲ — دان: یکی از دو فیلد کافی است (روزانه ↔ هفتگی)
+// ------------------------------------------------------------
+//  قاعدهٔ محصول: کاربر فقط یکی را پر می‌کند و دیگری خودکار ساخته
+//  می‌شود (هفتگی = روزانه × ۷ / روزانه = هفتگی ÷ ۷).
+//  🔒 چرا در هستهٔ نوشتن و نه در کنترلر پورتال؟ چون فرم کارشناس هم
+//     همان قاعده را دارد؛ این‌جا «یک منبع» می‌ماند و نسخهٔ دوم
+//     ساخته نمی‌شود. اگر هر دو مقدار آمده باشند، دست‌نخورده می‌مانند
+//     و همان بررسی سازگاری (≈۷ برابر) در validations/weeklyValidation
+//     اجرا می‌شود.
+// ============================================
+const FEED_FIELDS = {
+  daily: "daily_feed_intake",
+  weekly: "weekly_feed_intake",
+};
+
+const roundAmount = (value) => Math.round(Number(value) * 100) / 100;
+
+const feedAmountOf = (value) => {
+  if (value === null || value === undefined) return null;
+  const raw = String(value).trim();
+  if (!raw) return null;
+  const parsed = Number(raw.replace(/[٫,]/g, "."));
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+const normalizeFeedPair = (data = {}) => {
+  const out = { ...(data || {}) };
+  const daily = feedAmountOf(out[FEED_FIELDS.daily]);
+  const weekly = feedAmountOf(out[FEED_FIELDS.weekly]);
+  const hasDaily = daily !== null && daily >= 0;
+  const hasWeekly = weekly !== null && weekly >= 0;
+
+  if (hasDaily && !hasWeekly && daily > 0) {
+    out[FEED_FIELDS.weekly] = roundAmount(daily * 7);
+  } else if (hasWeekly && !hasDaily && weekly > 0) {
+    out[FEED_FIELDS.daily] = roundAmount(weekly / 7);
+  }
+
+  return out;
+};
+
+// ============================================
 // ثبت اطلاعات هفتگی
 // ------------------------------------------------------------
 //  خروجی: { record } — record شکل فرمت‌شده دارد
 // ============================================
 const createWeekly = async (body = {}, { transaction = null } = {}) => {
-  const validation = validateWeeklyData(body);
+  // ✅ ۱۴.۲ — مشتق‌سازی دان روزانه/هفتگی پیش از اعتبارسنجی و نوشتن
+  const data = normalizeFeedPair(body);
+  const validation = validateWeeklyData(data);
   if (!validation.isValid) {
     failValidation(validation, "اطلاعات هفتگی معتبر نیست");
   }
@@ -189,7 +233,8 @@ const createWeekly = async (body = {}, { transaction = null } = {}) => {
     weekly_mortality,
     blackout_hours,
     additional_notes,
-  } = body;
+  } = data;
+
 
   // گلهٔ فعال (پیام‌های قبلی)
   await checkFlockIsActive(chick_placement_id, transaction);
@@ -291,6 +336,24 @@ const updateWeekly = async (weeklyId, body = {}, { transaction = null } = {}) =>
     if (body[field] !== undefined) updateData[field] = body[field];
   }
 
+  // ✅ ۱۴.۲ — اگر فقط یکی از دو فیلد دان فرستاده شده، دیگری از همان مشتق می‌شود
+  //  (مقدار قبلیِ طرف مقابل بازنویسی می‌شود تا هر دو هم‌خوان بمانند).
+  {
+    const hasDaily = updateData[FEED_FIELDS.daily] !== undefined;
+    const hasWeekly = updateData[FEED_FIELDS.weekly] !== undefined;
+    if (hasDaily && !hasWeekly) {
+      const daily = feedAmountOf(updateData[FEED_FIELDS.daily]);
+      if (daily !== null && daily > 0) {
+        updateData[FEED_FIELDS.weekly] = roundAmount(daily * 7);
+      }
+    } else if (hasWeekly && !hasDaily) {
+      const weekly = feedAmountOf(updateData[FEED_FIELDS.weekly]);
+      if (weekly !== null && weekly > 0) {
+        updateData[FEED_FIELDS.daily] = roundAmount(weekly / 7);
+      }
+    }
+  }
+
   // اعتبارسنجی دادهٔ ترکیبی (رکورد فعلی + تغییرات جدید)
   const merged = { ...record.toJSON(), ...updateData };
   const validation = validateWeeklyData(merged);
@@ -366,6 +429,10 @@ const withDashboardInvalidation = (fn) => async (...args) => {
 module.exports = {
   WEEKLY_ITEM_GROUPS,
   WEEKLY_UPDATE_FIELDS,
+  // ✅ ۱۴.۲ — مشتق‌سازی «دان روزانه ↔ دان هفتگی» (یک منبع برای پورتال/کارشناس/تست)
+  FEED_FIELDS,
+  feedAmountOf,
+  normalizeFeedPair,
   checkFlockIsActive,
   checkDuplicateWeek,
   checkWeekOrder,

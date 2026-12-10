@@ -734,12 +734,12 @@
                                 <div>
                                     <h3 class="prq-title">
                                         <i class="fas fa-clipboard-check"></i>
-                                        درخواست‌های پورتال مشتریان
+                                        صف درخواست‌های قدیمی (پورتال)
                                     </h3>
                                     <p class="prq-sub">
-                                        مشتری از پورتال «درخواست» ثبت واحد/سالن/جوجه‌ریزی می‌فرستد؛
-                                        تا تأیید شما هیچ داده‌ای در سیستم ساخته نمی‌شود.
-                                        می‌توانید مقادیر را پیش از تأیید اصلاح کنید.
+                                        از موج ۱۴.۲ نوشتن‌های پورتال <strong>بی‌درنگ</strong> ثبت می‌شوند؛
+                                        این صف فقط ردیف‌های <em>در انتظار</em> قبل از این موج را نشان می‌دهد.
+                                        برای دیدن ثبت‌های تازه از «لاگ ثبت مشتریان» پایین استفاده کنید.
                                     </p>
                                 </div>
                                 <div class="prq-filters">
@@ -771,6 +771,60 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- ✅ ۱۴.۲ — «لاگ ثبت مشتریان»
+                             از این موج نوشتن‌های پورتال بی‌درنگ اعمال می‌شوند؛ صف بالا
+                             فقط ردیف‌های قدیمی (pending) را دارد و این بخش جای «دیدن
+                             ثبت مشتری» است. کلید محتوا: portal.requests.logs -->
+                        <div class="prq-card" id="portalLogsCard">
+                            <div class="prq-header">
+                                <div>
+                                    <h3 class="prq-title">
+                                        <i class="fas fa-list-check"></i>
+                                        لاگ ثبت مشتریان
+                                        <span class="prq-badge prq-badge--muted" id="portalLogsCount">—</span>
+                                    </h3>
+                                    <p class="prq-sub">
+                                        هر مشتری برای هر گله/سالن/هفته چه ثبت کرده است؛
+                                        ثبت‌ها بی‌درنگ اعمال شده‌اند و این بخش فقط برای مشاهده و پیگیری است.
+                                    </p>
+                                </div>
+                                <div class="prq-filters">
+                                    <select id="plogTypeFilter" class="prq-select" aria-label="فیلتر نوع ثبت">
+                                        <option value="" selected>همهٔ انواع</option>
+                                        <option value="unit_create">ثبت واحد</option>
+                                        <option value="hall_create">ثبت سالن</option>
+                                        <option value="placement_create">ثبت جوجه‌ریزی</option>
+                                        <option value="weekly_create">ثبت هفته</option>
+                                        <option value="weekly_update">ویرایش هفته</option>
+                                        <option value="hall_physical_save">اطلاعات فیزیکی سالن</option>
+                                        <option value="hall_system_save">سیستم‌های سالن</option>
+                                        <option value="hall_water_feed_save">آب‌خوری/دان‌خوری</option>
+                                        <option value="hall_hygiene_save">بهداشت سالن</option>
+                                        <option value="completion_submit">پایان دوره</option>
+                                    </select>
+                                    <select id="plogAutoFilter" class="prq-select" aria-label="مسیر ثبت">
+                                        <option value="" selected>همهٔ مسیرها</option>
+                                        <option value="true">ثبت خودکار مشتری</option>
+                                        <option value="false">تأیید کارشناس (قدیمی)</option>
+                                    </select>
+                                    <input id="plogFromInput" class="prq-input" type="date" aria-label="از تاریخ">
+                                    <input id="plogToInput" class="prq-input" type="date" aria-label="تا تاریخ">
+                                    <input id="plogSearchInput" class="prq-input" type="search"
+                                        placeholder="جست‌وجو: نام/کد مشتری" aria-label="جست‌وجو">
+                                    <button type="button" class="prq-btn" id="plogRefreshBtn">
+                                        <i class="fas fa-rotate-right"></i> به‌روزرسانی
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="portalLogsBody" class="prq-body">
+                                <div class="prq-empty">
+                                    <i class="fas fa-list-check" style="font-size:26px;"></i>
+                                    <p>در حال بارگذاری لاگ ثبت مشتریان…</p>
+                                </div>
+                            </div>
+                        </div>
+
 
                         <!-- مودال بازبینی (بدون <form>؛ دکمه‌های type="button") -->
                         <div class="prq-modal" id="portalRequestsModal" aria-hidden="true" role="dialog"

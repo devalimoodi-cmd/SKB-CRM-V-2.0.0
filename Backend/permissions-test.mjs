@@ -52,7 +52,9 @@ check(
   // ✅ فاز ۱۴.۰: ۳ کلید «محتوای سایت» (view/edit + منوی admin.menu.content)
   //    و یک گروه تازه («پنل مدیریت — محتوای سایت»)
   //    ⇒ ۲۲۵ + ۳ = ۲۲۸ کلید و ۱۸ + ۱ = ۱۹ گروه
-  catalog.TOTAL_PERMISSIONS === 228 && catalog.PERMISSION_GROUPS.length === 19,
+  // ✅ موج ۱۴.۲: ۱ کلید «لاگ ثبت مشتریان» (portal.requests.logs)
+  //    ⇒ ۲۲۸ + ۱ = ۲۲۹ کلید؛ همان ۱۹ گروه (گروه «درخواست‌های پورتال»)
+  catalog.TOTAL_PERMISSIONS === 229 && catalog.PERMISSION_GROUPS.length === 19,
   `keys=${catalog.TOTAL_PERMISSIONS} groups=${catalog.PERMISSION_GROUPS.length}`,
 );
 

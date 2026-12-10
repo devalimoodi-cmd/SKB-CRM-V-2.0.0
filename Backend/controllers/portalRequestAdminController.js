@@ -211,12 +211,66 @@ const rejectRequest = async (req, res) => {
   }
 };
 
+// ============================================
+// GET /api/portal-requests/logs      — ✅ ۱۴.۲
+// ------------------------------------------------------------
+//  فیلترها: customer_id یا search (نام/کد/نام واحد) · type ·
+//  auto_applied (true/false) · from/to (ISO) · page/limit.
+//  🔒 خروجی فقط نمای «لاگ» است؛ هیچ نوشتنی در این مسیر نیست.
+// ============================================
+const listLogs = async (req, res) => {
+  try {
+    const { page, limit, offset } = parsePagination(req.query, {
+      defaultLimit: 20,
+      maxLimit: 50,
+    });
+
+    const rawAuto = String(req.query.auto_applied ?? "").trim().toLowerCase();
+    const autoApplied =
+      rawAuto === "true" || rawAuto === "1"
+        ? true
+        : rawAuto === "false" || rawAuto === "0"
+          ? false
+          : null;
+
+    const { items, count } = await service.listLogs({
+      customerId: req.query.customer_id || null,
+      type: normalizeTypeFilter(req.query.type),
+      autoApplied,
+      search: req.query.search || "",
+      from: req.query.from || null,
+      to: req.query.to || null,
+      limit,
+      offset,
+    });
+
+    return successResponse(
+      res,
+      {
+        items,
+        pagination: {
+          page,
+          limit,
+          total: count,
+          pages: Math.max(1, Math.ceil(count / limit)),
+        },
+        meta: filtersMeta(),
+      },
+      "لاگ ثبت مشتریان",
+    );
+  } catch (error) {
+    return failure(res, error, "خطا در دریافت لاگ ثبت مشتریان");
+  }
+};
+
 module.exports = {
   listRequests,
   getPendingCount,
   getRequest,
   // ✅ ۱۳.۱۶: دیکشنری‌های فقط-خواندنی صف (نام‌دار کردن payload)
   getDictionaries,
+  // ✅ ۱۴.۲: لاگ ثبت مشتریان (بدون صف تأیید)
+  listLogs,
   approveRequest,
   rejectRequest,
 };

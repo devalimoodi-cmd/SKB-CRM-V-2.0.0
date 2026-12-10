@@ -273,6 +273,8 @@ export const API_CONSTANTS = {
       // ✅ ۱۳.۱۶ — دیکشنری فقط-خواندنی برای نام‌دار کردن payload در صف
       //  🔒 پشت portal.requests.view؛ هیچ دادهٔ مشتری برنمی‌گرداند.
       DICTIONARIES: "/portal-requests/dictionaries",
+      // ✅ ۱۴.۲ — «لاگ ثبت مشتریان» (بدون صف تأیید؛ کلید portal.requests.logs)
+      LOGS: "/portal-requests/logs",
       DETAIL: (id) => `/portal-requests/${id}`,
       APPROVE: (id) => `/portal-requests/${id}/approve`,
       REJECT: (id) => `/portal-requests/${id}/reject`,

@@ -306,11 +306,20 @@ const WEEKLY_FIELDS = () => [
     max: 10,
     step: "any",
   }),
-  num("daily_feed_intake", "دان روزانه (کیلوگرم)", { min: 0, step: "any" }),
+  // ✅ ۱۴.۲ — «یکی از این دو کافی است»:
+  //   پر کردن هر کدام، دیگری را خودکار می‌سازد و قفل می‌کند
+  //   (هفتگی = روزانه × ۷ / روزانه = هفتگی ÷ ۷).
+  num("daily_feed_intake", "دان روزانه (کیلوگرم)", {
+    min: 0,
+    step: "any",
+    feedPair: "daily",
+    hint: "با پر کردن دان هفتگی، خودکار محاسبه می‌شود (÷۷)",
+  }),
   num("weekly_feed_intake", "دان هفتگی (کیلوگرم)", {
     min: 0,
     step: "any",
-    hint: "تقریباً ۷ برابر دان روزانه است",
+    feedPair: "weekly",
+    hint: "با پر کردن دان روزانه، خودکار محاسبه می‌شود (×۷) — فقط یکی را وارد کنید",
   }),
   num("blackout_hours", "ساعت خاموشی", { min: 0, max: 24, step: "any" }),
   multi("disease_ids", "بیماری‌ها", "diseases"),
@@ -362,13 +371,25 @@ export const FARM_FORM_SPEC = {
   ],
 
   // ---------- سالن ----------
+  // ✅ ۱۴.۲ — نام و شمارهٔ سالن **خودکار و بسته** است:
+  //   نام = «سالن A - <نام واحد>» و شماره = شمارهٔ بعدی همان واحد.
+  //   هر دو از پاسخ سرور (units[].next_hall_name / next_hall_number)
+  //   پیش‌پر می‌شوند و هرگز به payload نمی‌روند (payload: false).
   hall_create: [
     unitSelect(),
-    text("hall_name", "نام سالن", { required: true, maxLength: 100 }),
-    text("hall_number", "شمارهٔ سالن (خالی = خودکار)", {
-      maxLength: 50,
-      hint: "اگر خالی بماند، سرور شمارهٔ بعدی را می‌سازد",
-    }),
+    {
+      key: "hall_name",
+      label: "نام سالن (خودکار)",
+      type: "static",
+      payload: false,
+      hint: "به ترتیب ساخته می‌شود: سالن A، سالن B، … به‌همراه نام واحد",
+    },
+    {
+      key: "hall_number",
+      label: "شمارهٔ سالن (خودکار)",
+      type: "static",
+      payload: false,
+    },
     num("nominal_capacity", "ظرفیت اسمی (قطعه)", { min: 0, step: 1 }),
     num("altitude_above_sea", "ارتفاع از سطح دریا (متر)", { step: "any" }),
     dict("hall_type_id", "نوع سالن", "hall_types"),
@@ -378,8 +399,20 @@ export const FARM_FORM_SPEC = {
   ],
   hall_update: [
     hallSelect(),
-    text("hall_name", "نام سالن", { required: true, maxLength: 100 }),
-    text("hall_number", "شمارهٔ سالن", { maxLength: 50 }),
+    // ✅ ۱۴.۲ — نام/شماره دست کاربر نیست (قاعدهٔ نام‌گذاری خودکار حفظ شود)
+    {
+      key: "hall_name",
+      label: "نام سالن (خودکار)",
+      type: "static",
+      payload: false,
+      hint: "با تغییر نام واحد، خودکار به‌روز می‌شود",
+    },
+    {
+      key: "hall_number",
+      label: "شمارهٔ سالن (خودکار)",
+      type: "static",
+      payload: false,
+    },
     num("nominal_capacity", "ظرفیت اسمی (قطعه)", { min: 0, step: 1 }),
     num("altitude_above_sea", "ارتفاع از سطح دریا (متر)", { step: "any" }),
     dict("hall_type_id", "نوع سالن", "hall_types"),

@@ -791,9 +791,10 @@ check(
   // ✅ موج ۱۳.۱۹: ۲ کلید «پایان دوره» و «گزارش تفصیلی» (۲۲۵ ⇒ ۲۲۷)
   // ⚠️ موج ۱۳.۲۱: ۴ کلید منوی حذف‌شده − ۲ کلید تازهٔ «تیکت» ⇒ ۲۲۵
   // ✅ فاز ۱۴.۰: ۳ کلید «محتوای سایت» + یک گروه (۲۲۵ ⇒ ۲۲۸ / ۱۹)
-  catalog.TOTAL_PERMISSIONS === 228 &&
+  // ✅ موج ۱۴.۲: ۱ کلید «لاگ ثبت مشتریان» (۲۲۸ ⇒ ۲۲۹ / همان ۱۹)
+  catalog.TOTAL_PERMISSIONS === 229 &&
     catalog.PERMISSION_GROUPS.length === 19 &&
-    /TOTAL_PERMISSIONS === 228 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
+    /TOTAL_PERMISSIONS === 229 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
       SRC.permissionsTest,
     ),
   `keys=${catalog.TOTAL_PERMISSIONS} groups=${catalog.PERMISSION_GROUPS.length}`,
@@ -3028,7 +3029,9 @@ check(
       plan.week_number === 3 &&
       plan.week_start_date === "2026-03-15" &&
       plan.week_end_date === "2026-03-21" &&
-      plan.flock_age_days === 15 &&
+      // ✅ ۱۴.۲ — سن از «پایان هفته» می‌آید (هم‌فرمول weekScheduleFor سرور):
+      //  daysBetween(2026-03-01, 2026-03-21) + 1 = 21
+      plan.flock_age_days === 21 &&
       farmWeeks.isoDateOf("2026-01-01T00:00:00.000Z") === "2026-01-01" &&
       farmWeeks.weeklyDateError({ week_start_date: "2026-01-01", week_end_date: "2026-01-07" }) === "" &&
       farmWeeks.weeklyDateError({ week_start_date: "2026-01-10", week_end_date: "2026-01-05" }).length > 0 &&
@@ -3117,11 +3120,13 @@ check(
 );
 
 check(
-  "۱۳.۱۶ · متادیتا دقیقاً کلیدهای سفید ۱۸ نوع را می‌پوشاند (۷۲ کلید)",
+  "۱۳.۱۶ · متادیتا دقیقاً کلیدهای سفید همهٔ نوع‌ها را می‌پوشاند (۷۰ کلید)",
   // 🔒 جاافتادگی = نمایش کلید خام به کاربر ⇒ شکست گارد
+  // ✅ ۱۴.۲ — hall_name/hall_number از payload حذف شدند (سرور می‌سازد)
+  //  ⇒ ۷۲ − ۲ = ۷۰ کلید
   metaKeyUnion.join(",") === specKeyUnion.join(",") &&
-    metaKeyUnion.length === 72 &&
-    specKeyUnion.length === 72 &&
+    metaKeyUnion.length === 70 &&
+    specKeyUnion.length === 70 &&
     metaKeyUnion.every(
       (key) =>
         payloadRules.PAYLOAD_FIELD_META[key].label &&

@@ -481,9 +481,9 @@ check(
 
 const sitePerms = ["site.content.view", "site.content.edit", "admin.menu.content"];
 check(
-  "۱۴.۰ · مجوزها: سه کلید تازه + ۲۲۸ کلید و ۱۹ گروه در کاتالوگ",
+  "۱۴.۰ · مجوزها: سه کلید تازه + ۲۲۹ کلید و ۱۹ گروه در کاتالوگ",
   sitePerms.every((key) => catalog.PERMISSION_KEYS.includes(key)) &&
-    catalog.TOTAL_PERMISSIONS === 228 &&
+    catalog.TOTAL_PERMISSIONS === 229 &&
     catalog.PERMISSION_GROUPS.length === 19,
   `keys=${catalog.TOTAL_PERMISSIONS} groups=${catalog.PERMISSION_GROUPS.length}`,
 );

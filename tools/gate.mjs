@@ -76,6 +76,8 @@ const STEPS = [
   // behavioral smoke test over Chrome/CDP; self-skips when Chrome is absent
   'test:portal-smoke',
   'test:portal-tickets',
+  // ✅ ۱۴.۲ — ثبت بی‌درنگ + تقویم گله + لاگ ثبت مشتریان
+  'test:portal:wave142',
   'test:registration',
   'test:api-base',
   'test:pwa',

@@ -605,6 +605,12 @@ Backend/private/portal_documents/customer_<customerId>/doc_<ts>_<rand>.<ext>
 
 ## درخواست‌های فارم: درخواست مشتری + تأیید کارشناس (موج ۱۳.۱۱)
 
+> ⚠️ **موج ۱۴.۲ این الگو را بازنشسته کرد**: از این موج هر ۱۹ نوع نوشتن
+> پورتال **بی‌درنگ** اعمال می‌شوند (`auto_applied = true`,
+> `reviewed_by = NULL`) و کارشناس/مدیر فقط «لاگ ثبت مشتریان» را می‌بیند.
+> ستون‌های صف (`pending`/`approve`/`reject`) فقط برای ردیف‌های **قبل از**
+> این موج باقی مانده‌اند.
+
 مشتری از پورتال **درخواست** ثبت واحد/سالن/جوجه‌ریزی می‌فرستد. تا تأیید کارشناس
 هیچ ردیفی در `units`/`halls`/`chick_placements` ساخته نمی‌شود (الگوی ب).
 
@@ -631,6 +637,7 @@ Backend/private/portal_documents/customer_<customerId>/doc_<ts>_<rand>.<ext>
 | `GET` | `/api/portal-requests` | `portal.requests.view` (فیلتر status/type/search + صفحه‌بندی) |
 | `GET` | `/api/portal-requests/pending-count` | `portal.requests.view` |
 | `GET` | `/api/portal-requests/:id` | `portal.requests.view` |
+| `GET` | `/api/portal-requests/logs` | `portal.requests.logs` (✅ ۱۴.۲ — لاگ ثبت مشتریان؛ فیلتر customer/search/type/auto_applied/from/to) |
 | `POST` | `/api/portal-requests/:id/approve` | `portal.requests.review` (`payload` اختیاری = اصلاح پیش از تأیید) |
 | `POST` | `/api/portal-requests/:id/reject` | `portal.requests.review` (دلیل ۳..۳۰۰ اجباری) |
 

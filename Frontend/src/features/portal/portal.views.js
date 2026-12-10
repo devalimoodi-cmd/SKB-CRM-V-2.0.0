@@ -57,6 +57,7 @@ import {
 import {
   farmActionButton,
   hallRow,
+  unitFlockChips,
   unitMetaRows,
 } from "./portal.views.farm.parts.js";
 
@@ -248,7 +249,7 @@ export const renderUnitsView = (units, options = {}) => {
           ].join("")
         : "";
 
-      const body = `${unitMetaRows(unit.raw)}${
+      const body = `${unitFlockChips(unit.raw)}${unitMetaRows(unit.raw)}${
         unit.halls.length
           ? `<ul class="portal-acc__rows">${unit.halls
               .map((hall) => hallRow(hall, canWrite))
@@ -423,11 +424,22 @@ export const renderHallsAccordion = ({
       </div>`;
     }
 
+    const detailDone =
+      hall.details_count === undefined || hall.details_count === null
+        ? null
+        : Number(hall.details_count);
+    const badge =
+      detailDone === null
+        ? allowed.length
+          ? `${allowed.length} بخش`
+          : ""
+        : `${detailDone} از ۴ بخش ثبت‌شده`;
+
     return treeAccordion({
       id: `hall-${hallId}`,
       title: hall.hall_name || hall.name || "سالن بدون نام",
       subtitle: hall.unit_name ? `واحد: ${hall.unit_name}` : "",
-      badge: allowed.length ? `${allowed.length} بخش` : "",
+      badge,
       actions,
       body,
       level: 1,

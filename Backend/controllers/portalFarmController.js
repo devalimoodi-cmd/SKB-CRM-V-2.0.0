@@ -167,13 +167,22 @@ const createMyRequest = async (req, res) => {
       userAgent: req.get ? req.get("user-agent") : null,
     });
 
+    const view = customerRequestView(request);
+    // ✅ ۱۴.۲ — ثبت بی‌درنگ: پاسخ می‌گوید همین حالا اعمال شد یا (در مسیر
+    // قدیمی/انواع آیندهٔ صف) در انتظار تأیید است.
+    const applied = Boolean(view.auto_applied);
+
     return successResponse(
       res,
       {
-        request: customerRequestView(request),
+        request: view,
+        applied,
+        summary: view.result_summary || null,
         meta: uiMeta(await service.countsOf(customerId)),
       },
-      "درخواست شما ثبت شد و پس از تأیید کارشناس اعمال می‌شود",
+      applied
+        ? view.result_summary || "اطلاعات شما ثبت شد"
+        : "درخواست شما ثبت شد و پس از تأیید کارشناس اعمال می‌شود",
       201,
     );
   } catch (error) {

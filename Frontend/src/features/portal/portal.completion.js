@@ -98,8 +98,8 @@ const renderForm = ({
   return `<section class="portal-completion__card" data-completion-form>
     <div class="portal-completion__head">
       <i class="fas fa-flag-checkered" aria-hidden="true"></i>
-      <h3>ثبت درخواست پایان دوره</h3>
-      <span class="portal-chip">پس از تأیید کارشناس اعمال می‌شود</span>
+      <h3>ثبت پایان دوره</h3>
+      <span class="portal-chip">بی‌درنگ ثبت و برای کارشناس لاگ می‌شود</span>
     </div>
     <div class="portal-completion__grid">
       ${field("completionFlock", "گلهٔ فعال", `<select id="completionFlock" data-completion-field="flock_id" data-completion-flock>${flockOptions}</select>`)}
@@ -156,7 +156,7 @@ const renderForm = ({
     </div>
     <div class="portal-completion__actions">
       <button type="button" class="portal-btn portal-btn--primary" data-completion-submit>
-        <i class="fas fa-paper-plane" aria-hidden="true"></i> ثبت درخواست پایان دوره
+        <i class="fas fa-paper-plane" aria-hidden="true"></i> ثبت پایان دوره
       </button>
       <span class="portal-completion__hint">FCR سیستمی: ${formatFcrFa(summary.system_fcr)} · تلفات: ${faNumber(summary.total_mortality)}</span>
     </div>
@@ -390,9 +390,9 @@ export const portalCompletionMixin = {
     try {
       await portalApi.createFarmRequest("completion_submit", payload);
       notificationService.notifyOnce({
-        key: "portal-completion-request-sent",
+        key: "portal-completion-saved",
         message:
-          "✅ درخواست پایان دوره ثبت شد؛ پس از تأیید کارشناس اعمال می‌شود",
+          "✅ پایان دوره ثبت شد و در سیستم اعمال شد",
         type: "success",
         cooldownMs: 10000,
       });

@@ -1031,6 +1031,17 @@ class AdminPanelService {
         console.warn("⚠️ portalRequestsManager در دسترس نیست");
         notificationService.error("ماژول درخواست‌های پورتال یافت نشد");
       }
+
+      // ✅ ۱۴.۲ — «لاگ ثبت مشتریان» (جایگزین صف تأیید برای ثبت‌های تازه)
+      //  🔒 مستقل از صف: اگر کاربر کلید portal.requests.logs را نداشته
+      //     باشد، خودِ ماژول پیام «دسترسی ندارید» نشان می‌دهد و سرور هم
+      //     مستقل ۴۰۳ می‌دهد.
+      if (!window.portalLogsManager) {
+        await import("../portal-requests/portal-requests.logs.js");
+      }
+      if (window.portalLogsManager) {
+        await window.portalLogsManager.init({ permissionService });
+      }
     } catch (error) {
       console.error("❌ Error initializing portal-requests manager:", error);
       notificationService.error("خطا در راه‌اندازی صف درخواست‌های پورتال");

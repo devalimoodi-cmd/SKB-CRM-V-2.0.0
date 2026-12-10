@@ -49,8 +49,14 @@ const daysBetween = (fromIso, toIso) => {
 };
 
 // برنامهٔ هفتهٔ بعدی: شماره + بازهٔ ۷ روزه + سن گله
-//  • ورودی: دوره (placement_date/chick_age_on_arrival) + هفته‌های ثبت‌شده
-//  • خروجی: { week_number, week_start_date, week_end_date, flock_age_days }
+// ------------------------------------------------------------
+//  ✅ ۱۴.۲ — این تابع آینهٔ دقیق `services/farm/weekSchedule.js` است:
+//    start = placement_date + (n - 1) * 7
+//    end   = start + 6  (برای هفتهٔ جاری تا امروز بریده می‌شود)
+//    age   = daysBetween(placement_date, end) + 1
+//  ⚠️ پیش از این سن با «شروع هفته + سن ورود» حساب می‌شد و با عددی که
+//     سرور ذخیره می‌کرد یکی نبود (کاربر ۱ می‌دید، سرور ۷ می‌نوشت).
+// ============================================
 export const weekPlanFor = ({ placement = {}, weeks = [], today = null } = {}) => {
   const rows = Array.isArray(weeks) ? weeks : [];
 
@@ -59,23 +65,16 @@ export const weekPlanFor = ({ placement = {}, weeks = [], today = null } = {}) =
     .filter((value) => Number.isInteger(value) && value > 0);
   const weekNumber = numbers.length ? Math.max(...numbers) + 1 : 1;
 
-  const lastEnd = rows.reduce((latest, row) => {
-    const value = isoDateOf(row && row.week_end_date);
-    if (!value) return latest;
-    return !latest || value > latest ? value : latest;
-  }, "");
-
   const placementDate = isoDateOf(placement.placement_date);
-  const fallback = isoDateOf(today) || isoDateOf(new Date());
-  const start = lastEnd ? addDays(lastEnd, 1) : placementDate || fallback;
-  const end = addDays(start, 6);
+  const todayIso = isoDateOf(today) || isoDateOf(new Date());
+  const base = placementDate || todayIso;
+  const start = addDays(base, (weekNumber - 1) * 7);
+  const naturalEnd = addDays(start, 6);
+  const end = naturalEnd && naturalEnd > todayIso ? todayIso : naturalEnd;
 
-  const ageFromPlacement = placementDate ? daysBetween(placementDate, start) : null;
-  const ageAtArrival = Number(placement.chick_age_on_arrival) || 0;
-  const flockAge = Math.max(
-    0,
-    (ageFromPlacement === null ? 0 : ageFromPlacement) + ageAtArrival,
-  );
+  const ageFromPlacement = placementDate ? daysBetween(placementDate, end) : null;
+  const flockAge =
+    ageFromPlacement === null ? null : Math.max(1, ageFromPlacement + 1);
 
   return {
     week_number: weekNumber,

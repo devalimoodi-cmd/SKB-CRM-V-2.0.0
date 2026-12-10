@@ -24,6 +24,7 @@
     "test:portal-completion": "node portal-completion-test.mjs",
     "test:portal-schema": "node portal-schema-test.mjs",
     "test:portal-tickets": "node portal-tickets-test.mjs",
+    "test:portal-wave142": "node portal-wave-14-2-test.mjs",
     "test:cors": "node cors-config-test.mjs",
     "test:farm-write": "node farm-write-test.mjs",
     "test:presence:e2e": "node presence-e2e-test.mjs",

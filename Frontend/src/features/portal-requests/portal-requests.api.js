@@ -53,6 +53,30 @@ export const portalRequestsApi = {
     );
   },
 
+  // ✅ ۱۴.۲ — «لاگ ثبت مشتریان» (فقط خواندن؛ کلید portal.requests.logs)
+  //  🔒 ورودی‌ها فیلتر متنی/تاریخی‌اند؛ هیچ شناسهٔ ردیفی از URL نمی‌آید.
+  async logs({
+    page = 1,
+    limit = 20,
+    search = "",
+    type = "",
+    autoApplied = "",
+    from = "",
+    to = "",
+  } = {}) {
+    const params = {
+      page: Math.max(1, parseInt(page, 10) || 1),
+      limit: Math.min(Math.max(1, parseInt(limit, 10) || 20), 50),
+    };
+    const term = String(search ?? "").trim();
+    if (term) params.search = term.slice(0, 60);
+    if (type) params.type = String(type);
+    if (String(autoApplied ?? "") !== "") params.auto_applied = String(autoApplied);
+    if (from) params.from = String(from).slice(0, 10);
+    if (to) params.to = String(to).slice(0, 10);
+    return apiService.get(API_CONSTANTS.ENDPOINTS.PORTAL_REQUESTS.LOGS, params);
+  },
+
   // تأیید: بدنهٔ اختیاری payload = مقادیر اصلاح‌شدهٔ کارشناس
   async approve(id, payload = null) {
     const body = payload && typeof payload === "object" ? { payload } : {};

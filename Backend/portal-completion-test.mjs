@@ -451,8 +451,8 @@ check(
 );
 
 check(
-  "۱۴.۰ · کاتالوگ: ۲۲۸ کلید و ۱۹ گروه (۳ کلید «محتوای سایت» + یک گروه)",
-  catalog.TOTAL_PERMISSIONS === 228 &&
+  "۱۴.۲ · کاتالوگ: ۲۲۹ کلید و ۱۹ گروه (۳ کلید «محتوای سایت» + «لاگ ثبت مشتریان»)",
+  catalog.TOTAL_PERMISSIONS === 229 &&
     catalog.PERMISSION_GROUPS.length === 19 &&
     catalog.PERMISSIONS["customer.portal.completion"].group === "portal" &&
     catalog.PERMISSIONS["customer.portal.completion.report"].group === "portal",
@@ -477,8 +477,8 @@ check(
 );
 
 check(
-  "۱۴.۰ · permissions-test: انتظار ۲۲۸ کلید و ۱۹ گروه به‌روز شده است",
-  /TOTAL_PERMISSIONS === 228 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
+  "۱۴.۲ · permissions-test: انتظار ۲۲۹ کلید و ۱۹ گروه به‌روز شده است",
+  /TOTAL_PERMISSIONS === 229 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
     read(FILES.permissionsTest),
   ),
 );

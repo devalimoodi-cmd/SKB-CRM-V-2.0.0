@@ -61,9 +61,24 @@ const UNIT_UPDATE_FIELDS = [
   "unit_status_id",
 ];
 
+// حرف سالن: A..Z و سپس AA, AB … (تا ۹۹ سالن، بدون کاراکتر غیرحرفی)
+//  ✅ ۱۴.۲ — پیش از این `String.fromCharCode(65 + index)` بود و از سالن
+//  ۲۷ به بعد کاراکترهایی مثل «[» تولید می‌کرد.
+const hallLetter = (index) => {
+  const position = Number(index);
+  if (!Number.isInteger(position) || position < 0) return "A";
+  let rest = position;
+  let label = "";
+  do {
+    label = String.fromCharCode(65 + (rest % 26)) + label;
+    rest = Math.floor(rest / 26) - 1;
+  } while (rest >= 0);
+  return label;
+};
+
 // نام خودکار سالن: «سالن A - <نام واحد>»
 const autoHallName = (index, unitName) =>
-  `سالن ${String.fromCharCode(65 + index)} - ${unitName}`;
+  `سالن ${hallLetter(index)} - ${unitName}`;
 
 // ترتیب پایدار سالن‌ها برای بازتولید نام (شمارهٔ عددی → hall_order → id)
 const orderHallsForNaming = (halls = []) =>
@@ -426,6 +441,7 @@ const deleteUnit = async (
 module.exports = {
   UNIT_UPDATE_FIELDS,
   autoHallName,
+  hallLetter,
   orderHallsForNaming,
   createUnit,
   updateUnit,

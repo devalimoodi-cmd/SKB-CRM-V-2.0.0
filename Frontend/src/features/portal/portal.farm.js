@@ -24,7 +24,6 @@ import {
   portalApi,
   FARM_REQUEST_TYPES,
   FARM_STATUS_KEYS,
-  FARM_LIMITS,
 } from "./portal.api.js";
 import {
   FARM_DEFAULT_TYPE,
@@ -452,11 +451,15 @@ export const portalFarmMixin = {
     });
 
     // محاسبهٔ خودکار مساحت سالن از طول/عرض (همان کاری که کارشناس می‌کند)
+    // ✅ ۱۴.۲ — جفت دان: پر کردن یکی، دیگری را می‌سازد و قفل می‌کند
     body.addEventListener("input", (event) => {
       const target = event.target;
       if (!target || !target.id) return;
       const key = String(target.id).replace("farmField_", "");
       if (key === "length" || key === "width") this.syncFarmArea();
+      if (key === "daily_feed_intake" || key === "weekly_feed_intake") {
+        this.syncFarmFeedPair(key);
+      }
     });
   },
 
@@ -903,6 +906,25 @@ export const portalFarmMixin = {
     // انتخاب فعلی را نگه می‌داریم تا رندر «در حال بارگذاری» انتخاب را نبرد
     this.farm.values = { ...this.farm.values, [field.key]: String(raw) };
 
+    // ---- ۰) ثبت سالن: نام/شمارهٔ خودکار از پاسخ سرور ----
+    //  ✅ ۱۴.۲ — ورودی کاربر برای نام/شماره وجود ندارد؛ همین‌جا پیش‌نمایش
+    //  می‌شود تا فرم بسته و شفاف باشد.
+    if (type === "hall_create") {
+      const unit = (this.farm.options.units || []).find(
+        (row) => String(row.id) === String(raw),
+      );
+      if (!unit) return this.keepFarmSelection();
+      return this.applyFarmValues(
+        {
+          unit_id: String(raw),
+          hall_name: unit.next_hall_name || "",
+          hall_number:
+            unit.next_hall_number == null ? "" : String(unit.next_hall_number),
+        },
+        "نام و شمارهٔ سالن خودکار ساخته می‌شود (قابل ویرایش نیست)",
+      );
+    }
+
     // ---- ۱) واحد و سالن: از همان پاسخ گزینه‌ها (بدون درخواست دوم) ----
     if (type === "unit_update" || type === "unit_delete") {
       const unit = (this.farm.options.units || []).find(
@@ -1074,7 +1096,74 @@ export const portalFarmMixin = {
     areaNode.value = String(Math.round(length * width * 100) / 100);
   },
 
-  // ===== ردیف‌های تجهیزات (افزودن/حذف) =====
+  // ✅ ۱۴.۲ — دان: هر کدام پر شود، دیگری خودکار و قفل می‌شود
+  //  • روزانه → هفتگی = روزانه × ۷
+  //  • هفتگی → روزانه = هفتگی ÷ ۷
+  //  🔒 سرور مستقل همین را مشتق می‌کند (services/farm/weeklyWrite)؛
+  //     این فقط تجربهٔ بهتر است.
+  syncFarmFeedPair(sourceKey) {
+    const daily = this.el(farmFieldId("daily_feed_intake"));
+    const weekly = this.el(farmFieldId("weekly_feed_intake"));
+    if (!daily || !weekly) return;
+
+    const round2 = (value) => Math.round(Number(value) * 100) / 100;
+    const source = String(sourceKey || "").trim();
+
+    if (source === "daily_feed_intake") {
+      const value = farmNumber(daily.value);
+      if (Number.isFinite(value) && value > 0) {
+        weekly.value = String(round2(value * 7));
+        weekly.readOnly = true;
+      } else {
+        weekly.readOnly = false;
+      }
+      daily.readOnly = false;
+      return;
+    }
+
+    if (source === "weekly_feed_intake") {
+      const value = farmNumber(weekly.value);
+      if (Number.isFinite(value) && value > 0) {
+        daily.value = String(round2(value / 7));
+        daily.readOnly = true;
+      } else {
+        daily.readOnly = false;
+      }
+      weekly.readOnly = false;
+    }
+  },
+
+  // ✅ ۱۴.۲ — پس از «ثبت بی‌درنگ»، دادهٔ همان بخش از سرور تازه می‌شود
+  //  (واحد/سالن/دوره). هفته‌ها و گله‌ها از options می‌آیند و کششان
+  //  در submitFarmRequest پاک شده است.
+  async refreshFarmPanels(panel = "") {
+    const key = String(panel || (this.farm.ui ? this.farm.ui.panel : "")).trim();
+    const loaderOf = {
+      units: "loadUnitsView",
+      halls: "loadHallsView",
+      placements: "loadPlacementsView",
+    };
+
+    try {
+      if (key === "weeks" || key === "flocks") {
+        const state = this.sections && this.sections.weeks;
+        if (state) {
+          state.loaded = false;
+          state.page = 1;
+          await this.loadSection("weeks");
+        }
+        return;
+      }
+
+      const method = loaderOf[key];
+      if (method && typeof this[method] === "function") {
+        await this[method]();
+      }
+    } catch {
+      // تازه‌سازی نمایش هرگز نباید تجربهٔ «ثبت موفق» را خراب کند
+    }
+  },
+
   addFarmItemRow(button) {
     const box =
       button && button.closest ? button.closest("[data-farm-items]") : null;
@@ -1220,16 +1309,8 @@ export const portalFarmMixin = {
       return this.setFarmError(problem);
     }
 
-    // سقف محلی (سرور هم مستقل ۴۲۹ می‌دهد)
-    const counts = (this.farm.meta && this.farm.meta.counts) || {};
-    const limits = (this.farm.meta && this.farm.meta.limits) || {};
-    const pending = Number(counts.pending) || 0;
-    const maxPending = Number(limits.max_pending) || FARM_LIMITS.maxPending;
-    if (pending >= maxPending) {
-      return this.setFarmError(
-        `حداکثر ${maxPending} درخواست در انتظار تأیید می‌توانید داشته باشید`,
-      );
-    }
+    // ✅ ۱۴.۲ — سقف صف لازم نیست: همهٔ ثبت‌ها بی‌درنگ اعمال می‌شوند
+    // (سرور هم برای انواع بی‌درنگ، سقف pending را نمی‌سنجد.)
 
     // ردیف‌های تجهیزات فقط اگر کاربر آن‌ها را دیده/تغییر داده ارسال می‌شوند
     // (نبودن `items` یعنی «ردیف‌های قبلی دست‌نخورده بماند»).
@@ -1240,22 +1321,31 @@ export const portalFarmMixin = {
     this.setFarmError("");
 
     try {
-      await portalApi.createFarmRequest(this.farm.activeType, input);
+      const result = await portalApi.createFarmRequest(this.farm.activeType, input);
+      const data = payloadDataOf(result);
+      const applied = data.applied === true;
+      const summary = String(data.summary || "").trim();
+      const panel = this.farm.ui ? this.farm.ui.panel : "";
 
       notificationService.notifyOnce({
-        key: "portal-farm-request-sent",
-        message: "✅ درخواست شما ثبت شد؛ پس از تأیید کارشناس اعمال می‌شود",
+        key: applied ? "portal-farm-saved" : "portal-farm-request-sent",
+        message: applied
+          ? `✅ ${summary || "اطلاعات شما ثبت شد"}`
+          : "✅ درخواست شما ثبت شد؛ پس از تأیید کارشناس اعمال می‌شود",
         type: "success",
-        cooldownMs: 8000,
+        cooldownMs: 4000,
       });
 
       this.farm.confirmOpen = false;
       this.resetFarmForm();
-      // ✅ ۱۳.۱۶: درخواست تازه در وضعیت «در انتظار» ثبت می‌شود؛
-      // اگر مشتری فیلتر دیگری داشت، آن را برمی‌داریم تا نتیجه را ببیند.
+      // ✅ ۱۴.۲: صفحهٔ «درخواست‌های من» به «ثبت‌های من» تبدیل شده؛
+      // بی‌اعتبارکردن کش خط زمانی و جزئیات هم لازم است.
+      this.farm.cache = new Map();
+      this.weekPlanOptions = null;
       this.farm.list.status = "";
       this.farm.list.page = 1;
       await this.loadFarm();
+      await this.refreshFarmPanels(panel);
       this.setExtraStatus("farm", "ready");
     } catch (error) {
       const message = this.errorMessageOf(error);

@@ -57,6 +57,9 @@ const HallSystem = require("../models/HallSystem");
 const HallSystemItem = require("../models/HallSystemItem");
 const HallWaterFeed = require("../models/HallWaterFeed");
 const HallHygiene = require("../models/HallHygiene");
+// ✅ ۱۴.۲ — تقویم گله (گلهٔ بسته / سن / آلارم ۱۰ هفته) و پایان دوره‌های ثبت‌شده
+const FlockCompletion = require("../models/FlockCompletion");
+const flockTimeline = require("./farm/flockTimeline");
 // ============================================
 // ✅ ۱۳.۱۶ — دیکشنری‌های «فقط-خواندنی» از **یک** فهرست
 // ------------------------------------------------------------
@@ -139,6 +142,8 @@ const {
   cancelPatch,
   canCancel,
   canReview,
+  // ✅ ۱۴.۲ — ثبت بی‌درنگ (بدون صف تأیید)
+  isDirectType,
   rejectionPatch,
   sanitizePayload,
   validatePayload,
@@ -275,42 +280,121 @@ const createRequest = async ({
     );
   }
 
-  const pending = await pendingCountOf(customerId);
-  if (pending >= MAX_PENDING_REQUESTS) {
-    throw serviceError("too_many_pending", 429);
-  }
+  // ✅ ۱۴.۲ — همهٔ نوع‌ها «بی‌واسطه»اند؛ مسیر قدیمی (صف) فقط برای
+  // سازگاری و انواعی که روزی برگردانده شوند نگه داشته می‌شود.
+  if (!isDirectType(type)) {
+    const pending = await pendingCountOf(customerId);
+    if (pending >= MAX_PENDING_REQUESTS) {
+      throw serviceError("too_many_pending", 429);
+    }
 
-  // تکرار: همان نوع + همان کلید طبیعی، هنوز در انتظار
-  if (duplicateKeyOf(type, payload)) {
-    const openRows = await PortalRequest.findAll({
-      where: {
-        customer_id: customerId,
-        request_type: type,
-        status: PENDING_STATUS,
-      },
-      attributes: ["id", "payload"],
+    // تکرار: همان نوع + همان کلید طبیعی، هنوز در انتظار
+    if (duplicateKeyOf(type, payload)) {
+      const openRows = await PortalRequest.findAll({
+        where: {
+          customer_id: customerId,
+          request_type: type,
+          status: PENDING_STATUS,
+        },
+        attributes: ["id", "payload"],
+      });
+      const clash = openRows.find((row) =>
+        sameNaturalKey(type, row.payload || {}, payload),
+      );
+      if (clash) throw serviceError("duplicate_pending", 409);
+    }
+
+    const queued = await PortalRequest.create({
+      customer_id: customerId, // 🔒 فقط از توکن
+      request_type: type,
+      status: PENDING_STATUS,
+      payload,
+      submitted_by: userId,
+      submitted_ip: ip ? String(ip).slice(0, 45) : null,
+      submitted_user_agent: userAgent ? String(userAgent).slice(0, 255) : null,
     });
-    const clash = openRows.find((row) =>
-      sameNaturalKey(type, row.payload || {}, payload),
+
+    console.info(
+      `📝 [portal-requests] درخواست ${queued.id} (${type}) پرونده ${customerId} ثبت شد`,
     );
-    if (clash) throw serviceError("duplicate_pending", 409);
+
+    return queued;
   }
 
-  const request = await PortalRequest.create({
-    customer_id: customerId, // 🔒 فقط از توکن
-    request_type: type,
-    status: PENDING_STATUS,
-    payload,
-    submitted_by: userId,
-    submitted_ip: ip ? String(ip).slice(0, 45) : null,
-    submitted_user_agent: userAgent ? String(userAgent).slice(0, 255) : null,
+  // ============================================
+  // ✅ ۱۴.۲ — ثبت بی‌درنگ (بدون صف تأیید کارشناس)
+  // ------------------------------------------------------------
+  //  🔒 چرا ردیف و اعمال در **یک تراکنش**؟
+  //   اگر اعمال شکست بخورد، ردیف «سابقه» هم نباید بماند (وگرنه لاگ
+  //   کارشناس چیزی را نشان می‌دهد که در داده وجود ندارد).
+  //  🔒 مالکیت/اعتبارسنجی/قیدهای یکتایی همان مسیر تأیید است
+  //   (`applyRequest`) — مسیر نوشتن دوم ساخته نمی‌شود.
+  // ============================================
+  const transaction = await sequelize.transaction();
+  try {
+    const now = new Date();
+    const request = await PortalRequest.create(
+      {
+        customer_id: customerId, // 🔒 فقط از توکن
+        request_type: type,
+        status: PENDING_STATUS, // موقت — در همین تراکنش به approved می‌رسد
+        payload,
+        submitted_by: userId,
+        submitted_ip: ip ? String(ip).slice(0, 45) : null,
+        submitted_user_agent: userAgent ? String(userAgent).slice(0, 255) : null,
+      },
+      { transaction },
+    );
+
+    const applied = await applyRequest({
+      type,
+      customerId,
+      payload,
+      transaction,
+    });
+
+    await request.update(
+      {
+        ...approvalPatch({
+          reviewerId: null,
+          now,
+          entityId: applied.entityId,
+          summary: applied.summary,
+          autoApplied: true,
+        }),
+        // ✅ مقادیر محاسبه‌شده در سرور (نام/شمارهٔ سالن، سن و تاریخ‌های هفته)
+        //    در سابقهٔ همان ثبت می‌نشیند تا لاگ کارشناس دقیق باشد.
+        payload: mergePayloadPatch(payload, applied.payloadPatch),
+      },
+      { transaction },
+    );
+
+    await transaction.commit();
+    console.info(
+      `✅ [portal-farm] ثبت بی‌واسطه ${request.id} (${type}) پرونده ${customerId} اعمال شد (entity=${applied.entityId})`,
+    );
+    return request;
+  } catch (error) {
+    await safeRollback(transaction);
+    throw error;
+  }
+};
+
+// ادغام مقادیر محاسبه‌شدهٔ سرور در payload سابقه
+//  🔒 `undefined` نادیده، `null` حذف، بقیه جایگزین.
+const mergePayloadPatch = (payload = {}, patch = null) => {
+  if (!patch || typeof patch !== "object") return payload;
+  const out = { ...(payload || {}) };
+  Object.keys(patch).forEach((key) => {
+    const value = patch[key];
+    if (value === undefined) return;
+    if (value === null) {
+      delete out[key];
+      return;
+    }
+    out[key] = value;
   });
-
-  console.info(
-    `📝 [portal-requests] درخواست ${request.id} (${type}) پرونده ${customerId} ثبت شد`,
-  );
-
-  return request;
+  return out;
 };
 
 // ============================================
@@ -490,7 +574,9 @@ const approveRequest = async ({ requestId, reviewerId = null, payloadOverride = 
           entityId: applied.entityId,
           summary: applied.summary,
         }),
-        payload, // اگر کارشناس اصلاح کرد، همان نسخهٔ اصلاح‌شده می‌ماند
+        // اگر کارشناس اصلاح کرد همان نسخه می‌ماند؛ مقادیر محاسبه‌شدهٔ سرور
+        // (نام/شمارهٔ سالن، تقویم هفته) هم روی آن می‌نشیند — ✅ ۱۴.۲
+        payload: mergePayloadPatch(payload, applied.payloadPatch),
       },
       { transaction },
     );
@@ -762,12 +848,28 @@ const applyHallCreate = async ({ customerId, payload, transaction }) => {
     if (duplicate) throw serviceError("hall_number_taken", 409);
   }
 
+  // ✅ ۱۴.۲ — نام و شمارهٔ سالن **همیشه** از سرور می‌آید:
+  //   نام = «سالن A - <نام واحد>» و شماره = شمارهٔ بعدیِ همان واحد.
+  //   ورودی کلاینت (hall_name/hall_number) عمداً نادیده گرفته می‌شود تا
+  //   نام‌گذاری هم‌شکل بماند و دو سالن هم‌شماره ساخته نشود.
+  const nextOrder = await hallWrite.nextHallOrder({
+    customerId,
+    unitId: unit.id,
+    transaction,
+  });
+  const nextNumber = await hallWrite.nextHallNumber({
+    customerId,
+    unitId: unit.id,
+    transaction,
+  });
+  const hallName = unitWrite.autoHallName(nextOrder - 1, unit.unit_name);
+
   const { hall } = await hallWrite.createHall(
     {
       customer_id: customerId,
       unit_id: unit.id,
-      hall_name: payload.hall_name,
-      hall_number: payload.hall_number,
+      hall_name: hallName,
+      hall_number: String(nextNumber),
       nominal_capacity: payload.nominal_capacity,
       altitude_above_sea: payload.altitude_above_sea,
       hall_type_id: payload.hall_type_id,
@@ -780,6 +882,11 @@ const applyHallCreate = async ({ customerId, payload, transaction }) => {
   return {
     entityId: hall.id,
     summary: `سالن «${hall.hall_name}» در واحد «${unit.unit_name}» ثبت شد`,
+    // مقادیر محاسبه‌شده در سابقهٔ ثبت می‌نشیند (لاگ کارشناس دقیق باشد)
+    payloadPatch: {
+      hall_name: hall.hall_name,
+      hall_number: String(hall.hall_number),
+    },
   };
 };
 
@@ -1286,6 +1393,14 @@ const applyWeeklyCreate = async ({ customerId, payload, transaction }) => {
   return {
     entityId: result.id,
     summary: `هفتهٔ ${weekNumber} برای ${placementLabel(placement)} ثبت شد`,
+    // ✅ ۱۴.۲ — تاریخ‌ها/سن/شمارهٔ هفته همیشه از تقویم سیستم‌اند؛ همان
+    //  مقادیر در سابقهٔ ثبت می‌نشیند (لاگ کارشناس با دادهٔ واقعی یکی باشد).
+    payloadPatch: {
+      week_number: schedule.week_number,
+      week_start_date: schedule.week_start_date,
+      week_end_date: schedule.week_end_date,
+      flock_age_days: schedule.flock_age_days,
+    },
   };
 };
 
@@ -1431,7 +1546,15 @@ const optionsFor = async (customerId) => {
   // ✅ ۱۳.۱۶: دیکشنری‌ها از فهرست مشترک `DICTIONARY_MODELS` می‌آیند
   // (همان منبعی که صف کارشناس استفاده می‌کند) ⇒ ۱۶ کوئری دستی این‌جا
   // تکرار نمی‌شود و دیکشنری هفدهم خودبه‌خود در هر دو مسیر می‌آید.
-  const [units, halls, flocks, placements, dictionaries] = await Promise.all([
+  const [
+    units,
+    halls,
+    flocks,
+    placements,
+    completions,
+    weekEnds,
+    dictionaries,
+  ] = await Promise.all([
     Unit.findAll({
       where: { customer_personal_information_id: customerId },
       // ✅ ۱۳.۱۳: فیلدهای لازم برای پیش‌پرکردن فرم «ویرایش واحد»
@@ -1457,6 +1580,7 @@ const optionsFor = async (customerId) => {
         "unit_id",
         "hall_name",
         "hall_number",
+        "hall_order",
         "is_active",
         "nominal_capacity",
         "altitude_above_sea",
@@ -1488,6 +1612,24 @@ const optionsFor = async (customerId) => {
           ["is_active", "DESC"],
           ["placement_date", "DESC"],
         ],
+      }),
+      // ✅ ۱۴.۲ — پایان دوره‌های ثبت‌شده (برای «گلهٔ بسته» شدن حتی بدون ended_at)
+      FlockCompletion.findAll({
+        where: { customer_id: customerId },
+        attributes: [
+          "id",
+          "flock_id",
+          "completion_date",
+          "slaughter_date",
+          "slaughter_end_date",
+        ],
+        raw: true,
+      }),
+      // ✅ ۱۴.۲ — پایان هفته‌های ثبت‌شده (سقف محافظه‌کارانهٔ خط زمانی)
+      WeeklyManagement.findAll({
+        where: { customer_id: customerId },
+        attributes: ["chick_placement_id", "week_number", "week_end_date"],
+        raw: true,
       }),
       // ✅ ۱۳.۱۶: ۱۶ دیکشنری از فهرست مشترک `DICTIONARY_MODELS`
       // (یک منبع با مسیر صف کارشناس — بدون کوئری تکراری این‌جا)
@@ -1554,6 +1696,50 @@ const optionsFor = async (customerId) => {
       ? null
       : Number(value);
 
+  // ============================================
+  // ✅ ۱۴.۲ — تقویم گله (یک منبع: services/farm/flockTimeline)
+  // ------------------------------------------------------------
+  //  خروجی‌های تازهٔ options:
+  //    • هر گله/دوره: is_ended · ended_on · age_days · age_weeks ·
+  //      cap_date · should_warn_10w  ⇒ کلاینت هیچ فرمولی از خودش ندارد.
+  //    • هر واحد: next_hall_number · next_hall_name (پیش‌نمایش بستهٔ فرم
+  //      «ثبت سالن») + خلاصهٔ وضعیت گله‌ها (آلارم ۱۰ هفته).
+  // ============================================
+  const timelines = flockTimeline.buildFlockTimelines({
+    flocks: flocks.map((row) => plainRow(row)),
+    placements: placements.map((row) => plainRow(row)),
+    completions: Array.isArray(completions) ? completions : [],
+    weeks: Array.isArray(weekEnds) ? weekEnds : [],
+  });
+
+  // پیش‌نمایش «سالن بعدی» هر واحد (همان قاعدهٔ hallWrite: بیشترین+۱)
+  const nextHallByUnit = new Map();
+  halls.forEach((row) => {
+    const unitId = Number(row.unit_id);
+    if (!Number.isInteger(unitId) || unitId <= 0) return;
+    const current = nextHallByUnit.get(unitId) || { order: 0, number: 0 };
+    const order = Number(row.hall_order) || 0;
+    const number = parseInt(row.hall_number, 10) || 0;
+    nextHallByUnit.set(unitId, {
+      order: Math.max(current.order, order),
+      number: Math.max(current.number, number),
+    });
+  });
+
+  const nextHallOf = (unit) => {
+    const current = nextHallByUnit.get(Number(unit.id)) || { order: 0, number: 0 };
+    const nextOrder = current.order + 1;
+    return {
+      next_hall_number: current.number + 1,
+      next_hall_name: unitWrite.autoHallName(nextOrder - 1, unit.unit_name),
+    };
+  };
+
+  const timelineOfFlock = (flockId) =>
+    timelines.byFlock.get(Number(flockId)) || null;
+  const timelineOfPlacement = (placementId) =>
+    timelines.byPlacement.get(Number(placementId)) || null;
+
   return {
     units: units.map((row) => ({
       id: Number(row.id),
@@ -1566,12 +1752,19 @@ const optionsFor = async (customerId) => {
       manager_phone: row.manager_phone || null,
       longitude: numberOrNull(row.longitude),
       latitude: numberOrNull(row.latitude),
+      // ✅ ۱۴.۲ — پیش‌نمایش بستهٔ «ثبت سالن» (نام/شماره از سرور)
+      ...nextHallOf(row),
+      // ✅ ۱۴.۲ — خلاصهٔ وضعیت گله‌های همین واحد (آلارم ۱۰ هفته)
+      flock_summary: flockTimeline.summarizeUnitTimelines(
+        timelines.byUnit.get(Number(row.id)) || [],
+      ),
     })),
     halls: halls.map((row) => ({
       id: Number(row.id),
       unit_id: row.unit_id == null ? null : Number(row.unit_id),
       hall_name: row.hall_name,
       hall_number: row.hall_number || null,
+      hall_order: Number(row.hall_order) || 0,
       is_active: Boolean(row.is_active),
       nominal_capacity: numberOrNull(row.nominal_capacity),
       altitude_above_sea: numberOrNull(row.altitude_above_sea),
@@ -1582,30 +1775,46 @@ const optionsFor = async (customerId) => {
       has_system: systemSet.has(Number(row.id)),
       has_water_feed: waterFeedSet.has(Number(row.id)),
       has_hygiene: hygieneSet.has(Number(row.id)),
+      // ✅ ثبت‌شده بودن یعنی «همهٔ چهار بخش» — برای نشانگر فشردهٔ لیست‌ها
+      details_count:
+        (physicalSet.has(Number(row.id)) ? 1 : 0) +
+        (systemSet.has(Number(row.id)) ? 1 : 0) +
+        (waterFeedSet.has(Number(row.id)) ? 1 : 0) +
+        (hygieneSet.has(Number(row.id)) ? 1 : 0),
       // ✅ پنل «ضدعفونی دوره»: آخرین وضعیت ثبت‌شدهٔ همین سالن (یا null)
       hygiene: hygieneByHall.get(Number(row.id)) || null,
     })),
-    flocks: flocks.map((row) => ({
-      id: Number(row.id),
-      unit_id: row.unit_id == null ? null : Number(row.unit_id),
-      flock_number: row.flock_number,
-      placement_date: row.placement_date || null,
-      status: row.status || null,
-      ended_at: row.ended_at || null,
-    })),
+    flocks: flocks.map((row) => {
+      const timeline = timelineOfFlock(row.id);
+      return {
+        id: Number(row.id),
+        unit_id: row.unit_id == null ? null : Number(row.unit_id),
+        flock_number: row.flock_number,
+        placement_date: row.placement_date || null,
+        status: row.status || null,
+        ended_at: row.ended_at || null,
+        // ✅ ۱۴.۲ — تقویم گله (همان خروجی سرور برای خط زمانی/آلارم)
+        ...(timeline || {}),
+      };
+    }),
     // ✅ ۱۳.۱۶: دیکشنری‌ها همان خروجی فهرست مشترک (بدون بازسازی این‌جا)
     dictionaries,
     // ✅ ۱۳.۱۴: دوره‌های خودم (پیش‌پرکردن فرم هفته/ویرایش دوره)
-    placements: placements.map((row) => ({
-      id: Number(row.id),
-      flock_id: row.flock_id == null ? null : Number(row.flock_id),
-      unit_id: row.unit_id == null ? null : Number(row.unit_id),
-      hall_id: row.hall_id == null ? null : Number(row.hall_id),
-      placement_date: row.placement_date || null,
-      flock_number: row.flock_number == null ? null : Number(row.flock_number),
-      total_chicks_count: numberOrNull(row.total_chicks_count),
-      is_active: Boolean(row.is_active),
-    })),
+    placements: placements.map((row) => {
+      const timeline = timelineOfPlacement(row.id);
+      return {
+        id: Number(row.id),
+        flock_id: row.flock_id == null ? null : Number(row.flock_id),
+        unit_id: row.unit_id == null ? null : Number(row.unit_id),
+        hall_id: row.hall_id == null ? null : Number(row.hall_id),
+        placement_date: row.placement_date || null,
+        flock_number: row.flock_number == null ? null : Number(row.flock_number),
+        total_chicks_count: numberOrNull(row.total_chicks_count),
+        is_active: Boolean(row.is_active),
+        // ✅ ۱۴.۲ — تقویم گله (همان خروجی سرور برای خط زمانی/آلارم)
+        ...(timeline || {}),
+      };
+    }),
   };
 };
 
@@ -1870,6 +2079,229 @@ const contextForRequest = async (row) => {
   return context;
 };
 
+// ============================================
+// ۱۴) «لاگ ثبت مشتریان» برای کارشناس/مدیر — ✅ ۱۴.۲
+// ------------------------------------------------------------
+//  چرا این تابع؟
+//   از ۱۴.۲ هیچ درخواستی در صف نمی‌ماند؛ کارشناس باید ببیند «هر
+//   مشتری برای هر گله/هفته چه ثبت کرده است». این تابع همان ردیف‌های
+//   portal_requests را به‌صورت لاگ برمی‌گرداند.
+//
+//  🔒 قواعد:
+//   ۱) این تابع اسکوپ مشتری ندارد؛ فقط با کلید مجوز
+//      portal.requests.logs از روتر کارکنان صدا زده می‌شود.
+//   ۲) نام مشتری و زمینهٔ ردیف‌ها (واحد/سالن/دوره/هفته) **گروهی**
+//      گرفته می‌شود (چند کوئری برای هر صفحه، نه N+1).
+//   ۳) هیچ دادهٔ شخصی‌ای جز نام/کد پرونده/نام واحد برنمی‌گردد.
+// ============================================
+const BATCH_ID_KEYS = {
+  units: ["unit_id"],
+  halls: ["hall_id"],
+  placements: ["placement_id", "chick_placement_id"],
+  weeklies: ["weekly_id"],
+  flocks: ["flock_id"],
+};
+
+const collectIds = (rows, keys) => [
+  ...new Set(
+    rows
+      .flatMap((row) => idsOfPayload((row && row.payload) || {}, keys))
+      .filter((id) => Number.isInteger(id) && id > 0),
+  ),
+];
+
+// زمینهٔ نام‌دار برای یک صفحه از لاگ‌ها (تعداد کوئری مستقل از تعداد ردیف)
+const batchContextFor = async (rows = []) => {
+  const list = Array.isArray(rows) ? rows : [];
+  const unitIds = collectIds(list, BATCH_ID_KEYS.units);
+  const hallIds = collectIds(list, BATCH_ID_KEYS.halls);
+  const placementIds = collectIds(list, BATCH_ID_KEYS.placements);
+  const weeklyIds = collectIds(list, BATCH_ID_KEYS.weeklies);
+  const flockIds = collectIds(list, BATCH_ID_KEYS.flocks);
+
+  // 🔒 هم‌اسکوپ با پروندهٔ همان ردیف‌ها (اتحاد customer_id های همین صفحه)
+  const customerIds = [
+    ...new Set(
+      list
+        .map((row) => Number(row && row.customer_id))
+        .filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ];
+  const scope = { [Op.in]: customerIds.length ? customerIds : [-1] };
+
+  const [units, halls, placements, weeklies, flocks] = await Promise.all([
+    unitIds.length
+      ? Unit.findAll({
+          where: { id: { [Op.in]: unitIds }, customer_personal_information_id: scope },
+          attributes: ["id", "unit_name"],
+          raw: true,
+        })
+      : [],
+    hallIds.length
+      ? Hall.findAll({
+          where: { id: { [Op.in]: hallIds }, customer_id: scope },
+          attributes: ["id", "hall_name", "hall_number"],
+          raw: true,
+        })
+      : [],
+    placementIds.length
+      ? ChickPlacement.findAll({
+          where: { id: { [Op.in]: placementIds }, customer_id: scope },
+          attributes: ["id", "placement_date", "flock_number"],
+          raw: true,
+        })
+      : [],
+    weeklyIds.length
+      ? WeeklyManagement.findAll({
+          where: { id: { [Op.in]: weeklyIds }, customer_id: scope },
+          attributes: ["id", "week_number"],
+          raw: true,
+        })
+      : [],
+    flockIds.length
+      ? Flock.findAll({
+          where: { id: { [Op.in]: flockIds }, customer_id: scope },
+          attributes: ["id", "flock_number"],
+          raw: true,
+        })
+      : [],
+  ]);
+
+  const unitMap = new Map(units.map((item) => [Number(item.id), item.unit_name]));
+  const hallMap = new Map(halls.map((item) => [Number(item.id), item.hall_name]));
+  const placementMap = new Map(
+    placements.map((item) => [Number(item.id), placementLabel(item)]),
+  );
+  const weeklyMap = new Map(
+    weeklies.map((item) => [Number(item.id), `هفتهٔ ${item.week_number}`]),
+  );
+  const flockMap = new Map(
+    flocks.map((item) => [Number(item.id), `گلهٔ ${item.flock_number}`]),
+  );
+
+  const contextOfRow = (row) => {
+    const payload = (row && row.payload) || {};
+    const pick = (map, keys) =>
+      idsOfPayload(payload, keys)
+        .map((id) => map.get(id))
+        .filter(Boolean);
+    return {
+      units: pick(unitMap, BATCH_ID_KEYS.units),
+      halls: pick(hallMap, BATCH_ID_KEYS.halls),
+      placements: pick(placementMap, BATCH_ID_KEYS.placements),
+      weeklies: pick(weeklyMap, BATCH_ID_KEYS.weeklies),
+      flocks: pick(flockMap, BATCH_ID_KEYS.flocks),
+    };
+  };
+
+  return { contextOfRow };
+};
+
+// فیلتر بازهٔ تاریخ (ISO) — فقط اگر معتبر باشد اعمال می‌شود
+const dateRangeWhere = (from, to) => {
+  const start = String(from || "").slice(0, 10);
+  const end = String(to || "").slice(0, 10);
+  const isValid = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const range = {};
+  if (isValid(start)) range[Op.gte] = `${start} 00:00:00`;
+  if (isValid(end)) range[Op.lte] = `${end} 23:59:59`;
+  return Object.keys(range).length ? range : null;
+};
+
+// فهرست لاگ ثبت مشتریان (فیلتر: مشتری/نوع/خودکار/بازه/جست‌وجو)
+const listLogs = async ({
+  customerId = null,
+  type = null,
+  autoApplied = null,
+  search = "",
+  from = null,
+  to = null,
+  limit = 20,
+  offset = 0,
+} = {}) => {
+  const where = {};
+  if (type) where.request_type = type;
+  if (autoApplied === true) where.auto_applied = true;
+  if (autoApplied === false) where.auto_applied = false;
+
+  const numericCustomer = Number(customerId);
+  const term = String(search || "").trim();
+  if (Number.isInteger(numericCustomer) && numericCustomer > 0) {
+    where.customer_id = numericCustomer;
+  } else if (term) {
+    if (/^[0-9]+$/.test(term)) {
+      where.customer_id = Number(term);
+    } else {
+      const customers = await CustomerPersonalInfo.findAll({
+        where: {
+          [Op.or]: [
+            { full_name: { [Op.iLike]: `%${term}%` } },
+            { customer_code: { [Op.iLike]: `%${term}%` } },
+            { farm_name: { [Op.iLike]: `%${term}%` } },
+          ],
+        },
+        attributes: ["id"],
+        limit: 50,
+        raw: true,
+      });
+      const ids = customers.map((row) => Number(row.id)).filter(Boolean);
+      where.customer_id = ids.length ? { [Op.in]: ids } : -1;
+    }
+  }
+
+  const range = dateRangeWhere(from, to);
+  if (range) where.created_at = range;
+
+  const { rows, count } = await PortalRequest.findAndCountAll({
+    where,
+    order: [
+      ["created_at", "DESC"],
+      ["id", "DESC"],
+    ],
+    limit,
+    offset,
+  });
+
+  const list = Array.isArray(rows) ? rows : [];
+  const { contextOfRow } = await batchContextFor(list);
+
+  // نام مشتری برای همان صفحه (یک کوئری)
+  const customerIds = [
+    ...new Set(
+      list
+        .map((row) => Number(row && row.customer_id))
+        .filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ];
+  const customers = customerIds.length
+    ? await CustomerPersonalInfo.findAll({
+        where: { id: { [Op.in]: customerIds } },
+        attributes: ["id", "full_name", "customer_code", "farm_name"],
+        raw: true,
+      })
+    : [];
+  const customerMap = new Map(
+    customers.map((row) => [
+      Number(row.id),
+      {
+        id: Number(row.id),
+        full_name: row.full_name || null,
+        customer_code: row.customer_code || null,
+        farm_name: row.farm_name || null,
+      },
+    ]),
+  );
+
+  return {
+    items: list.map((row) => ({
+      ...adminRequestView(row),
+      customer: customerMap.get(Number(row.customer_id)) || null,
+      context: contextOfRow(row),
+    })),
+    count: Number(count) || 0,
+  };
+};
+
 module.exports = {
   approveRequest,
   cancelMyRequest,
@@ -1882,6 +2314,8 @@ module.exports = {
   weeklyDetailsFor,
   listMyRequests,
   listQueue,
+  // ✅ ۱۴.۲ — لاگ ثبت مشتریان (جایگزین صف تأیید برای کارشناس/مدیر)
+  listLogs,
   optionsFor,
   pendingCountOf,
   pendingQueueCount,

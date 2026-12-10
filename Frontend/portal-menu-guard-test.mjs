@@ -1004,13 +1004,14 @@ check(
 );
 
 check(
-  "۱۴.۰ · کاتالوگ: شمارش کلیدها با permissions-test هم‌خوان است (۲۲۸ / ۱۹)",
+  "۱۴.۲ · کاتالوگ: شمارش کلیدها با permissions-test هم‌خوان است (۲۲۹ / ۱۹)",
   // ⚠️ ۱۳.۲۱: چهار کلید منوی حذف‌شده (requests/requests.new/requests.list/
   //  weekly.create) − دو کلید تازه (menu.tickets + tickets) = ۲۲۵
   // ✅ ۱۴.۰: سه کلید «محتوای سایت» + یک گروه = ۲۲۸ / ۱۹
-  catalog.TOTAL_PERMISSIONS === 228 &&
+  // ✅ ۱۴.۲: یک کلید «لاگ ثبت مشتریان» = ۲۲۹ / همان ۱۹
+  catalog.TOTAL_PERMISSIONS === 229 &&
     catalog.PERMISSION_GROUPS.length === 19 &&
-    /TOTAL_PERMISSIONS === 228 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
+    /TOTAL_PERMISSIONS === 229 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
       SRC.permissionsTest,
     ),
 );

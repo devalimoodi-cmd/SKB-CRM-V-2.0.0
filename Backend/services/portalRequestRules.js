@@ -222,6 +222,27 @@ const DESTRUCTIVE_TYPES = REQUEST_TYPES.filter((item) => item.destructive).map(
 
 const isDestructiveType = (key) => DESTRUCTIVE_TYPES.includes(key);
 
+// ============================================
+// ✅ ۱۴.۲ — «ثبت بی‌واسطه» (بدون صف تأیید)
+// ------------------------------------------------------------
+//  تصمیم محصول (موج ۱۴.۲): هر ۱۹ نوع نوشتن پورتال **بی‌درنگ** اعمال
+//  می‌شود و کارشناس «صف تأیید» ندارد؛ فقط «لاگ ثبت مشتریان» را
+//  می‌بیند. بنابراین:
+//    • DIRECT_TYPES = همهٔ نوع‌ها ⇒ هیچ ردیفی در وضعیت pending نمی‌ماند.
+//    • APPROVAL_TYPES خالی است و فقط برای سازگاری/گاردها نگه داشته
+//      می‌شود (ردیف‌های pending قدیمی همچنان با approve/reject
+//      تعیین‌تکلیف می‌شوند).
+//  🔒 این فهرست **مجوز** نمی‌دهد؛ فقط «چگونه اعمال شود» را تعیین
+//     می‌کند. مالکیت/اعتبارسنجی/سقف‌ها همان مسیر قبلی‌اند.
+// ============================================
+const DIRECT_TYPES = REQUEST_TYPE_KEYS.slice();
+
+const isDirectType = (key) => DIRECT_TYPES.includes(key);
+
+const APPROVAL_TYPES = REQUEST_TYPE_KEYS.filter(
+  (key) => !DIRECT_TYPES.includes(key),
+);
+
 // ستون شناسهٔ ردیف هدفِ هر نوع (برای بررسی مالکیت در لایهٔ اعمال)
 const targetFieldOf = (key) => {
   const found = typeOf(key);
@@ -463,10 +484,11 @@ const ALLOWED_PAYLOAD_KEYS = {
     "manager_phone",
     "note",
   ],
+  // ✅ ۱۴.۲ — نام و شمارهٔ سالن از این پس **سرور** می‌سازد
+  // («سالن A - <نام واحد>» و شمارهٔ بعدی) ⇒ کلید ورودی کلاینت حذف شد
+  // تا حتی اگر کسی بفرستد، در payload ذخیره نشود.
   hall_create: [
     "unit_id",
-    "hall_name",
-    "hall_number",
     "nominal_capacity",
     "altitude_above_sea",
     "hall_type_id",
@@ -505,8 +527,6 @@ const ALLOWED_PAYLOAD_KEYS = {
   unit_delete: ["unit_id", "confirm_name", "note"],
   hall_update: [
     "hall_id",
-    "hall_name",
-    "hall_number",
     "nominal_capacity",
     "altitude_above_sea",
     "hall_type_id",
@@ -1178,7 +1198,12 @@ const validateHallFields = (
   return { isValid: errors.length === 0, errors };
 };
 
-const validateHallPayload = (payload) => validateHallFields(payload);
+// ✅ ۱۴.۲ — نام/شمارهٔ سالن از این پس **سرور** می‌سازد
+// («سالن A - <نام واحد>» و شمارهٔ بعدی)؛ پس نام از کلاینت اجباری نیست.
+// اگر کلاینت نامی فرستاد، همان قاعدهٔ طول روی آن سنجیده می‌شود ولی
+// لایهٔ اعمال آن را نادیده می‌گیرد (services/portalRequestService).
+const validateHallPayload = (payload) =>
+  validateHallFields(payload, { requireName: false });
 
 const validatePlacementPayload = (payload) => {
   const errors = validateChickPlacement({
@@ -1584,6 +1609,7 @@ const approvalPatch = ({
   now = new Date(),
   entityId = null,
   summary = null,
+  autoApplied = false,
 } = {}) => ({
   status: "approved",
   reviewed_by: reviewerId,
@@ -1592,6 +1618,8 @@ const approvalPatch = ({
   result_entity_id: entityId,
   result_summary: summary ? String(summary).slice(0, 300) : null,
   reject_reason: null,
+  // ✅ ۱۴.۲ — ثبت بی‌درنگ مشتری (reviewed_by = NULL) را از تأیید دستی جدا می‌کند
+  auto_applied: Boolean(autoApplied),
 });
 
 const rejectionPatch = ({ reviewerId = null, now = new Date(), reason } = {}) => ({
@@ -1643,6 +1671,8 @@ const customerRequestView = (row) => {
     result_entity_id:
       plain.result_entity_id == null ? null : Number(plain.result_entity_id),
     result_summary: plain.result_summary || null,
+    // ✅ ۱۴.۲ — ثبت بی‌درنگ (بدون بازبینی کارشناس)
+    auto_applied: Boolean(plain.auto_applied),
   };
 };
 
@@ -1675,6 +1705,10 @@ module.exports = {
   WEEKLY_ID_FIELDS,
   MAX_ID_LIST_ITEMS,
   DESTRUCTIVE_TYPES,
+  // ✅ ۱۴.۲ — همهٔ نوع‌ها بی‌درنگ اعمال می‌شوند (بدون صف تأیید)
+  DIRECT_TYPES,
+  APPROVAL_TYPES,
+  isDirectType,
   PENDING_STATUS,
   LIMITS,
   MAX_PENDING_REQUESTS,

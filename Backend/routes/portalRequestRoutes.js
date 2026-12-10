@@ -8,6 +8,7 @@
 //     GET  /                → portal.requests.view
 //     GET  /pending-count   → portal.requests.view
 //     GET  /dictionaries    → portal.requests.view   (✅ ۱۳.۱۶)
+//     GET  /logs            → portal.requests.logs   (✅ ۱۴.۲ — لاگ ثبت مشتریان)
 //     GET  /:id             → portal.requests.view
 //     POST /:id/approve     → portal.requests.review
 //     POST /:id/reject      → portal.requests.review
@@ -40,6 +41,21 @@ router.get("/pending-count", ...viewChain, controller.getPendingCount);
 // وگرنه Express مقدار «dictionaries» را به‌عنوان شناسهٔ درخواست
 // می‌گیرد و مسیر هرگز اجرا نمی‌شود.
 router.get("/dictionaries", ...viewChain, controller.getDictionaries);
+
+// ============================================
+// ✅ ۱۴.۲ — «لاگ ثبت مشتریان»
+// ------------------------------------------------------------
+//  با حذف صف تأیید، این مسیر جای «صف» را می‌گیرد: چه کسی، کِی، برای
+//  کدام مشتری/گله/هفته چه ثبت کرده است.
+//  🔒 کلید جدا (`portal.requests.logs`) تا مشاهدهٔ لاگ پرونده‌ها
+//     خودکار برای همهٔ کارشناسان باز نشود؛ مدیر می‌تواند آن را
+//     per-user به یک کارشناس بدهد.
+//  ⚠️ **قبل از** `/:id` ثبت می‌شود؛ وگرنه Express «logs» را شناسه
+//     می‌گیرد و مسیر هرگز اجرا نمی‌شود.
+// ============================================
+const logsChain = [requirePermission("portal.requests.logs")];
+
+router.get("/logs", ...logsChain, controller.listLogs);
 
 router.get("/", ...viewChain, controller.listRequests);
 

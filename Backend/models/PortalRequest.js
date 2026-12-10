@@ -11,8 +11,10 @@
 //     services/portalRequestRules انجام می‌شود، نه در کنترلر.
 //  ۳) این جدول «سند تصمیم» است: حذف نداریم. درخواست لغوشده با
 //     status='cancelled' می‌ماند (paranoid عمداً خاموش است).
-//  ۴) هیچ ردیفی در units/halls/chick_placements تا لحظهٔ تأیید
-//     ساخته نمی‌شود (خدمات در services/portalRequestService).
+//  ۴) ✅ ۱۴.۲ — نوشتن‌های پورتال **بی‌درنگ** اعمال می‌شوند و همین ردیف
+//     «سابقه/لاگ کارشناس» است: status='approved' + auto_applied=TRUE.
+//     ردیف‌های pending قدیمی (صف تأیید ۱۳.۱۱ تا ۱۴.۰) با همان مسیرهای
+//     approve/reject تعیین تکلیف می‌شوند (سازگاری عقب‌رو).
 // ============================================================
 const { DataTypes } = require("sequelize");
 const { sequelize } = require("../config/database");
@@ -90,6 +92,16 @@ const PortalRequest = sequelize.define(
       type: DataTypes.STRING(300),
       allowNull: true,
       comment: "خلاصهٔ نتیجه برای نمایش در پورتال",
+    },
+    // ✅ ۱۴.۲ — «ثبت خودکار»: نوشتن بی‌درنگ مشتری، بدون بازبینی کارشناس.
+    //  🔒 چرا ستون جدا و نه استنتاج از reviewed_by؟ چون reviewed_by=NULL
+    //     هم می‌تواند یعنی «تأیید دستیِ کارشناسِ حذف‌شده» باشد.
+    auto_applied: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+      comment:
+        "آیا این ثبت بدون بازبینی کارشناس (بی‌درنگ) اعمال شد؟ (reviewed_by در این حالت NULL است)",
     },
   },
   {

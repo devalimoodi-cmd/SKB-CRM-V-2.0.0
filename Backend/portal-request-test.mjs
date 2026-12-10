@@ -579,13 +579,17 @@ check(
 
 const hallUpdatePayload = rules.sanitizePayload("hall_update", {
   hall_id: "۳",
+  nominal_capacity: "۱۲۰۰",
+  hall_name: "دلخواه",
   hall_number: "۱۲",
 });
 
 check(
-  "۱۳.۱۳ · ویرایش سالن بدون unit_id معتبر است و ارقام فارسی نرمال می‌شوند",
+  "۱۴.۲ · ویرایش سالن بدون unit_id معتبر است، ارقام فارسی نرمال و نام/شماره حذف می‌شوند",
   hallUpdatePayload.hall_id === 3 &&
-    hallUpdatePayload.hall_number === "12" &&
+    hallUpdatePayload.nominal_capacity === 1200 &&
+    !("hall_name" in hallUpdatePayload) &&
+    !("hall_number" in hallUpdatePayload) &&
     rules.validatePayload("hall_update", hallUpdatePayload).isValid === true &&
     !rules.ALLOWED_PAYLOAD_KEYS.hall_update.includes("unit_id"),
   JSON.stringify(hallUpdatePayload),

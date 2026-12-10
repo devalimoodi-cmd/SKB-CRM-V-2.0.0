@@ -49,6 +49,53 @@ export const farmActionButton = (action, label, icon, attrs = "") =>
     label,
   )}</button>`;
 
+// ============================================
+// ✅ ۱۴.۲ — نشانگرهای فشردهٔ «چه چیزی ثبت شده» (خوانایی واحد/سالن)
+// ------------------------------------------------------------
+//  چرا این‌ها؟
+//   کاربر در فهرست سالن‌ها باید بدون باز کردن هر سالن بداند کدام
+//   بخش‌ها (فیزیکی/سیستم/آب‌دان/بهداشت) ثبت شده‌اند و چه گلهٔ بازی
+//   دارد؛ پیش از این همه‌چیز داخل آکاردئون تودرتو پنهان بود.
+//  🔒 فقط از همان فیلدهای پاسخ options (has_* و flock_summary) و
+//     کلاس‌های موجود CSS استفاده می‌کند (هیچ استایل تازه‌ای لازم نیست).
+// ============================================
+const HALL_DETAIL_PARTS = [
+  ["فیزیکی", "has_physical"],
+  ["سیستم", "has_system"],
+  ["آب/دان", "has_water_feed"],
+  ["بهداشت", "has_hygiene"],
+];
+
+export const hallDetailChips = (raw = {}) => {
+  const source = raw && typeof raw === "object" ? raw : {};
+  const done = HALL_DETAIL_PARTS.filter(([, key]) => source[key]).length;
+  const chips = HALL_DETAIL_PARTS.map(
+    ([label, key]) =>
+      `<span class="portal-chip">${source[key] ? "✓" : "✗"} ${escapeHtml(label)}</span>`,
+  ).join("");
+  return `<span class="portal-acc__row-chips" title="${done} از ${HALL_DETAIL_PARTS.length} بخش ثبت شده">${chips}</span>`;
+};
+
+export const unitFlockChips = (raw = {}) => {
+  const summary = raw && typeof raw === "object" ? raw.flock_summary : null;
+  if (!summary) return "";
+  const open = Number(summary.open_flocks) || 0;
+  const ended = Number(summary.ended_flocks) || 0;
+  if (!open && !ended) return "";
+
+  const chips = [
+    open ? `<span class="portal-chip">${open} گلهٔ باز</span>` : "",
+    ended ? `<span class="portal-chip">${ended} پایان‌یافته</span>` : "",
+    summary.has_stale_flock
+      ? `<span class="portal-chip">⚠️ گلهٔ بیش از ۱۰ هفته</span>`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("");
+
+  return `<div class="portal-acc__row-chips">${chips}</div>`;
+};
+
 // یک سالن داخل آکاردئون واحد: نام + دکمه‌های اقدام + پرش به آکاردئون سالن
 export const hallRow = (hall, canWrite) => {
   const id = escapeHtml(hall.id);
@@ -63,6 +110,7 @@ export const hallRow = (hall, canWrite) => {
       <i class="fas fa-warehouse" aria-hidden="true"></i>
       ${escapeHtml(hall.name)}
     </span>
+    ${hallDetailChips(hall.raw)}
     <a class="portal-acc__row-link" href="#/farm/halls" data-hall-focus="${id}">جزئیات سالن</a>
     ${actions}
   </li>`;

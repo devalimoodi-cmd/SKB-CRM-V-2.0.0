@@ -116,12 +116,38 @@ export const buildFlockWeekPlans = ({
     if (!groups.has(key)) {
       const flockId = Number(placement.flock_id);
       const flock = flockById.get(flockId) || {};
+      // ✅ ۱۴.۲ — «پایان‌یافته؟» از تقویم سرور می‌آید (flockTimeline)، نه
+      //  از استنتاج کلاینت. fallback فقط برای پاسخ‌های قدیمی است.
+      const isEnded =
+        flock.is_ended === true ||
+        placement.is_ended === true ||
+        Boolean(flock.ended_at);
+      const capDate =
+        placement.cap_date ||
+        flock.cap_date ||
+        flock.ended_at ||
+        placement.ended_on ||
+        null;
+      const ageDays =
+        placement.age_days === null || placement.age_days === undefined
+          ? null
+          : Number(placement.age_days);
+      const ageWeeks =
+        placement.age_weeks === null || placement.age_weeks === undefined
+          ? null
+          : Number(placement.age_weeks);
+
       groups.set(key, {
         key,
         flockNumber: flock.flock_number ?? placement.flock_number ?? null,
         placementDate: flock.placement_date || placement.placement_date || null,
-        endedAt: flock.ended_at || null,
+        endedAt: flock.ended_at || placement.ended_on || null,
         status: flock.status || null,
+        isEnded,
+        capDate,
+        ageDays,
+        ageWeeks,
+        shouldWarn: placement.should_warn_10w === true,
         placements: [],
       });
     }
@@ -136,7 +162,8 @@ export const buildFlockWeekPlans = ({
             placement,
             weeks: weeksByPlacement.get(Number(placement.id)) || [],
             today,
-            endDate: group.endedAt,
+            // ✅ ۱۴.۲ — گلهٔ بسته: خط زمانی روی تاریخ پایان بریده می‌شود
+            endDate: group.isEnded ? group.capDate : null,
           });
           return { placement, plan };
         })
@@ -150,7 +177,13 @@ export const buildFlockWeekPlans = ({
       return { ...group, plans };
     })
     .filter((group) => group.plans.length)
-    .sort((a, b) => String(b.placementDate || "").localeCompare(String(a.placementDate || "")));
+    // ✅ ۱۴.۲ — گله‌های باز اول؛ گلهٔ بسته دیگر «فعال» دیده نمی‌شود
+    .sort((a, b) => {
+      if (a.isEnded !== b.isEnded) return a.isEnded ? 1 : -1;
+      return String(b.placementDate || "").localeCompare(
+        String(a.placementDate || ""),
+      );
+    });
 };
 
 export const renderWeekPlan = (data = {}, { canWrite = false } = {}) => {
@@ -174,7 +207,13 @@ export const renderWeekPlan = (data = {}, { canWrite = false } = {}) => {
       (group) =>
         `<option value="${escapeHtml(group.key)}">گلهٔ ${escapeHtml(
           group.flockNumber ?? "—",
-        )}${group.placementDate ? ` — ${escapeHtml(jalaliDate(group.placementDate))}` : ""}</option>`,
+        )}${group.placementDate ? ` — ${escapeHtml(jalaliDate(group.placementDate))}` : ""}${
+          group.isEnded
+            ? " — پایان‌یافته"
+            : group.shouldWarn
+              ? " — بیش از ۱۰ هفته"
+              : ""
+        }</option>`,
     )
     .join("");
 
@@ -185,16 +224,55 @@ export const renderWeekPlan = (data = {}, { canWrite = false } = {}) => {
         (sum, row) => sum + row.plan.filter((week) => week.recorded).length,
         0,
       );
-      return `<div class="portal-week-group" data-week-flock-group="${escapeHtml(group.key)}">${treeAccordion({
+      // ✅ ۱۴.۲ — وضعیت زمانی گله: پایان‌یافته / آلارم ۱۰ هفته / عادی
+      const ageText =
+        group.ageDays === null || group.ageDays === undefined
+          ? ""
+          : ` · سن: ${faNumber(group.ageDays)} روز${
+              group.ageWeeks ? ` (${faNumber(group.ageWeeks)} هفته)` : ""
+            }`;
+      const stateLabel = group.isEnded
+        ? "پایان‌یافته"
+        : group.shouldWarn
+          ? "بیش از ۱۰ هفته"
+          : "";
+      const subtitle = `${
+        group.placementDate ? `جوجه‌ریزی: ${jalaliDate(group.placementDate)}` : ""
+      }${ageText}${
+        group.isEnded && group.endedAt ? ` · پایان: ${jalaliDate(group.endedAt)}` : ""
+      }`;
+      const badge = [stateLabel, `${faNumber(recorded)} از ${faNumber(totalWeeks)} هفته ثبت‌شده`]
+        .filter(Boolean)
+        .join(" · ");
+      const alarm = group.shouldWarn
+        ? `<div class="portal-week-alert portal-week-alert--danger" role="alert">
+             <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+             <span><strong>گله از ۱۰ هفته گذشته است.</strong> پایان دوره را ثبت کنید تا هفته‌های اضافه ساخته نشود.</span>
+           </div>`
+        : "";
+
+      return `<div class="portal-week-group${
+        group.isEnded ? " portal-week-group--ended" : ""
+      }" data-week-flock-group="${escapeHtml(group.key)}"${
+        group.isEnded ? ' data-week-flock-ended="true"' : ""
+      }${group.shouldWarn ? ' data-week-flock-alarm="true"' : ""}>${treeAccordion({
         id: `week-flock-${group.key}`,
         title: `گلهٔ ${faNumber(group.flockNumber ?? "—")}`,
-        subtitle: group.placementDate ? `جوجه‌ریزی: ${jalaliDate(group.placementDate)}` : "",
-        badge: `${faNumber(recorded)} از ${faNumber(totalWeeks)} هفته ثبت‌شده`,
+        subtitle,
+        badge,
         level: 1,
-        open: true,
-        body: group.plans
-          .map((row) => hallBlock(row.placement, row.plan, hallById, canWrite))
-          .join(""),
+        // گلهٔ بسته پیش‌فرض بسته می‌ماند تا با گلهٔ فعال اشتباه نشود
+        open: !group.isEnded,
+        body: `${alarm}${group.plans
+          .map((row) =>
+            hallBlock(
+              row.placement,
+              row.plan,
+              hallById,
+              canWrite && !group.isEnded,
+            ),
+          )
+          .join("")}`,
       })}</div>`;
     })
     .join("");

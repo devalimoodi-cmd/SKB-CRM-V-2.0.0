@@ -109,10 +109,13 @@ const dictOf = (options, key) =>
 const hallLabel = (row = {}) => row.hall_name || `سالن ${row.id}`;
 
 // گروه‌بندی سالن‌ها/گله‌ها بر اساس واحد
+//  ✅ ۱۴.۲ — `selected`: مقدار انتخاب‌شده باید در `<option>` بیاید؛
+//  پیش از این هر بار رندر دوباره، انتخاب کاربر پاک می‌شد (باگ «سالن
+//  انتخاب نمی‌شود»).
 const groupedOptions = (
   items = [],
   units = [],
-  { labelOf, flagKey = "" } = {},
+  { labelOf, flagKey = "", selected = "" } = {},
 ) => {
   const unitName = new Map(
     (units || []).map((unit) => [
@@ -127,6 +130,8 @@ const groupedOptions = (
     groups.get(key).push(item);
   });
 
+  const chosen = String(selected ?? "");
+
   return [...groups.entries()]
     .map(([unitId, rows]) => {
       const title = unitName.get(unitId) || "بدون واحد";
@@ -134,7 +139,10 @@ const groupedOptions = (
         .map((row) => {
           const done = flagKey && row[flagKey] ? " ✓" : "";
           const label = labelOf ? labelOf(row) : row.name || row.id;
-          return `<option value="${escapeHtml(row.id)}">${escapeHtml(`${label}${done}`)}</option>`;
+          const isSelected = chosen !== "" && String(row.id) === chosen;
+          return `<option value="${escapeHtml(row.id)}"${
+            isSelected ? " selected" : ""
+          }>${escapeHtml(`${label}${done}`)}</option>`;
         })
         .join("");
       return `<optgroup label="${escapeHtml(title)}">${options}</optgroup>`;
@@ -354,13 +362,28 @@ export const fieldInput = (field, ctx = {}) => {
   }
 
   if (field.type === "hall") {
+    // ✅ ۱۴.۲ — هر سالن در فهرست می‌گوید کدام بخش‌ها ثبت شده‌اند و
+    //  آیا در حال پرورش است؛ انتخاب کاربر هم با `selected` حفظ می‌شود.
+    const busyHalls = new Set(
+      (Array.isArray(options.placements) ? options.placements : [])
+        .filter((row) => row && row.is_active)
+        .map((row) => String(row.hall_id)),
+    );
+    const mark = (value) => (value ? "✓" : "✗");
+    const hallFullLabel = (hall) =>
+      `${hallLabel(hall)} · فیزیکی${mark(hall.has_physical)} سیستم${mark(
+        hall.has_system,
+      )} آب/دان${mark(hall.has_water_feed)} بهداشت${mark(hall.has_hygiene)}${
+        busyHalls.has(String(hall.id)) ? " · در حال پرورش" : ""
+      }`;
     return fieldBox(
       field,
       `<select id="${id}"${required}>
         <option value="">— انتخاب کنید —</option>
         ${groupedOptions(hallsOf(options), unitsOf(options), {
-          labelOf: hallLabel,
+          labelOf: hallFullLabel,
           flagKey: flagKeyOf(activeType),
+          selected,
         })}
       </select>`,
     );
@@ -472,6 +495,8 @@ export const fieldInput = (field, ctx = {}) => {
             `گله ${row.flock_number}${
               row.placement_date ? ` — ${jalaliDate(row.placement_date)}` : ""
             }`,
+          // ✅ ۱۴.۲ — انتخاب گله هم باید بعد از رندر دوباره حفظ شود
+          selected,
         })}
       </select>`,
     );
@@ -546,10 +571,14 @@ export const fieldInput = (field, ctx = {}) => {
         : "text";
   const extra = field.type === "number" ? numberAttrs(field) : "";
   const maxLength = field.maxLength ? ` maxlength="${field.maxLength}"` : "";
+  // ✅ ۱۴.۲ — جفت «دان روزانه/هفتگی»: یک‌طرفه پر می‌شود و دیگری قفل
+  const pairAttr = field.feedPair
+    ? ` data-farm-feed-pair="${escapeHtml(field.feedPair)}"`
+    : "";
 
   return fieldBox(
     field,
-    `<input type="${inputType}" id="${id}"${extra}${maxLength}${required}${
+    `<input type="${inputType}" id="${id}"${extra}${maxLength}${required}${pairAttr}${
       field.readOnly ? ' readonly class="is-readonly"' : ""
     }
       value="${escapeHtml(valueOf(values, field.key))}" />`,
@@ -639,9 +668,14 @@ const payloadDetails = (item = {}, dictionaries = {}) => {
     </details>`;
 };
 
-const statusBadge = (status) => {
+const statusBadge = (status, autoApplied = false) => {
+  // ✅ ۱۴.۲ — ردیفی که بی‌درنگ اعمال شده «تأییدشده» خوانده نمی‌شود؛
+  //  وگرنه مشتری فکر می‌کند منتظر کارشناس است.
+  const label =
+    autoApplied && status === "approved"
+      ? "ثبت‌شده (خودکار)"
+      : STATUS_LABEL[status] || status;
   const tone = STATUS_TONE[status] || "muted";
-  const label = STATUS_LABEL[status] || status;
   return `<span class="portal-farm__badge portal-farm__badge--${escapeHtml(tone)}">${escapeHtml(
     label,
   )}</span>`;
@@ -697,7 +731,7 @@ const requestCard = (
               : ""
           }${applied}</small>
         </div>
-        ${statusBadge(item.status)}
+        ${statusBadge(item.status, item.auto_applied)}
       </header>
       ${payloadSummary(item, dictionaries)}
       ${payloadDetails(item, dictionaries)}
@@ -712,13 +746,14 @@ const requestCard = (
 // رندر اصلی
 // ============================================================
 // پیام هشدار هر نوع حذفی (متن کوتاه و روشن — بدون واژهٔ فنی)
+//  ✅ ۱۴.۲ — حذف‌ها هم بی‌واسطه‌اند؛ پس تأیید دوم UI تنها تور ایمنی است.
 const DANGER_HINT = {
   unit_delete:
-    "با تأیید کارشناس، این واحد همراه همهٔ سالن‌ها، دوره‌ها، هفته‌ها و بازدیدهای آن حذف می‌شود.",
+    "این واحد همراه همهٔ سالن‌ها، دوره‌ها، هفته‌ها و بازدیدهای آن حذف می‌شود و بازگشت‌پذیر نیست.",
   hall_delete:
     "سالن از واحد حذف می‌شود؛ سوابق هفته‌ها و بازدیدها دست‌نخورده می‌ماند.",
   placement_delete:
-    "این دوره به‌همراه همهٔ هفته‌های ثبت‌شدهٔ آن حذف می‌شود.",
+    "این دوره به‌همراه همهٔ هفته‌های ثبت‌شدهٔ آن حذف می‌شود و بازگشت‌پذیر نیست.",
   weekly_delete:
     "این هفته و آیتم‌های وابستهٔ آن (بیماری/واکسن/دارو/خوراک/پیشنهاد) حذف می‌شود.",
 };
@@ -853,8 +888,6 @@ export const renderFarmPanel = ({
   const listPage = Number(list.page) || 1;
   const listPages = Number(list.pages) || 1;
   const counts = meta.counts || {};
-  const limits = meta.limits || {};
-  const maxPending = Number(limits.max_pending) || 10;
   const pending = Number(counts.pending) || 0;
 
   // ⚠️ فقط نوع‌هایی تب می‌گیرند که فرم کلاینت دارند (۱۸ نوع از ۱۳.۱۵).
@@ -887,30 +920,29 @@ export const renderFarmPanel = ({
       ? `<p class="portal-farm__hint">${escapeHtml(prefillNote)}</p>`
       : "";
 
-  const quotaReached = pending >= maxPending;
+
   const confirmPanel = `
     <div class="portal-farm__confirm portal-farm__confirm--danger">
-      <span>درخواست «${escapeHtml(activeMeta.label || activeType)}» ثبت شود؟ پس از تأیید کارشناس بازگشت‌ناپذیر است.</span>
+      <span>«${escapeHtml(activeMeta.label || activeType)}» انجام شود؟ این کار بی‌درنگ اعمال می‌شود و بازگشت‌ناپذیر است.</span>
       <button type="button" class="btn btn-sm btn-outline" data-farm-abort>بستن</button>
       <button type="button" class="btn btn-sm btn-danger" data-farm-submit>بله، ثبت کن</button>
     </div>`;
 
+  // ✅ ۱۴.۲ — ثبت بی‌درنگ: برچسب دکمه صادقانه می‌گوید «ثبت می‌شود»
   const actions = destructive
     ? `<div class="portal-farm__actions">
-         <button type="button" class="btn btn-danger" data-farm-submit>ثبت درخواست حذف برای بررسی کارشناس</button>
-         <span class="portal-farm__hint">حذف فقط با تأیید کارشناس انجام می‌شود.</span>
+         <button type="button" class="btn btn-danger" data-farm-submit>حذف کن (بی‌درنگ ثبت می‌شود)</button>
+         <span class="portal-farm__hint">حذف بی‌درنگ اعمال و برای کارشناس لاگ می‌شود.</span>
        </div>`
     : `<div class="portal-farm__actions">
-         <button type="button" class="btn btn-primary" data-farm-submit>ارسال درخواست برای بررسی کارشناس</button>
-         <span class="portal-farm__hint">تا تأیید کارشناس، هیچ داده‌ای در سیستم ثبت نمی‌شود.</span>
+         <button type="button" class="btn btn-primary" data-farm-submit>ثبت اطلاعات</button>
+         <span class="portal-farm__hint">اطلاعات بی‌درنگ ذخیره می‌شود؛ کارشناس آن را در «لاگ ثبت مشتریان» می‌بیند.</span>
        </div>`;
 
   const submitBox = canRequest
-    ? quotaReached
-      ? `<p class="portal-farm__warn">سقف ${faNumber(maxPending)} درخواست در انتظار پر شده است؛ تا تعیین تکلیف درخواست‌های قبلی، درخواست تازه ثبت نمی‌شود.</p>`
-      : destructive && confirmOpen
-        ? confirmPanel
-        : actions
+    ? destructive && confirmOpen
+      ? confirmPanel
+      : actions
     : "";
 
   const listHtml = items.length
@@ -928,8 +960,12 @@ export const renderFarmPanel = ({
   return `
     <section class="portal-farm">
       <div class="portal-farm__head">
-        <h3>درخواست تازه</h3>
-        <span class="portal-farm__counter">${faNumber(pending)} در انتظار · سقف ${faNumber(maxPending)}</span>
+        <h3>ثبت تازه</h3>
+        <span class="portal-farm__counter">${
+          pending > 0
+            ? `${faNumber(pending)} مورد از قبل در انتظار`
+            : "ثبت بی‌درنگ فعال است"
+        }</span>
       </div>
 
       <div class="portal-farm__groups">${groupedTabsHtml(typeMap, activeType, scope)}</div>

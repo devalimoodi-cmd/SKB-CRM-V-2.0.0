@@ -966,7 +966,12 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
 
 📄 گزارش کامل: `docs/REVIEW-WAVE-13.10.md` (سمت سرور: بخش «مدارک مشتری در پورتال» در `Backend/README.md`).
 
-## «درخواست‌های من» — درخواست مشتری + تأیید کارشناس (موج ۱۳.۱۱)
+## «ثبت‌های من» — ثبت بی‌درنگ + لاگ کارشناس (موج ۱۴.۲)
+
+> ⚠️ **الگوی ۱۳.۱۱ بازنشسته شد**: از این موج همهٔ ۱۹ نوع نوشتن پورتال
+> **بی‌درنگ** اعمال می‌شوند (`auto_applied`)، کارشناس «صف تأیید» ندارد و
+> فقط «لاگ ثبت مشتریان» را می‌بیند. فرم‌ها هم خودکارتر شدند: نام/شمارهٔ
+> سالن بسته، سن گله یک‌فرمولی، دان روزانه ↔ هفتگی و آلارم ۱۰ هفته.
 
 مشتری از پورتال **درخواست** ثبت واحد/سالن/جوجه‌ریزی می‌فرستد؛ تا تأیید کارشناس
 هیچ داده‌ای در سیستم ساخته نمی‌شود (الگوی ب). تأیید/رد در پنل مدیریت انجام می‌شود.
@@ -983,6 +988,9 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
 | پنل ادمین | `features/portal-requests/` (`api` · `manager` · `renderer` · `css`) + منو/بخش/مودال در `admin-panel.html` و `case "portal-requests"` در `admin-panel.service.js` |
 | مجوز صف | `portal.requests.view` (دیدن صف) · `portal.requests.review` (تأیید/رد) · `admin.menu.portalRequests` (نمایش منو) |
 | گارد | بخش **۱۷** در `npm run test:customer-portal` + گارد جدا `npm run test:portal-requests` (۳۰ بررسی) |
+| لاگ کارشناس/مدیر | «لاگ ثبت مشتریان» در همان بخش `portal-requests` (`portal-requests.logs.js`) — کلید `portal.requests.logs`؛ پیش‌فرض مدیران و per-user برای کارشناس |
+| تقویم گله | منبع: `services/farm/flockTimeline.js` (سرور) ⇒ `options.flocks[]`/`placements[]` با `is_ended · age_days · age_weeks · cap_date · should_warn_10w`؛ رندر در `portal.weekplan.js` |
+| گارد موج | `npm run test:portal:wave142` (۱۸ بررسی) + `Backend/portal-wave-14-2-test.mjs` (۲۶ بررسی) |
 
 📄 گزارش کامل: `docs/REVIEW-WAVE-13.11.md`.
 
