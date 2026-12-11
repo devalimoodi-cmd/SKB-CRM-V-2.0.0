@@ -2542,9 +2542,12 @@ check(
 check(
   "۱۳.۱۱ · پورتال: گیت دکمه‌ها از features سرور + بدون alert/confirm بومی",
   /if \(!this\.canRequestFarm\(\)\) return;/.test(SRC.portalFarm) &&
-    /if \(!this\.canCancelFarmRequest\(\)\) return;/.test(SRC.portalFarm) &&
     /features\.farm_request/.test(SRC.portalFarm) &&
-    /features\.farm_cancel/.test(SRC.portalFarm) &&
+    // ✅ ۱۴.۷ — «لغو درخواست» برداشته شد (ثبت بی‌درنگ است و ردیفی در
+    //    انتظار نمی‌ماند). پرچم `farm_cancel` هم از PORTAL_FEATURES
+    //    بازنشسته شد تا «قابلیت اعلام‌شده ولی خوانده‌نشده» نماند؛ کلید
+    //    مجوز و مسیر سرور برای سازگاری باقی است.
+    !/canCancelFarmRequest/.test(SRC.portalFarm) &&
     !/\balert\(/.test(stripComments(SRC.portalFarm)) &&
     !/\bconfirm\(/.test(stripComments(SRC.portalFarm)),
 );
@@ -3281,55 +3284,27 @@ check(
 );
 
 check(
-  "۱۳.۱۶ · کارت «درخواست‌های من»: خلاصهٔ نامدار + جزئیات بازشو + زمان اعمال",
-  /payloadRowsOf\(item\.payload, dictionaries\)/.test(SRC.portalFarmRenderer) &&
-    /payloadIdRowsOf\(item\.payload, dictionaries\)/.test(SRC.portalFarmRenderer) &&
-    /equipmentRowsOf\(item\.payload\)/.test(SRC.portalFarmRenderer) &&
-    /portal-farm__details/.test(SRC.portalFarmRenderer) &&
-    /جزئیات کامل درخواست/.test(SRC.portalFarmRenderer) &&
-    /item\.applied_at/.test(SRC.portalFarmRenderer) &&
-    /portal-farm__items/.test(SRC.portalFarmRenderer) &&
-    // 🔒 «جزئیات» هم از esc می‌گذرد (متن آزاد مشتری)
-    /escapeHtml\(row\.category\)/.test(SRC.portalFarmRenderer) &&
-    /escapeHtml\(idRow\.name\)/.test(SRC.portalFarmRenderer),
-);
-
-check(
-  "۱۳.۱۶ · فیلتر وضعیت: فقط کلیدهای مجاز به کوئری می‌روند",
-  /export const FARM_LIST_STATUS_KEYS = \[/.test(SRC.portalFarm) &&
-    /FARM_LIST_STATUS_KEYS\.includes\(String\(list\.status \|\| ""\)\)/.test(
-      SRC.portalFarm,
+  "۱۴.۷ · «درخواست‌های من» از پورتال مشتری برداشته شد (بدون اثر مرده)",
+  // 🔒 چرا؟ ثبت‌ها از ۱۴.۲ بی‌درنگ اعمال می‌شوند؛ تاریخچه در «لاگ ثبت
+  // مشتریان» پنل مدیریت است. لیست/فیلتر/صفحه‌بندی/لغو فقط شلوغی و
+  // یک درخواست شبکهٔ اضافه در هر بار بازکردن فرم بود.
+  !/درخواست‌های من/.test(stripComments(SRC.portalFarm)) &&
+    !/درخواست‌های من/.test(stripComments(SRC.portalFarmRenderer)) &&
+    !/requestCard|statusFilterHtml|listPagerHtml|payloadSummary/.test(
+      stripComments(SRC.portalFarmRenderer),
     ) &&
-    /setFarmStatus\(rawStatus\)/.test(SRC.portalFarm) &&
-    /data-farm-status/.test(SRC.portalFarmRenderer) &&
-    /statusFilterHtml\(listStatus, listCounts\)/.test(SRC.portalFarmRenderer) &&
-    // شمارنده‌ها از پاسخ سرور (meta.counts) می‌آیند، نه شمارش دستی کلاینت
-    /counts: \(meta && meta\.counts\) \|\| \{\}/.test(SRC.portalFarm),
-);
-
-check(
-  "۱۳.۱۶ · صفحه‌بندی: page/limit از سرور و «نمایش بیشتر» فقط فهرست را اضافه می‌کند",
-  /export const FARM_LIST_PAGE_LIMIT = 20;/.test(SRC.portalFarm) &&
-    /async loadFarm\(\{ append = false \} = \{\}\)/.test(SRC.portalFarm) &&
-    /append \? Promise\.resolve\(null\) : portalApi\.getFarmOptions\(\)/.test(
-      SRC.portalFarm,
+    !/getFarmRequests|canCancelFarmRequest|setFarmStatus|loadMoreFarm|FARM_LIST_PAGE_LIMIT|FARM_LIST_STATUS_KEYS/.test(
+      stripComments(SRC.portalFarm),
     ) &&
-    /loadMoreFarm\(\)/.test(SRC.portalFarm) &&
-    /data-farm-more/.test(SRC.portalFarmRenderer) &&
-    /listPagerHtml\(\{ page: listPage, pages: listPages, total: listTotal \}\)/.test(
+    !/data-farm-status|data-farm-more|data-farm-cancel/.test(
       SRC.portalFarmRenderer,
-    ),
-);
-
-check(
-  "۱۳.۱۶ · CSS: کلاس‌های فیلتر/جزئیات/تجهیزات در پورتال تعریف شده‌اند",
-  /\.portal-farm__filters \{/.test(SRC.portalCss) &&
-    /\.portal-farm__chip\.is-active \{/.test(SRC.portalCss) &&
-    /\.portal-farm__details \{/.test(SRC.portalCss) &&
-    /\.portal-farm__kv \{/.test(SRC.portalCss) &&
-    /\.portal-farm__tag \{/.test(SRC.portalCss) &&
-    /\.portal-farm__items \{/.test(SRC.portalCss) &&
-    /\.portal-farm__pager \{/.test(SRC.portalCss),
+    ) &&
+    // فرم خودش دست‌نخورده می‌ماند (تنها محتوای پنل)
+    /export const renderFarmPanel/.test(SRC.portalFarmRenderer) &&
+    /data-farm-submit/.test(SRC.portalFarmRenderer) &&
+    // یک درخواست کمتر: loadFarm فقط گزینه‌ها را می‌خواند (بدون Promise.all)
+    /async loadFarm\(\) \{/.test(SRC.portalFarm) &&
+    !/async loadFarm\(\) \{[\s\S]{0,300}Promise\.all/.test(SRC.portalFarm),
 );
 
 check(

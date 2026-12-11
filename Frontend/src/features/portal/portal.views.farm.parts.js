@@ -41,13 +41,31 @@ export const unitMetaRows = (unit) => {
     : `<div class="portal-views__note">اطلاعات تکمیلی این واحد ثبت نشده است.</div>`;
 };
 
-// دکمه‌های اقدام هر ردیف — همه به «شیت درخواست» وصل می‌شوند (بدون فرم تازه)
-export const farmActionButton = (action, label, icon, attrs = "") =>
-  `<button type="button" class="portal-btn portal-btn--sm" data-farm-action="${escapeHtml(
+// دکمه‌های اقدام هر ردیف — همه به «فرم درون‌خطی» وصل می‌شوند (بدون فرم تازه)
+// ✅ ۱۴.۷ — «آکشن‌چیپ» یکدست: رنگ و آیکون بر اساس نوع عمل
+//  ثبت (سبز/برند) · ویرایش (آبی) · حذف (سرخ) · فعال/پایان (کهربایی) · مشاهده (خاکستری)
+//  🔒 برچسب همیشه در `title`/`aria-label` هست؛ در صفحه‌های باریک
+//     (≤۴۰۰px) فقط آیکون می‌ماند ولی برای صفحه‌خوان خوانا است.
+const ACTION_TONE_BY_SUFFIX = {
+  create: "create",
+  update: "edit",
+  delete: "delete",
+  activate: "warn",
+  deactivate: "warn",
+};
+
+export const actionToneOf = (action) =>
+  ACTION_TONE_BY_SUFFIX[String(action || "").split("_").pop()] || "view";
+
+export const farmActionButton = (action, label, icon, attrs = "") => {
+  const tone = actionToneOf(action);
+  const text = escapeHtml(label);
+  return `<button type="button" class="portal-btn portal-btn--sm portal-action portal-action--${tone}" data-farm-action="${escapeHtml(
     action,
-  )}"${attrs ? " " + attrs : ""}><i class="fas ${escapeHtml(icon)}" aria-hidden="true"></i> ${escapeHtml(
-    label,
-  )}</button>`;
+  )}"${attrs ? " " + attrs : ""} title="${text}" aria-label="${text}"><i class="fas ${escapeHtml(
+    icon,
+  )}" aria-hidden="true"></i> <span class="portal-action__label">${text}</span></button>`;
+};
 
 // ============================================
 // ✅ ۱۴.۲ — نشانگرهای فشردهٔ «چه چیزی ثبت شده» (خوانایی واحد/سالن)

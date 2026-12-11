@@ -23,7 +23,6 @@
 import {
   portalApi,
   FARM_REQUEST_TYPES,
-  FARM_STATUS_KEYS,
 } from "./portal.api.js";
 import {
   FARM_DEFAULT_TYPE,
@@ -59,24 +58,13 @@ import { portalFarmReadersMixin } from "./portal.farm.readers.js";
 export const FARM_TABS = {
   farm: {
     permission: "customer.portal.farm",
-    title: "درخواست‌های من",
+    title: "ثبت اطلاعات",
     bodyId: "portalFarmBody",
     statusId: "portalFarmStatus",
   },
 };
 
 const payloadDataOf = (payload) => (payload && payload.data ? payload.data : {});
-
-// ============================================================
-// ✅ ۱۳.۱۶ — فیلتر/صفحه‌بندی «درخواست‌های من»
-// ------------------------------------------------------------
-//  🔒 وضعیت‌های مجاز مشتق از `FARM_STATUS_KEYS` سرور-آینه است؛ هر مقدار
-//     دیگری به «همه» تبدیل می‌شود ⇒ ورودی آزاد به کوئری نمی‌رسد.
-//  🔒 سقف limit همان سقف سرور (parsePagination maxLimit=50) است و
-//     این‌جا ۲۰ گرفته می‌شود تا صفحهٔ اول سبک بماند.
-// ============================================================
-export const FARM_LIST_STATUS_KEYS = ["", ...FARM_STATUS_KEYS];
-export const FARM_LIST_PAGE_LIMIT = 20;
 
 // ✅ ۱۳.۲۳ — میزبان «فرم درون‌خطی» (شیت ۱۳.۲۱ حذف شد)
 //  🔒 یک نسخهٔ واحد در HTML؛ با باز شدن به جایگاه همان بخش منتقل
@@ -326,9 +314,7 @@ export const portalFarmMixin = {
     this.farm = {
       options: {},
       meta: null,
-      items: [],
       activeType: FARM_DEFAULT_TYPE,
-      pendingCancelId: "",
       submitting: false,
       error: "",
       // ✅ ۱۳.۱۵ — پیش‌پرکردن/ویرایش
@@ -339,15 +325,6 @@ export const portalFarmMixin = {
       confirmOpen: false,
       itemsTouched: false,
       cache: new Map(),
-      // ✅ ۱۳.۱۶ — فیلتر/صفحه‌بندی فهرست «درخواست‌های من»
-      list: {
-        status: "",
-        page: 1,
-        limit: FARM_LIST_PAGE_LIMIT,
-        total: 0,
-        pages: 1,
-        counts: {},
-      },
     };
     this.farmBound = false;
     // ✅ ۱۳.۲۳ — نشان «شنوندهٔ فرم درون‌خطی وصل شده» + جایگاه فعلی فرم
@@ -363,14 +340,6 @@ export const portalFarmMixin = {
       return features.farm_request;
     }
     return this.canPermission("customer.portal.farm.request");
-  },
-
-  canCancelFarmRequest() {
-    const features = this.data && this.data.features;
-    if (features && typeof features.farm_cancel === "boolean") {
-      return features.farm_cancel;
-    }
-    return this.canPermission("customer.portal.farm.cancel");
   },
 
   // ===== اتصال رویدادها (یک‌بار) =====
@@ -400,30 +369,7 @@ export const portalFarmMixin = {
       const removeItem = target.closest("[data-farm-item-remove]");
       if (removeItem) return this.removeFarmItemRow(removeItem);
 
-      const askCancel = target.closest("[data-farm-cancel]");
-      if (askCancel) {
-        return this.requestCancelFarm(askCancel.getAttribute("data-farm-cancel"));
-      }
-
-      const confirmCancel = target.closest("[data-farm-cancel-confirm]");
-      if (confirmCancel) {
-        return this.confirmCancelFarm(
-          confirmCancel.getAttribute("data-farm-cancel-confirm"),
-        );
-      }
-
-      if (target.closest("[data-farm-cancel-cancel]")) {
-        return this.abortCancelFarm();
-      }
-
       if (target.closest("[data-farm-retry]")) return this.loadFarmTab();
-
-      // ✅ ۱۳.۱۶ — فیلتر وضعیت و صفحهٔ بعدِ «درخواست‌های من»
-      const statusChip = target.closest("[data-farm-status]");
-      if (statusChip) {
-        return this.setFarmStatus(statusChip.getAttribute("data-farm-status"));
-      }
-      if (target.closest("[data-farm-more]")) return this.loadMoreFarm();
 
       return undefined;
     });
@@ -723,80 +669,21 @@ export const portalFarmMixin = {
   //  می‌شود (گزینه‌ها/دیکشنری‌ها همان قبلی می‌مانند تا دوباره ۲۰
   //  کوئری دیکشنری اجرا نشود).
   // ============================================================
-  async loadFarm({ append = false } = {}) {
-    const list = this.farm.list || {};
-    const status = FARM_LIST_STATUS_KEYS.includes(String(list.status || ""))
-      ? String(list.status || "")
-      : "";
-
-    // ✅ ۱۳.۲۳ — فهرست و شمارنده‌ها فقط برای گروه‌های همین بخش
-    const panelGroups = farmGroupsOfPanel(this.farm.ui ? this.farm.ui.panel : "");
-
-    const [optionsPayload, listPayload] = await Promise.all([
-      append ? Promise.resolve(null) : portalApi.getFarmOptions(),
-      portalApi.getFarmRequests({
-        status,
-        groups: panelGroups,
-        page: Math.max(1, Number(list.page) || 1),
-        limit: FARM_LIST_PAGE_LIMIT,
-      }),
-    ]);
-
-    if (optionsPayload) {
-      const optionsData = payloadDataOf(optionsPayload);
-      this.farm.options = optionsData.options || {};
-    }
-
-    const listData = payloadDataOf(listPayload);
-    const meta = listData.meta || null;
-    const pagination = listData.pagination || {};
-    const pages = Math.max(1, Number(pagination.pages) || 1);
-    const requestedPage = Math.max(1, Number(list.page) || 1);
-
-    // ✅ ۱۳.۱۶: اگر صفحهٔ درخواستی بعد از حذف/لغو خالی شده باشد
-    // (page > pages)، یک‌بار به آخرین صفحهٔ موجود برمی‌گردیم.
-    if (requestedPage > pages) {
-      this.farm.list.page = pages;
-      return this.loadFarm({ append });
-    }
-
-    this.farm.meta = meta || this.farm.meta;
-    this.farm.items = append
-      ? [...this.farm.items, ...(Array.isArray(listData.items) ? listData.items : [])]
-      : Array.isArray(listData.items)
-        ? listData.items
-        : [];
-
-    this.farm.list = {
-      status,
-      page: Math.max(1, Number(pagination.page) || 1),
-      limit: FARM_LIST_PAGE_LIMIT,
-      total: Math.max(0, Number(pagination.total) || this.farm.items.length),
-      pages: Math.max(1, Number(pagination.pages) || 1),
-      counts: (meta && meta.counts) || {},
-    };
-
+  // ============================================================
+  // ✅ ۱۴.۷ — فقط «گزینه‌ها» (واحد/سالن/گله/دوره/هفته/دیکشنری‌ها)
+  // ------------------------------------------------------------
+  //  چرا فهرست حذف شد؟ «درخواست‌های من» از پورتال مشتری برداشته شد:
+  //  ثبت‌ها بی‌درنگ اعمال می‌شوند و تاریخچه در «لاگ ثبت مشتریان»
+  //  پنل مدیریت می‌ماند. نتیجه: یک درخواست شبکه کمتر در هر بار
+  //  بازکردن فرم + حذف کامل منطق فیلتر/صفحه‌بندی/لغو.
+  // ============================================================
+  async loadFarm() {
+    const optionsPayload = await portalApi.getFarmOptions();
+    const optionsData = payloadDataOf(optionsPayload);
+    this.farm.options = optionsData.options || {};
     this.farm.error = "";
-    if (!append) this.farm.cache = new Map();
+    this.farm.cache = new Map();
     this.renderFarm();
-  },
-
-  // ✅ ۱۳.۱۶ — تغییر فیلتر وضعیت (فقط مقدار مجاز؛ صفحه از ۱)
-  setFarmStatus(rawStatus) {
-    const status = String(rawStatus ?? "").trim();
-    const next = FARM_LIST_STATUS_KEYS.includes(status) ? status : "";
-    if (this.farm.list.status === next) return;
-    this.farm.list.status = next;
-    this.farm.list.page = 1;
-    return this.loadFarm();
-  },
-
-  // ✅ ۱۳.۱۶ — صفحهٔ بعد (اگر مانده باشد)
-  loadMoreFarm() {
-    const list = this.farm.list;
-    if (list.page >= list.pages) return;
-    list.page += 1;
-    return this.loadFarm({ append: true });
   },
 
   // ===== رندر =====
@@ -807,11 +694,8 @@ export const portalFarmMixin = {
     body.innerHTML = renderFarmPanel({
       options: this.farm.options,
       meta: this.farm.meta,
-      items: this.farm.items,
       activeType: this.farm.activeType,
       canRequest: this.canRequestFarm(),
-      canCancel: this.canCancelFarmRequest(),
-      pendingCancelId: this.farm.pendingCancelId,
       error: this.farm.error,
       values: this.farm.values,
       weeks: this.farm.weeks,
@@ -820,7 +704,6 @@ export const portalFarmMixin = {
       confirmOpen: this.farm.confirmOpen,
       // ✅ ۱۳.۲۳ — فقط گروه‌های همین بخش (فرم درون‌خطی، نه ۱۸ نوع)
       scope: farmGroupsOfPanel(this.farm.ui ? this.farm.ui.panel : ""),
-      // ✅ ۱۳.۱۶ — فیلتر وضعیت + صفحه‌بندی فهرست
       list: this.farm.list,
     });
 
@@ -1355,12 +1238,9 @@ export const portalFarmMixin = {
 
       this.farm.confirmOpen = false;
       this.resetFarmForm();
-      // ✅ ۱۴.۲: صفحهٔ «درخواست‌های من» به «ثبت‌های من» تبدیل شده؛
-      // بی‌اعتبارکردن کش خط زمانی و جزئیات هم لازم است.
+      // ✅ ۱۴.۷ — پس از هر ثبت، کش خط زمانی/جزئیات تازه می‌شود
       this.farm.cache = new Map();
       this.weekPlanOptions = null;
-      this.farm.list.status = "";
-      this.farm.list.page = 1;
       await this.loadFarm();
       await this.refreshFarmPanels(panel);
       this.setExtraStatus("farm", "ready");
@@ -1380,45 +1260,6 @@ export const portalFarmMixin = {
     }
   },
 
-  // ===== لغو درخواست — دو مرحله‌ای و بدون confirm بومی =====
-  requestCancelFarm(id) {
-    if (!this.canCancelFarmRequest()) return;
-    this.farm.pendingCancelId = String(id ?? "");
-    this.renderFarm();
-  },
-
-  abortCancelFarm() {
-    this.farm.pendingCancelId = "";
-    this.renderFarm();
-  },
-
-  async confirmCancelFarm(id) {
-    if (!this.canCancelFarmRequest()) return;
-
-    try {
-      await portalApi.cancelFarmRequest(id);
-      this.farm.pendingCancelId = "";
-      notificationService.notifyOnce({
-        key: "portal-farm-request-cancelled",
-        message: "درخواست لغو شد",
-        type: "success",
-        cooldownMs: 8000,
-      });
-      await this.loadFarm();
-      this.setExtraStatus("farm", "ready");
-    } catch (error) {
-      this.farm.pendingCancelId = "";
-      this.setFarmError(this.errorMessageOf(error));
-      notificationService.notifyOnce({
-        key: "portal-farm-cancel-error",
-        message: `⚠️ ${this.errorMessageOf(error)}`,
-        type: "error",
-        cooldownMs: 15000,
-      });
-    }
-  },
-
-  // فهرست نوع‌ها برای استفادهٔ احتمالی UI/تست
   farmTypes() {
     return FARM_REQUEST_TYPES.map((item) => ({ ...item }));
   },

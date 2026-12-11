@@ -419,6 +419,65 @@ export const portalShellMixin = {
     }
   },
 
+  // ===== App Bar خودپنهان‌شو (موج ۱۴.۷) =====
+  // ------------------------------------------------------------
+  //  چرا؟ در موبایل هر پیکسل عمودی مهم است؛ با ۵۲px هدر + ۶۲px نوبار
+  //  ~۱۱۴px از صفحه همیشه اشغال بود. حالا هنگام اسکرول به پایین
+  //  هدر جمع می‌شود و با اولین اسکرول به بالا (یا رسیدن به ابتدا)
+  //  برمی‌گردد. 🔒 بدون position:fixed، بدون تغییر ساختار گرید؛
+  //  فقط یک کلاس CSS روی همان هدر.
+  // ============================================================
+  bindAppbarAutoHide() {
+    if (this._appbarBound) return;
+    if (typeof document === "undefined" || !document.addEventListener) return;
+
+    const scroller = this.el("portalContent");
+    const bar = this.el("portalAppbar");
+    if (!scroller || !bar) return;
+    this._appbarBound = true;
+
+    const THRESHOLD = 56; // px
+    let last = scroller.scrollTop || 0;
+    let frame = 0;
+
+    const apply = () => {
+      frame = 0;
+      const top = scroller.scrollTop || 0;
+      const delta = top - last;
+
+      if (top <= 8) {
+        bar.classList.remove("is-hidden");
+      } else if (delta > 6 && top > THRESHOLD) {
+        bar.classList.add("is-hidden");
+      } else if (delta < -6) {
+        bar.classList.remove("is-hidden");
+      }
+
+      last = top;
+    };
+
+    scroller.addEventListener(
+      "scroll",
+      () => {
+        if (frame) return;
+        // یک‌بار در هر فریم (بدون layout thrash)
+        frame =
+          typeof window !== "undefined" && window.requestAnimationFrame
+            ? window.requestAnimationFrame(apply)
+            : setTimeout(apply, 16);
+      },
+      { passive: true },
+    );
+
+    // با هر تغییر مسیر (hash routing)، هدر باید برگردد
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("hashchange", () => {
+        bar.classList.remove("is-hidden");
+        last = scroller.scrollTop || 0;
+      });
+    }
+  },
+
   // ===== اتصال رویدادها (یک‌بار) =====
   bindShell() {
     if (this._shellBound) return;
@@ -426,6 +485,7 @@ export const portalShellMixin = {
     this._shellBound = true;
 
     this.bindAppShell();
+    this.bindAppbarAutoHide();
 
     const toggle = this.el("portalNavToggle");
     if (toggle) toggle.addEventListener("click", () => this.toggleNav());

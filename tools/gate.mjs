@@ -83,6 +83,8 @@ const STEPS = [
   'test:portal:week-trend',
   // ✅ ۱۴.۶ — ویرایش/حذف گله و دوره (اکشن‌های ردیف + cascade امن)
   'test:portal:flock-actions',
+  // ✅ ۱۴.۷ — پوستهٔ موبایل: شکاف زیر نوبار، هدر خودپنهان‌شو، آکشن‌چیپ‌ها
+  'test:portal:mobile',
   'test:registration',
   'test:api-base',
   'test:pwa',

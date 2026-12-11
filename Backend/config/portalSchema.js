@@ -787,7 +787,10 @@ const PORTAL_FEATURES = [
   { key: "dashboard_compare", panel: "dashboard", extra: KEYS.DASHBOARD_COMPARE },
   { key: "dashboard_export", panel: "dashboard", extra: KEYS.DASHBOARD_EXPORT },
   { key: "farm_request", panel: "farm", extra: KEYS.FARM_REQUEST },
-  { key: "farm_cancel", panel: "farm", extra: KEYS.FARM_CANCEL },
+  // ✅ ۱۴.۷ — پرچم `farm_cancel` بازنشسته شد: از ۱۴.۲ همهٔ ثبت‌ها بی‌درنگ
+  //    اعمال می‌شوند و «درخواست در انتظار»ی نمی‌ماند که لغو شود؛ دکمهٔ
+  //    لغو هم از پورتال برداشته شد. کلید مجوز و مسیر سرور برای تاریخچه/
+  //    سازگاری می‌مانند، ولی دیگر پرچم نمایشی به مرورگر نمی‌رود.
   // ✅ ۱۳.۱۸: گیت دکمه‌های «مدارک من» هم از سرور می‌آید (پیش از این فقط
   //    در مرورگر با همان کلید سنجیده می‌شد؛ حالا یک منبع دارد)
   { key: "documents_upload", panel: "documents", extra: KEYS.DOCUMENTS_UPLOAD },

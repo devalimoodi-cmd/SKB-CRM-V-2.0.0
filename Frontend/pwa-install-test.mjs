@@ -311,7 +311,9 @@ check(
 
 check(
   "۱۳.۲۵.۱ · server.js: تزریق idempotent است (هر تگ فقط اگر نبود)",
-  /PWA_HEAD_TAGS\.filter\(\(spec\) => !spec\.present\.test\(output\)\)/.test(
+  // ✅ ۱۴.۷ — الگو نسبت به شکستن خط (Prettier) مقاوم شد؛ رفتار همان است:
+  //    فیلتر روی `!spec.present.test(output)`.
+  /PWA_HEAD_TAGS\.filter\(\s*\(spec\) =>\s*!spec\.present\.test\(output\)/.test(
     SERVER_SRC,
   ) && /hasBootstrap/.test(SERVER_SRC) && /hasOwnRegistration/.test(SERVER_SRC),
 );

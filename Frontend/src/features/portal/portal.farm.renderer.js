@@ -29,33 +29,9 @@ import {
   farmSpecOf,
   farmTypeMeta,
 } from "./portal.farm.rules.js";
-// ✅ ۱۳.۱۶: نمایش نامدار payload (نام دیکشنری به‌جای شناسه،
-// نام بیماری‌ها به‌جای «۵ مورد») از یک منبع مشترک با صف کارشناس.
-import {
-  equipmentRowsOf,
-  payloadIdRowsOf,
-  payloadRowsOf,
-} from "./portal.payload.js";
 import { weekOptionText } from "./portal.farm.weeks.js";
 
 // بازصادرات برای portal.farm.js و گاردها (یک منبع، دو نام)
-export { FARM_FORM_SPEC, farmFieldId };
-
-// پاک‌سازی متن برای درج در HTML
-
-const STATUS_TONE = {
-  pending: "warning",
-  approved: "success",
-  rejected: "danger",
-  cancelled: "muted",
-};
-
-const STATUS_LABEL = {
-  pending: "در انتظار تأیید کارشناس",
-  approved: "تأییدشده",
-  rejected: "ردشده",
-  cancelled: "لغوشده",
-};
 
 // دسته‌های ردیف تجهیزات — آینهٔ SYSTEM_ITEM_CATEGORIES سرور
 const ITEM_CATEGORIES = [
@@ -592,162 +568,6 @@ export const fieldInput = (field, ctx = {}) => {
 };
 
 // ============================================================
-// خلاصهٔ خوانای payload برای فهرست درخواست‌های من
-// ------------------------------------------------------------
-//  ✅ ۱۳.۱۶: پیش از این، مقدار آرایه‌ای «۴ مورد» و شناسهٔ دیکشنری
-//  عدد خام بود (`breed_id: 3`). حالا نام واقعی نمایش داده می‌شود؛
-//  تبدیل مقدار⇒متن در `portal.payload.js` است (یک منبع با صف کارشناس).
-// ============================================================
-const SUMMARY_ROW_LIMIT = 6;
-
-const summaryListHtml = (rows = []) =>
-  rows
-    .map(
-      (row) =>
-        `<li><span>${escapeHtml(row.label)}</span><strong>${escapeHtml(row.text)}</strong></li>`,
-    )
-    .join("");
-
-const payloadSummary = (item = {}, dictionaries = {}, limit = SUMMARY_ROW_LIMIT) => {
-  const rows = payloadRowsOf(item.payload, dictionaries).slice(0, limit);
-  if (!rows.length) return "";
-  return `<ul class="portal-farm__summary">${summaryListHtml(rows)}</ul>`;
-};
-
-// جزئیات کامل (بازشو): همهٔ ردیف‌ها + پنج فهرست شناسه + تجهیزات
-//  چرا <details>؟ فهرست درخواست‌ها می‌تواند بلند باشد؛ خلاصه کوتاه
-//  می‌ماند و جزئیات فقط با درخواست مشتری باز می‌شود (بدون JS اضافه).
-const payloadDetails = (item = {}, dictionaries = {}) => {
-  const rows = payloadRowsOf(item.payload, dictionaries);
-  const idRows = payloadIdRowsOf(item.payload, dictionaries);
-  const items = equipmentRowsOf(item.payload);
-  const total = rows.length + idRows.length + (items.length ? 1 : 0);
-  if (!total) return "";
-
-  const itemsTable = items.length
-    ? `<table class="portal-farm__items">
-         <caption>ردیف‌های تجهیزات</caption>
-         <thead>
-           <tr><th>#</th><th>دسته</th><th>مشخصات</th><th>اندازه</th><th>ظرفیت</th><th>تعداد</th></tr>
-         </thead>
-         <tbody>
-           ${items
-             .map(
-               (row) => `<tr>
-                 <td>${escapeHtml(faNumber(row.index))}</td>
-                 <td>${escapeHtml(row.category)}</td>
-                 <td>${escapeHtml(row.spec || "—")}</td>
-                 <td>${escapeHtml(row.size || "—")}</td>
-                 <td>${escapeHtml(row.capacity || "—")}</td>
-                 <td>${escapeHtml(row.quantity ? faNumber(row.quantity) : "—")}</td>
-               </tr>`,
-             )
-             .join("")}
-         </tbody>
-       </table>`
-    : "";
-
-  const idsHtml = idRows.length
-    ? `<div class="portal-farm__ids">
-         ${idRows
-           .map(
-             (group) => `<div class="portal-farm__ids-group">
-               <span class="portal-farm__ids-label">${escapeHtml(group.label)}</span>
-               <span class="portal-farm__tags">
-                 ${group.items
-                   .map((idRow) => `<span class="portal-farm__tag">${escapeHtml(idRow.name)}</span>`)
-                   .join("")}
-               </span>
-             </div>`,
-           )
-           .join("")}
-       </div>`
-    : "";
-
-  return `
-    <details class="portal-farm__details">
-      <summary>جزئیات کامل درخواست (${escapeHtml(faNumber(total))} مورد)</summary>
-      <ul class="portal-farm__kv">${summaryListHtml(rows)}</ul>
-      ${idsHtml}
-      ${itemsTable}
-    </details>`;
-};
-
-const statusBadge = (status, autoApplied = false) => {
-  // ✅ ۱۴.۲ — ردیفی که بی‌درنگ اعمال شده «تأییدشده» خوانده نمی‌شود؛
-  //  وگرنه مشتری فکر می‌کند منتظر کارشناس است.
-  const label =
-    autoApplied && status === "approved"
-      ? "ثبت‌شده (خودکار)"
-      : STATUS_LABEL[status] || status;
-  const tone = STATUS_TONE[status] || "muted";
-  return `<span class="portal-farm__badge portal-farm__badge--${escapeHtml(tone)}">${escapeHtml(
-    label,
-  )}</span>`;
-};
-
-const requestCard = (
-  item = {},
-  { canCancel = false, pendingCancelId = "", dictionaries = {} } = {},
-) => {
-  const isCancelling = String(pendingCancelId) === String(item.id);
-  const meta = farmTypeMeta(item.type) || {};
-  const note = item.note
-    ? `<p class="portal-farm__note">📝 ${escapeHtml(item.note)}</p>`
-    : "";
-  const reject = item.reject_reason
-    ? `<p class="portal-farm__reject">دلیل رد: ${escapeHtml(item.reject_reason)}</p>`
-    : "";
-  const result = item.result_summary
-    ? `<p class="portal-farm__result">✅ ${escapeHtml(item.result_summary)}</p>`
-    : "";
-  // ✅ ۱۳.۱۶: زمان اعمال (پس از تأیید) — مشتری می‌فهمد درخواستش
-  // واقعاً اجرا شده است، نه فقط «تأییدشده».
-  const applied = item.applied_at
-    ? ` · اعمال: ${escapeHtml(jalaliDate(item.applied_at))}`
-    : "";
-
-  const actions =
-    canCancel && item.status === "pending"
-      ? isCancelling
-        ? `<div class="portal-farm__confirm">
-             <span>این درخواست لغو شود؟</span>
-             <button type="button" class="btn btn-sm btn-outline" data-farm-cancel-cancel>بستن</button>
-             <button type="button" class="btn btn-sm btn-danger" data-farm-cancel-confirm="${escapeHtml(
-               item.id,
-             )}">بله، لغو کن</button>
-           </div>`
-        : `<button type="button" class="btn btn-sm btn-outline" data-farm-cancel="${escapeHtml(
-            item.id,
-          )}">لغو درخواست</button>`
-      : "";
-
-  return `
-    <article class="portal-farm__card${
-      farmIsDestructive(item.type) ? " portal-farm__card--danger" : ""
-    }">
-      <header class="portal-farm__card-head">
-        <div>
-          <h4><i class="fas ${escapeHtml(meta.icon || "fa-file-lines")}" aria-hidden="true"></i>
-            ${escapeHtml(item.type_label || meta.label || item.type)}</h4>
-          <small>ثبت: ${escapeHtml(jalaliDate(item.created_at))}${
-            item.reviewed_at
-              ? ` · بررسی: ${escapeHtml(jalaliDate(item.reviewed_at))}`
-              : ""
-          }${applied}</small>
-        </div>
-        ${statusBadge(item.status, item.auto_applied)}
-      </header>
-      ${payloadSummary(item, dictionaries)}
-      ${payloadDetails(item, dictionaries)}
-      ${note}
-      ${result}
-      ${reject}
-      ${actions}
-    </article>`;
-};
-
-// ============================================================
 // رندر اصلی
 // ============================================================
 // پیام هشدار هر نوع حذفی (متن کوتاه و روشن — بدون واژهٔ فنی)
@@ -809,95 +629,20 @@ const groupedTabsHtml = (typeMap, activeType, scope = []) => {
     .join("");
 };
 
-// ============================================================
-// ✅ ۱۳.۱۶ — فیلتر وضعیت + صفحه‌بندی «درخواست‌های من»
-// ------------------------------------------------------------
-//  پیش از این همیشه ۵۰ ردیف اول گرفته می‌شد و هیچ راهی برای دیدن
-//  «درخواست ردشدهٔ هفتهٔ پیش» یا «در انتظار»ها نبود؛ سرور از ۱۳.۱۱
-//  فیلتر `status` و `pagination` + شمارنده‌ها را می‌داد ولی UI
-//  استفاده نمی‌کرد.
-// ============================================================
-const STATUS_CHIP_LABEL = {
-  pending: "در انتظار",
-  approved: "تأییدشده",
-  rejected: "ردشده",
-  cancelled: "لغوشده",
-};
-
-const statusFilterHtml = (listStatus, counts = {}) => {
-  const chips = [
-    { key: "", label: "همه", count: counts.total },
-    ...Object.keys(STATUS_CHIP_LABEL).map((key) => ({
-      key,
-      label: STATUS_CHIP_LABEL[key],
-      count: counts[key],
-    })),
-  ];
-
-  return `
-    <div class="portal-farm__filters" role="group" aria-label="فیلتر وضعیت درخواست‌ها">
-      ${chips
-        .map(
-          (chip) => `<button type="button"
-            class="portal-farm__chip${
-              String(listStatus) === chip.key ? " is-active" : ""
-            }"
-            data-farm-status="${escapeHtml(chip.key)}"
-            aria-pressed="${String(listStatus) === chip.key ? "true" : "false"}">
-            <span>${escapeHtml(chip.label)}</span>
-            ${
-              Number(chip.count) > 0
-                ? `<span class="portal-farm__chip-count">${escapeHtml(faNumber(chip.count))}</span>`
-                : ""
-            }
-          </button>`,
-        )
-        .join("")}
-    </div>`;
-};
-
-const listPagerHtml = ({ page = 1, pages = 1, total = 0 } = {}) => `
-  <div class="portal-farm__pager">
-    <span>${escapeHtml(faNumber(total))} درخواست · صفحهٔ ${escapeHtml(faNumber(page))} از ${escapeHtml(
-      faNumber(pages),
-    )}</span>
-    ${
-      Number(page) < Number(pages)
-        ? `<button type="button" class="btn btn-sm btn-outline" data-farm-more>
-             نمایش بیشتر
-           </button>`
-        : ""
-    }
-  </div>`;
-
 export const renderFarmPanel = ({
   options = {},
   meta = {},
-  items = [],
   activeType = "unit_create",
   canRequest = false,
-  canCancel = false,
-  pendingCancelId = "",
   error = "",
   values = {},
   weeks = [],
   loading = false,
   prefillNote = "",
   confirmOpen = false,
-  list = {},
   // ✅ ۱۳.۲۳ — گروه‌های مجاز همین بخش (خالی ⇒ همهٔ ۵ گروه)
   scope = [],
 } = {}) => {
-  // ✅ ۱۳.۱۶: دیکشنری‌ها از همان پاسخ گزینه‌ها (بدون درخواست تازه)
-  const dictionaries = (options && options.dictionaries) || {};
-  const listStatus = String(list.status || "");
-  const listCounts = list.counts || meta.counts || {};
-  const listTotal = Number(list.total) || items.length;
-  const listPage = Number(list.page) || 1;
-  const listPages = Number(list.pages) || 1;
-  const counts = meta.counts || {};
-  const pending = Number(counts.pending) || 0;
-
   // ⚠️ فقط نوع‌هایی تب می‌گیرند که فرم کلاینت دارند (۱۸ نوع از ۱۳.۱۵).
   //    اگر روزی سرور نوع تازه‌ای اضافه کرد، تب بی‌فرم ساخته نمی‌شود.
   const serverTypes = Array.isArray(meta.types)
@@ -953,27 +698,11 @@ export const renderFarmPanel = ({
       : actions
     : "";
 
-  const listHtml = items.length
-    ? items
-        .map((item) =>
-          requestCard(item, { canCancel, pendingCancelId, dictionaries }),
-        )
-        .join("")
-    : `<p class="portal-farm__empty">${
-        listStatus
-          ? "درخواستی با این وضعیت ثبت نشده است."
-          : "هنوز درخواستی ثبت نکرده‌اید."
-      }</p>`;
-
   return `
     <section class="portal-farm">
       <div class="portal-farm__head">
         <h3>ثبت تازه</h3>
-        <span class="portal-farm__counter">${
-          pending > 0
-            ? `${faNumber(pending)} مورد از قبل در انتظار`
-            : "ثبت بی‌درنگ فعال است"
-        }</span>
+        <span class="portal-farm__counter">ثبت بی‌درنگ فعال است</span>
       </div>
 
       <div class="portal-farm__groups">${groupedTabsHtml(typeMap, activeType, scope)}</div>
@@ -996,13 +725,6 @@ export const renderFarmPanel = ({
 
       <div class="portal-farm__error" role="alert">${error ? escapeHtml(error) : ""}</div>
 
-      <div class="portal-farm__head">
-        <h3>درخواست‌های من</h3>
-        <span class="portal-farm__counter">${escapeHtml(faNumber(listTotal))} درخواست</span>
-      </div>
-      ${statusFilterHtml(listStatus, listCounts)}
-      <div class="portal-farm__list">${listHtml}</div>
-      ${items.length ? listPagerHtml({ page: listPage, pages: listPages, total: listTotal }) : ""}
     </section>`;
 };
 

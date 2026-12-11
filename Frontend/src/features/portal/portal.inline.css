@@ -159,4 +159,111 @@
   .portal-inline__close {
     transition: none;
   }
+
+  .portal-action {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   ✅ ۱۴.۷ — «آکشن‌چیپ» یکدست برای ثبت/ویرایش/حذف/فعال‌سازی
+   ------------------------------------------------------------
+   چرا: پیش از این هر دکمهٔ ردیف یک `portal-btn--sm` ساده بود و
+   کاربر در موبایل نمی‌فهمید کدام «ثبت»، کدام «ویرایش» و کدام
+   «حذف» است. حالا رنگ/آیکون، همان معنا را می‌رساند:
+     create=برند · edit=آبی · delete=سرخ · warn=کهربایی · view=خاکستری
+   🔒 بدون لایهٔ شناور و بدون تغییر ساختار؛ فقط ظاهر.
+   ============================================================ */
+.portal-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light, #e2e8f0);
+  background: var(--bg-surface-2, #f8fafc);
+  color: var(--text-dark, #1e293b);
+  font-weight: 700;
+  line-height: 1;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.portal-action i {
+  font-size: 0.92rem;
+}
+
+.portal-action__label {
+  white-space: nowrap;
+}
+
+.portal-action:hover {
+  border-color: currentColor;
+}
+
+.portal-action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ثبت / افزودن — رنگ برند */
+.portal-action--create {
+  color: var(--primary, #2c7a6e);
+  background: var(--primary-soft, rgba(44, 122, 110, 0.1));
+  border-color: transparent;
+}
+
+/* ویرایش — آبی */
+.portal-action--edit {
+  color: var(--info, #2563eb);
+  background: rgba(37, 99, 235, 0.08);
+  border-color: transparent;
+}
+
+/* حذف — سرخ */
+.portal-action--delete {
+  color: var(--danger, #dc2626);
+  background: rgba(220, 38, 38, 0.08);
+  border-color: transparent;
+}
+
+/* فعال‌سازی / پایان دوره — کهربایی */
+.portal-action--warn {
+  color: var(--warning, #d97706);
+  background: rgba(217, 119, 6, 0.1);
+  border-color: transparent;
+}
+
+/* مشاهده — خنثی */
+.portal-action--view {
+  color: var(--text-gray, #64748b);
+}
+
+/* روی موبایل هدف لمسی ۴۴px و در صفحهٔ باریک فقط آیکون */
+@media (max-width: 768px) {
+  .portal-action {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .portal-action__label {
+    /* 🔒 بدون قفل سرریز (گارد ۱۳.۲۳): متن از نظر بصری پنهان،
+       ولی برای صفحه‌خوان و title/aria-label خوانا می‌ماند. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    white-space: nowrap;
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+  }
+
+  .portal-action {
+    padding: 8px;
+  }
 }
