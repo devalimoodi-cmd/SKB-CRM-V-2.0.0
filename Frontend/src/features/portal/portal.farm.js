@@ -52,6 +52,8 @@ import {
 } from "./portal.flow.js";
 // ✅ ۱۴.۹ — چیپ‌های انتخاب چندگانه (شمارندهٔ انتخاب/جست‌وجو/همه-هیچ)
 import { chipCountLabel } from "./portal.chips.js";
+// ✅ ۱۴.۱۲ — تصمیم «گزینه‌ها از کش یا شبکه» با fallback (هرگز throw نمی‌کند)
+import { resolveFarmOptions } from "./portal.farm.options.js";
 import {
   farmItemRowHtml,
   renderFarmPanel,
@@ -329,6 +331,9 @@ export const portalFarmMixin = {
     this.farm = {
       options: {},
       meta: null,
+      // ✅ ۱۴.۱۲ — وضعیت دریافت گزینه‌ها (بنر داخل فرم، نه از کار افتادن فرم)
+      optionsError: "",
+      optionsStale: false,
       activeType: FARM_DEFAULT_TYPE,
       submitting: false,
       error: "",
@@ -410,7 +415,10 @@ export const portalFarmMixin = {
       const removeItem = target.closest("[data-farm-item-remove]");
       if (removeItem) return this.removeFarmItemRow(removeItem);
 
-      if (target.closest("[data-farm-retry]")) return this.loadFarmTab();
+      if (target.closest("[data-farm-retry]")) {
+        // ✅ ۱۴.۱۲ — «تلاش دوباره» باید تازه‌سازی اجباری کند (نه کش)
+        return this.loadFarmTab({ force: true });
+      }
 
       return undefined;
     });
@@ -615,15 +623,15 @@ export const portalFarmMixin = {
 
     this.farm.ui = { panel: targetPanel, accId: targetAcc, origin: origin || null };
 
-    // گزینه‌ها/فهرست یک‌بار (همان کش ۱۳.۱۶ — بدون درخواست تکراری)
+    // ✅ ۱۴.۱۲ — اول فرم را با دادهٔ موجود (کش پنل) رندر کن؛ بعد گزینه‌ها را
+    //  تازه کن. اگر شبکه شکست بخورد، فرم باز می‌ماند و بنر «تلاش دوباره»
+    //  نشان داده می‌شود (پیش از این کل ناحیهٔ فرم با پیام خطا عوض می‌شد).
+    this.switchFarmType(type);
     if (!this.extra.farm.loaded) await this.loadFarmTab();
 
     const field = farmSpecOf(type)[0] || null;
     // 🔒 هدف فقط از `data-farm-*` همان دکمه؛ accId تنها برای هایلایت است
     const targetId = String(rawTargetId || "").trim();
-
-    // همان مسیر ۱۳.۱۵: تغییر نوع ⇒ پاک‌سازی فرم + رندر
-    this.switchFarmType(type);
 
     if (field && targetId) {
       this.farm.values = { [field.key]: targetId };
@@ -703,20 +711,26 @@ export const portalFarmMixin = {
     return 1;
   },
 
-  async loadFarmTab() {
+  async loadFarmTab({ force = false } = {}) {
     const state = this.extra && this.extra.farm;
     if (!state || state.loading) return;
     state.loading = true;
-    this.setExtraStatus("farm", "loading");
+    // ✅ ۱۴.۱۲ — فقط وقتی فرم بسته است ناحیهٔ وضعیت را «در حال دریافت» کن
+    if (!this.isRequestFormOpen()) this.setExtraStatus("farm", "loading");
 
     try {
-      await this.loadFarm();
+      await this.loadFarm({ force });
       state.loaded = true;
       state.loading = false;
       this.setExtraStatus("farm", "ready");
     } catch (error) {
       state.loading = false;
-      this.setExtraStatus("farm", "error", this.errorMessageOf(error));
+      const message = this.errorMessageOf(error);
+      // ✅ ۱۴.۱۲ — شکست نباید فرم را ناپدید کند: بنر داخل فرم + تلاش دوباره
+      this.farm.optionsError = message;
+      this.farm.optionsStale = false;
+      if (this.isRequestFormOpen()) this.renderFarm();
+      else this.setExtraStatus("farm", "error", message);
     }
   },
 
@@ -734,10 +748,21 @@ export const portalFarmMixin = {
   //  پنل مدیریت می‌ماند. نتیجه: یک درخواست شبکه کمتر در هر بار
   //  بازکردن فرم + حذف کامل منطق فیلتر/صفحه‌بندی/لغو.
   // ============================================================
-  async loadFarm() {
-    const optionsPayload = await portalApi.getFarmOptions();
-    const optionsData = payloadDataOf(optionsPayload);
-    this.farm.options = optionsData.options || {};
+  async loadFarm({ force = false } = {}) {
+    // ✅ ۱۴.۱۲ — کش مشترک پنل‌ها (unitsCache) اولویت دارد؛ درخواست تکراری
+    //  فقط با `force` (دکمهٔ «تلاش دوباره» یا بعد از ثبت تازه).
+    const result = await resolveFarmOptions({
+      cached: this.unitsCache || null,
+      load: () => portalApi.getFarmOptions(),
+      force,
+    });
+
+    this.farm.options = result.options;
+    this.farm.optionsError = result.error || "";
+    this.farm.optionsStale = result.from === "stale";
+    // یک بار موفق شبکه ⇒ کش مشترک سه پنل هم تازه می‌شود
+    if (result.from === "network") this.unitsCache = result.options;
+
     this.farm.error = "";
     this.farm.cache = new Map();
     this.renderFarm();
@@ -772,6 +797,9 @@ export const portalFarmMixin = {
             busy: this.farm.submitting,
           }
         : null,
+      // ✅ ۱۴.۱۲ — خطای گزینه‌ها به‌صورت بنر داخل فرم (نه از کار افتادن فرم)
+      optionsError: this.farm.optionsError || "",
+      optionsStale: Boolean(this.farm.optionsStale),
     });
 
     // ✅ تقویم شمسی: هر بار فرم از نو ساخته شد، فیلدهای تاریخ را وصل کن
@@ -1538,6 +1566,9 @@ export const portalFarmMixin = {
       this.resetFarmForm();
       // ✅ ۱۴.۷ — پس از هر ثبت، کش خط زمانی/جزئیات تازه می‌شود
       this.farm.cache = new Map();
+      // ✅ ۱۴.۱۲ — کش مشترک گزینه‌ها هم باطل می‌شود (وگرنه واحد تازه در
+      //  فهرست پنل دیده نمی‌شد)
+      this.unitsCache = null;
       this.weekPlanOptions = null;
       await this.loadFarm();
       await this.refreshFarmPanels(panel);

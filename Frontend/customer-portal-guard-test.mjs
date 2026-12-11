@@ -3309,8 +3309,9 @@ check(
     /export const renderFarmPanel/.test(SRC.portalFarmRenderer) &&
     /data-farm-submit/.test(SRC.portalFarmRenderer) &&
     // یک درخواست کمتر: loadFarm فقط گزینه‌ها را می‌خواند (بدون Promise.all)
-    /async loadFarm\(\) \{/.test(SRC.portalFarm) &&
-    !/async loadFarm\(\) \{[\s\S]{0,300}Promise\.all/.test(SRC.portalFarm),
+    // ✅ ۱۴.۱۲: امضای آن `{ force }` گرفت (تازه‌سازی اجباری) ولی رفتار همان است
+    /async loadFarm\(\{ force = false \} = \{\}\) \{/.test(SRC.portalFarm) &&
+    !/async loadFarm\([^)]*\) \{[\s\S]{0,400}Promise\.all/.test(SRC.portalFarm),
 );
 
 check(

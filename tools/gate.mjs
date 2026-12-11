@@ -93,6 +93,8 @@ const STEPS = [
   'test:portal:week-view',
   // ✅ ۱۴.۱۱ — بهداشت CSS پورتال (کلاس‌های مرده، بودجه، توازن)
   'test:portal:css-hygiene',
+  // ✅ ۱۴.۱۲ — باز شدن فرم فارم: کش/force، رندر ویزارد، بنر تلاش دوباره
+  'test:portal:farm-boot',
   'test:registration',
   'test:api-base',
   'test:pwa',

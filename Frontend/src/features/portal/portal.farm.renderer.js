@@ -649,6 +649,9 @@ export const renderFarmPanel = ({
   scope = [],
   // ✅ ۱۴.۸ — ویزارد سه‌مرحله‌ای (null ⇒ فرم تک‌مرحله‌ای قبلی)
   flow = null,
+  // ✅ ۱۴.۱۲ — خطای دریافت گزینه‌ها: فرم باز می‌ماند و بنر «تلاش دوباره» می‌گیرد
+  optionsError = "",
+  optionsStale = false,
 } = {}) => {
   // ⚠️ فقط نوع‌هایی تب می‌گیرند که فرم کلاینت دارند (۱۸ نوع از ۱۳.۱۵).
   //    اگر روزی سرور نوع تازه‌ای اضافه کرد، تب بی‌فرم ساخته نمی‌شود.
@@ -731,6 +734,24 @@ export const renderFarmPanel = ({
       ? `<p class="portal-farm__hint">${escapeHtml(prefillNote)}</p>`
       : "";
 
+  // ✅ ۱۴.۱۲ — شکست دریافت گزینه‌ها فرم را ناپدید نمی‌کند؛ یک بنر با
+  //  دکمهٔ «تلاش دوباره» نشان می‌دهد (هندلر `data-farm-retry` موجود است).
+  const optionsBanner = optionsError
+    ? `<div class="portal-farm__banner${
+        optionsStale ? " portal-farm__banner--warn" : " portal-farm__banner--error"
+      }" role="alert" data-farm-options-error>
+        <i class="fas ${
+          optionsStale ? "fa-circle-exclamation" : "fa-triangle-exclamation"
+        }" aria-hidden="true"></i>
+        <span>${escapeHtml(optionsError)}</span>
+        <button type="button" class="portal-btn portal-btn--sm portal-action portal-action--view"
+                data-farm-retry>
+          <i class="fas fa-rotate-right" aria-hidden="true"></i>
+          <span class="portal-action__label">تلاش دوباره</span>
+        </button>
+      </div>`
+    : "";
+
 
   const confirmPanel = `
     <div class="portal-farm__confirm portal-farm__confirm--danger">
@@ -792,6 +813,7 @@ export const renderFarmPanel = ({
                  <i class="fas ${escapeHtml(activeMeta.icon || "fa-file-lines")}" aria-hidden="true"></i>
                  <span>${escapeHtml(activeMeta.label || activeType)}</span>
                </p>
+               ${optionsBanner}
                ${flowStepBody}
                ${flowDone ? "" : dangerBanner}
                ${flowDone ? "" : prefillLine}
