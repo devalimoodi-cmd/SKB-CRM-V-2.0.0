@@ -1094,6 +1094,25 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
 
 - 🩺 اگر کارت آمد: خط داخل آن نام فایل را می‌گوید ⇒ همان فایل را روی سرور چک
   کنید و **Ctrl+F5** بزنید. جدول کامل: `docs/PORTAL-UX.md`.
+
+## ✅ موج ۱۴.۱۴ — «فرم باز است ولی خالی است» (`types of null`)
+
+> 🐞 از ۱۴.۷ هر کلیک «درخواست تازه» این خطا را می‌داد و بدنهٔ فرم خالی می‌ماند:
+> `TypeError: Cannot read properties of null (reading 'types')` در
+> `portal.farm.renderer.js`. علت: حذف فهرست «درخواست‌های من» تنها خطی که
+> `farm.meta` را پر می‌کرد هم برد، ولی `meta: null` و پاس‌دادنش به رندرر ماند
+> (پیش‌فرض `meta = {}` فقط برای `undefined` کار می‌کند، نه `null`).
+
+| موضوع | مقدار |
+|---|---|
+| رندرر | `meta` نرمال می‌شود (`metaSafe`)؛ پایهٔ تب‌ها `FARM_TYPE_KEYS ∩ FARM_FORM_SPEC` با **برچسب فارسی** و فهرست سرور (`meta.types`) فقط کوچک‌کننده |
+| سرویس | فیلد مردهٔ `meta` حذف شد · `renderFarm` در `try/catch` + `FARM_RENDER_FALLBACK_HTML` · `openRequestForm` پوشش‌دار (`openRequestFormInner`) ⇒ بدون «Uncaught (in promise)» |
+| گارد | `Frontend/portal-farm-render-test.mjs` (۱۱ بررسی) — ماتریس `meta` نامعتبر، **اجرای واقعی `renderFarm` با `farm.meta = null`**، زنجیرهٔ `switchFarmType`، پوشش `openRequestForm` |
+| اجرا | `npm run test:portal:farm-render` (در گیت) |
+| مستند | `docs/REVIEW-WAVE-14.14.md` |
+
+- 🩺 اگر فرم باز شد و خالی بود: **Ctrl+F5**؛ اگر ماند، `portal.farm.js` و
+  `portal.farm.renderer.js` را روی سرور به‌روز کنید.
 - 📄 گزارش موج: `docs/REVIEW-WAVE-14.13.md`.
 
 ## «ثبت‌های من» — ثبت بی‌درنگ + لاگ کارشناس (موج ۱۴.۲)

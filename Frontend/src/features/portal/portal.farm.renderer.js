@@ -24,6 +24,7 @@ import {
   FARM_FORM_GROUPS,
   FARM_FORM_SPEC,
   FARM_MAX_LIST_ITEMS,
+  FARM_TYPE_KEYS,
   farmFieldId,
   farmIsDestructive,
   farmSectionsOf,
@@ -636,7 +637,9 @@ const groupedTabsHtml = (typeMap, activeType, scope = []) => {
 
 export const renderFarmPanel = ({
   options = {},
-  meta = {},
+  // ✅ ۱۴.۱۴ — `meta` می‌تواند null باشد؛ پیش‌فرضِ destructuring فقط برای
+  //  `undefined` کار می‌کند، پس نرمال‌سازی در بدنه انجام می‌شود.
+  meta = null,
   activeType = "unit_create",
   canRequest = false,
   error = "",
@@ -655,12 +658,19 @@ export const renderFarmPanel = ({
 } = {}) => {
   // ⚠️ فقط نوع‌هایی تب می‌گیرند که فرم کلاینت دارند (۱۸ نوع از ۱۳.۱۵).
   //    اگر روزی سرور نوع تازه‌ای اضافه کرد، تب بی‌فرم ساخته نمی‌شود.
-  const serverTypes = Array.isArray(meta.types)
-    ? meta.types.filter((item) => item && FARM_FORM_SPEC[item.key])
-    : [];
-  const types = serverTypes.length
-    ? serverTypes
-    : Object.keys(FARM_FORM_SPEC).map((key) => ({ key, label: key }));
+  // ✅ ۱۴.۱۴ — ورودی ضدِ null: `farm.meta` در سرویس از موج ۱۴.۷ خالی بود و
+  //  `meta.types` هر رندر فرم را با TypeError می‌شکست (فرم خالی می‌ماند).
+  const metaSafe = meta && typeof meta === "object" ? meta : {};
+  const serverKeys = new Set(
+    (Array.isArray(metaSafe.types) ? metaSafe.types : [])
+      .filter((item) => item && item.key && FARM_FORM_SPEC[item.key])
+      .map((item) => item.key),
+  );
+  // ✅ ۱۴.۱۴ — پایهٔ تب‌ها کاتالوگ محلی است (برچسب/آیکون فارسی) نه کلید خام؛
+  //  فهرست سرور فقط «کوچک‌کردن» را تعیین می‌کند (وقتی آمد).
+  const types = FARM_TYPE_KEYS.filter((key) => FARM_FORM_SPEC[key])
+    .filter((key) => !serverKeys.size || serverKeys.has(key))
+    .map((key) => ({ ...(farmTypeMeta(key) || {}), key }));
   const typeMap = new Map(types.map((type) => [type.key, type]));
 
   // ✅ ۱۴.۸ — در حالت ویزارد: فیلدهای همان مرحله (کلیدهای زمینه‌ای پنهان)

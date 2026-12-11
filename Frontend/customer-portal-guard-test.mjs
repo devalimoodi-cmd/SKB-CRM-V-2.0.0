@@ -2800,10 +2800,13 @@ check(
 
 check(
   "۱۳.۱۳ · تب‌های پورتال فقط برای انواع دارای فرم ساخته می‌شوند (بدون تب بی‌فرم)",
-  /const serverTypes = Array\.isArray\(meta\.types\)/.test(
-    SRC.portalFarmRenderer,
-  ) &&
-    /meta\.types\.filter\(\(item\) => item && FARM_FORM_SPEC\[item\.key\]\)/.test(
+  // ✅ ۱۴.۱۴ — پایهٔ تب‌ها کاتالوگ محلی است و فهرست سرور (meta.types) فقط
+  //  آن را کوچک می‌کند؛ در هر دو مسیر «نوع بدون فرم کلاینت» تب نمی‌گیرد.
+  /const serverKeys = new Set\(/.test(SRC.portalFarmRenderer) &&
+    /filter\(\(item\) => item && item\.key && FARM_FORM_SPEC\[item\.key\]\)/.test(
+      SRC.portalFarmRenderer,
+    ) &&
+    /FARM_TYPE_KEYS\.filter\(\(key\) => FARM_FORM_SPEC\[key\]\)/.test(
       SRC.portalFarmRenderer,
     ) &&
     // ✅ ۱۳.۱۵: تعویض نوع با `farmSpecOf` سنجیده می‌شود (spec از فایل قواعد)

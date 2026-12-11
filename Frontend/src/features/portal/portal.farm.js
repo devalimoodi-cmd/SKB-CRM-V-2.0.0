@@ -94,6 +94,13 @@ const FORM_TITLE_ID = "portalRequestFormTitle";
 const PARK_ID = "portalInlinePark";
 const SLOT_ATTR = "data-inline-slot";
 
+// ✅ ۱۴.۱۴ — اگر رندر فرم به هر دلیلی throw کند، بدنهٔ فرم با همین پیام
+//  پر می‌شود (نه خالی/سفید). متن ثابت است ⇒ نیازی به escape ندارد.
+const FARM_RENDER_FALLBACK_HTML =
+  '<p class="portal-farm__error">' +
+  "نمایش فرم این بخش ناموفق بود؛ صفحه را تازه کنید (Ctrl+F5) و دوباره تلاش کنید." +
+  "</p>";
+
 // ============================================================
 // تقسیم‌بندی نوع‌ها بر اساس رفتار فرم
 // ============================================================
@@ -330,7 +337,10 @@ export const portalFarmMixin = {
     this.extra.farm = { loaded: false, loading: false };
     this.farm = {
       options: {},
-      meta: null,
+      // ✅ ۱۴.۱۴ — فیلد `meta` (که همیشه null می‌ماند) حذف شد: از ۱۴.۷ هیچ‌جا
+      //  پر نمی‌شد و همان null باعث «Cannot read properties of null
+      //  (reading 'types')» در هر رندر فرم می‌شد. رندرر خودش کاتالوگ
+      //  محلی را می‌شناسد ⇒ نیازی به این فیلد نیست.
       // ✅ ۱۴.۱۲ — وضعیت دریافت گزینه‌ها (بنر داخل فرم، نه از کار افتادن فرم)
       optionsError: "",
       optionsStale: false,
@@ -594,8 +604,21 @@ export const portalFarmMixin = {
     return true;
   },
 
+  // ✅ ۱۴.۱۴ — پوشش خطای «باز کردن فرم»: حتی اگر رندر/جابه‌جایی گره شکست
+  //  بخورد، هیچ فراخوانی‌ای «Uncaught (in promise)» تولید نمی‌کند و کاربر
+  //  پیام «دوباره تلاش کنید» را در همان بخش می‌بیند.
+  async openRequestForm(rawType, rawTargetId = "", options = {}) {
+    try {
+      return await this.openRequestFormInner(rawType, rawTargetId, options);
+    } catch (error) {
+      console.error("❌ باز کردن فرم درخواست:", error);
+      this.setFarmError("فرم درخواست نمایش داده نشد؛ دوباره تلاش کنید.");
+      return null;
+    }
+  },
+
   // باز کردن فرم درون‌خطی با نوع + هدف از پیش انتخاب‌شده
-  async openRequestForm(
+  async openRequestFormInner(
     rawType,
     rawTargetId = "",
     { panel = "", accId = "", origin = null, weekNumber = "" } = {},
@@ -773,34 +796,46 @@ export const portalFarmMixin = {
     const body = this.el("portalFarmBody");
     if (!body) return;
 
-    body.innerHTML = renderFarmPanel({
-      options: this.farm.options,
-      meta: this.farm.meta,
-      activeType: this.farm.activeType,
-      canRequest: this.canRequestFarm(),
-      error: this.farm.error,
-      values: this.farm.values,
-      weeks: this.farm.weeks,
-      loading: this.farm.loadingDetails,
-      prefillNote: this.farm.prefillNote,
-      confirmOpen: this.farm.confirmOpen,
-      // ✅ ۱۳.۲۳ — فقط گروه‌های همین بخش (فرم درون‌خطی، نه ۱۸ نوع)
-      scope: farmGroupsOfPanel(this.farm.ui ? this.farm.ui.panel : ""),
-      // ✅ ۱۴.۸ — ویزارد سه‌مرحله‌ای (null ⇒ فرم تک‌مرحله‌ای)
-      flow: this.farmFlowActive()
-        ? {
-            index: this.farm.flow.index,
-            context: this.farm.flow.context,
-            done: this.farm.flow.done,
-            doneSteps: this.farm.flow.doneSteps,
-            message: this.farm.flow.message,
-            busy: this.farm.submitting,
-          }
-        : null,
-      // ✅ ۱۴.۱۲ — خطای گزینه‌ها به‌صورت بنر داخل فرم (نه از کار افتادن فرم)
-      optionsError: this.farm.optionsError || "",
-      optionsStale: Boolean(this.farm.optionsStale),
-    });
+    // ✅ ۱۴.۱۴ — رندر در try/catch: اگر رندرر به هر دلیلی throw کند بدنهٔ
+    //  فرم با یک پیام ثابت پر می‌شود (پیش‌تر خالی می‌ماند و خطا به‌صورت
+    //  «Uncaught (in promise)» در کنسول گم می‌شد).
+    //  ⚠️ `meta` دیگر پاس داده نمی‌شود؛ رندرر کاتالوگ ۱۸ نوع و برچسب‌های
+    //  فارسی را از `portal.farm.rules.js` می‌خواند (منبع واحد).
+    let html = "";
+    try {
+      html = renderFarmPanel({
+        options: this.farm.options,
+        activeType: this.farm.activeType,
+        canRequest: this.canRequestFarm(),
+        error: this.farm.error,
+        values: this.farm.values,
+        weeks: this.farm.weeks,
+        loading: this.farm.loadingDetails,
+        prefillNote: this.farm.prefillNote,
+        confirmOpen: this.farm.confirmOpen,
+        // ✅ ۱۳.۲۳ — فقط گروه‌های همین بخش (فرم درون‌خطی، نه ۱۸ نوع)
+        scope: farmGroupsOfPanel(this.farm.ui ? this.farm.ui.panel : ""),
+        // ✅ ۱۴.۸ — ویزارد سه‌مرحله‌ای (null ⇒ فرم تک‌مرحله‌ای)
+        flow: this.farmFlowActive()
+          ? {
+              index: this.farm.flow.index,
+              context: this.farm.flow.context,
+              done: this.farm.flow.done,
+              doneSteps: this.farm.flow.doneSteps,
+              message: this.farm.flow.message,
+              busy: this.farm.submitting,
+            }
+          : null,
+        // ✅ ۱۴.۱۲ — خطای گزینه‌ها به‌صورت بنر داخل فرم (نه از کار افتادن فرم)
+        optionsError: this.farm.optionsError || "",
+        optionsStale: Boolean(this.farm.optionsStale),
+      });
+    } catch (error) {
+      console.error("❌ رندر فرم درخواست:", error);
+      html = FARM_RENDER_FALLBACK_HTML;
+    }
+
+    body.innerHTML = html;
 
     // ✅ تقویم شمسی: هر بار فرم از نو ساخته شد، فیلدهای تاریخ را وصل کن
     initPortalDatepickers(body);

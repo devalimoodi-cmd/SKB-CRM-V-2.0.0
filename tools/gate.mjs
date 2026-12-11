@@ -97,6 +97,8 @@ const STEPS = [
   'test:portal:farm-boot',
   // ✅ ۱۴.۱۳ — نگهبان بوت پورتال: صفحهٔ سفید نشود + همهٔ ماژول‌ها/importها موجود
   'test:portal:boot',
+  // ✅ ۱۴.۱۴ — رندر فرم فارم با meta خالی: فرم خالی/«types of null» رخ ندهد
+  'test:portal:farm-render',
   'test:registration',
   'test:api-base',
   'test:pwa',
