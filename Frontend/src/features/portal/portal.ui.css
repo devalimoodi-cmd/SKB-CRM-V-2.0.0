@@ -522,3 +522,49 @@
     box-shadow: none;
   }
 }
+
+/* ============================================================
+   ✅ ۱۴.۱۳ — کارت «پورتال بارگذاری نشد» (جای صفحهٔ سفید)
+   ------------------------------------------------------------
+   اگر ماژول‌های ES لود نشوند (۴۰۴ بعد از دیپلوی، کش قدیمی، خطای
+   شبکه) اسکریپت init این کارت را نمایش می‌دهد؛ کاربر علت + دکمهٔ
+   «تلاش دوباره» می‌بیند، نه صفحهٔ خالی.
+   ============================================================ */
+.portal-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--bg-body, #f5f7fb);
+}
+
+.portal-boot[hidden] {
+  display: none;
+}
+
+.portal-boot .portal-notice {
+  width: 100%;
+  max-width: 560px;
+}
+
+.portal-boot__list {
+  margin: 8px 0 12px;
+  padding-inline-start: 18px;
+  font-size: 0.75rem;
+  color: var(--text-gray, #64748b);
+  overflow-wrap: anywhere;
+}
+
+.portal-boot__list:empty {
+  display: none;
+}
+
+.portal-boot .portal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+

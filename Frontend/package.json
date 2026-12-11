@@ -47,6 +47,7 @@
     "test:portal:week-view": "node portal-weekly-view-test.mjs",
     "test:portal:css-hygiene": "node portal-css-hygiene-test.mjs",
     "test:portal:farm-boot": "node portal-farm-boot-test.mjs",
+    "test:portal:boot": "node portal-boot-guard-test.mjs",
     "test:registration": "node registration-guard-test.mjs",
     "test:api-base": "node api-base-test.mjs",
     "test:pwa": "node pwa-install-test.mjs",

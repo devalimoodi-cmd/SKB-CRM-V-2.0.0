@@ -95,6 +95,8 @@ const STEPS = [
   'test:portal:css-hygiene',
   // ✅ ۱۴.۱۲ — باز شدن فرم فارم: کش/force، رندر ویزارد، بنر تلاش دوباره
   'test:portal:farm-boot',
+  // ✅ ۱۴.۱۳ — نگهبان بوت پورتال: صفحهٔ سفید نشود + همهٔ ماژول‌ها/importها موجود
+  'test:portal:boot',
   'test:registration',
   'test:api-base',
   'test:pwa',

@@ -712,6 +712,29 @@
         </nav>
     </main>
 
+    <!-- ===== ✅ ۱۴.۱۳ — کارت خطای بوت =====
+         اگر ماژول‌ها لود نشوند (۴۰۴ بعد از دیپلوی، کش قدیمی، خطای شبکه)
+         پیش از این صفحه «سفید» می‌ماند؛ حالا این کارت با علت و دکمهٔ
+         «تلاش دوباره» نمایش داده می‌شود. -->
+    <div class="portal-boot" id="portalBootError" hidden>
+        <div class="portal-notice portal-notice--error" role="alert">
+            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+            <div>
+                <div class="portal-notice__title">پورتال بارگذاری نشد</div>
+                <div class="portal-notice__text">
+                    یکی از فایل‌های برنامه دریافت نشد — معمولاً بعد از به‌روزرسانی،
+                    به‌خاطر کش مرورگر. صفحه را با <strong>Ctrl+F5</strong> دوباره
+                    بار کنید. اگر تکرار شد، خط زیر را به پشتیبانی بگویید.
+                </div>
+                <ul class="portal-boot__list" id="portalBootList"></ul>
+                <button type="button" class="portal-btn" id="portalBootRetry">
+                    <i class="fas fa-rotate-right" aria-hidden="true"></i>
+                    تلاش دوباره
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ===== پنل جزئیات (فاز ۱۳.۴) =====
          🔒 فقط خواندنی: یک GET برای جزئیات + یک GET برای دریافت پیوست.
          هیچ فرم/دکمهٔ ثبت و ویرایشی در آن نیست؛ بستن با Esc، پس‌زمینه یا ×. ===== -->
@@ -727,6 +750,39 @@
             <div class="portal-detail__body" id="portalDetailBody"></div>
         </div>
     </div>
+
+    <!-- ===== ✅ ۱۴.۱۳ — نگهبان بوت (باید پیش از همهٔ اسکریپت‌های module باشد) =====
+         ماژول‌های ES با defer اجرا می‌شوند، اما **واکشی** فایل از همان لحظهٔ
+         پارس شدن تگ شروع می‌شود و خطای ۴۰۴ روی خود عنصر `<script>` رخ می‌دهد.
+         پس شنونده باید قبل از آن‌ها ثبت شود تا نام فایل خطادار را بگیریم.
+         ⚠️ این اسکریپت عمداً **کلاسیک** است (نه module) تا حتی اگر ماژول‌ها
+         لود نشوند، اجرا شود. -->
+    <script>
+        window.__portalBootErrors = [];
+        window.__portalBootFailed = false;
+        (function () {
+            var push = function (text) {
+                if (!text) return;
+                var value = String(text).slice(0, 300);
+                if (window.__portalBootErrors.indexOf(value) === -1) {
+                    window.__portalBootErrors.push(value);
+                }
+                window.__portalBootFailed = true;
+            };
+            window.addEventListener('error', function (event) {
+                var target = event && event.target;
+                if (target && target.tagName === 'SCRIPT' && target.src) {
+                    push('script: ' + target.src);
+                } else if (event && event.message) {
+                    push('error: ' + event.message);
+                }
+            }, true);
+            window.addEventListener('unhandledrejection', function (event) {
+                var reason = event && event.reason;
+                push('promise: ' + ((reason && (reason.message || reason)) || ''));
+            });
+        })();
+    </script>
 
     <!-- ===== Vendor Scripts =====
          ✅ همه با defer: پارس صفحه را بلوکه نمی‌کنند و ترتیب اجرایشان
@@ -777,22 +833,65 @@
     <!-- ===== App ===== -->
     <script type="module" src="/core/services/app.service.js"></script>
 
-    <!-- ===== Init ===== -->
+    <!-- ===== Init =====
+         ✅ ۱۴.۱۳ — نگهبان بوت در ابتدای بخش اسکریپت‌ها (پیش از ماژول‌ها)
+         ثبت شده؛ این‌جا فقط راه‌اندازی و نمایش کارت خطا انجام می‌شود. -->
     <script>
         document.addEventListener('DOMContentLoaded', async function () {
+            var bootCard = document.getElementById('portalBootError');
+            var bootList = document.getElementById('portalBootList');
+            var bootRetry = document.getElementById('portalBootRetry');
+            var bootFailed = false;
+
+            var showBootError = function (detail) {
+                var lines = []
+                    .concat(window.__portalBootErrors || [])
+                    .concat(detail ? [detail] : []);
+                if (bootList) {
+                    bootList.innerHTML = lines.length
+                        ? lines.map(function (line) {
+                              var li = document.createElement('li');
+                              li.textContent = line;
+                              return li.outerHTML;
+                          }).join('')
+                        : '';
+                }
+                if (bootCard) bootCard.hidden = false;
+                var root = document.getElementById('portalRoot');
+                if (root) root.setAttribute('data-portal-state', 'error');
+            };
+
             try {
                 if (typeof window.portalService !== 'undefined') {
                     await window.portalService.init();
+                } else {
+                    // ماژول‌های پورتال لود نشده‌اند (۴۰۴/کش/خطای سینتکس)
+                    bootFailed = true;
                 }
             } catch (error) {
+                bootFailed = true;
                 console.error('❌ Error initializing portal page:', error);
             } finally {
-                // مخفی کردن لودر سیستمی — در همهٔ حالت‌ها (موفق/خطا)
-                const overlay = document.getElementById('pageLoadingOverlay');
+                // ⚠️ فقط شکست بوت (نبودِ portalService یا throw در init) کارت را
+                // باز می‌کند؛ خطای پراکندهٔ رانتایم (مثلاً بارگذاری تنبل نمودار)
+                // نباید کل پورتال سالم را با کارت خطا بپوشاند.
+                var failed = bootFailed;
+                var overlay = document.getElementById('pageLoadingOverlay');
                 if (overlay) {
                     overlay.style.opacity = '0';
-                    setTimeout(() => { overlay.style.display = 'none'; }, 500);
+                    setTimeout(function () { overlay.style.display = 'none'; }, 500);
                 }
+                if (failed) {
+                    showBootError(
+                        bootFailed ? 'portalService ساخته نشد (ماژول‌ها لود نشدند)' : ''
+                    );
+                }
+            }
+
+            if (bootRetry) {
+                bootRetry.addEventListener('click', function () {
+                    window.location.reload();
+                });
             }
         });
 
