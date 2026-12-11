@@ -108,14 +108,6 @@
   color: var(--text-light);
 }
 
-/* ===== بخش‌های فهرست ===== */
-.portal-sections {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-  margin-top: 18px;
-}
-
 .portal-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
@@ -278,19 +270,11 @@
   .portal-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .portal-sections {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (min-width: 1200px) {
   .portal-kpis {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .portal-sections {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 /* ⚠️ موج ۱۳.۲۵ — این `}` جا افتاده بود و همهٔ قواعد بعدی (≈۲۰۹۵ خط،
@@ -430,7 +414,6 @@
     font-size: 0.9rem;
   }
 }
-
 
 /* ============================================================
    ۱۳.۴ — دکمهٔ «جزئیات» ردیف‌ها، پنل جزئیات، پیوست‌ها و نمودار
@@ -1480,102 +1463,6 @@
   color: var(--danger-deep, #b91c1c);
 }
 
-.portal-farm__list {
-  display: grid;
-  gap: 10px;
-}
-
-.portal-farm__card {
-  padding: 12px 14px;
-  background: var(--bg-surface, #fff);
-  border: 1px solid var(--border, #e2e8f0);
-  border-radius: 14px;
-  display: grid;
-  gap: 8px;
-}
-
-.portal-farm__card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.portal-farm__card-head h4 {
-  margin: 0 0 2px;
-  font-size: 0.85rem;
-  color: var(--text, #1f2937);
-}
-
-.portal-farm__card-head small {
-  font-size: 0.72rem;
-  color: var(--text-muted, #94a3b8);
-}
-
-.portal-farm__badge {
-  font-size: 0.72rem;
-  padding: 3px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.portal-farm__badge--warning {
-  color: var(--warning-deep-3, #92400e);
-  background: var(--warning-bg, #fef3c7);
-}
-
-.portal-farm__badge--success {
-  color: var(--success-deeper, #065f46);
-  background: var(--success-mist, #d1fae5);
-}
-
-.portal-farm__badge--danger {
-  color: var(--danger-deep, #991b1b);
-  background: var(--danger-bg, #fee2e2);
-}
-
-.portal-farm__badge--muted {
-  color: var(--text-slate, #475569);
-  background: var(--bg-surface-2, #f1f5f9);
-}
-
-.portal-farm__summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 4px 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.76rem;
-}
-
-.portal-farm__summary li {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 3px 0;
-  border-bottom: 1px dashed var(--border-light, #eef2f7);
-}
-
-.portal-farm__summary span {
-  color: var(--text-muted, #64748b);
-}
-
-.portal-farm__note,
-.portal-farm__result,
-.portal-farm__reject {
-  margin: 0;
-  font-size: 0.78rem;
-}
-
-.portal-farm__result {
-  color: var(--success-deeper, #065f46);
-}
-
-.portal-farm__reject {
-  color: var(--danger-deep, #b91c1c);
-}
-
 .portal-farm__confirm {
   display: flex;
   align-items: center;
@@ -1583,12 +1470,6 @@
   flex-wrap: wrap;
   font-size: 0.78rem;
   color: var(--warning-deep-3, #92400e);
-}
-
-.portal-farm__empty {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--text-muted, #94a3b8);
 }
 
 /* ============================================================
@@ -1665,11 +1546,6 @@
   color: var(--danger-deep, #b91c1c);
 }
 
-.portal-farm__card--danger {
-  border-inline-start: 3px solid var(--danger, #dc2626);
-}
-
-.portal-farm__multi,
 .portal-farm__radio {
   display: flex;
   flex-wrap: wrap;
@@ -1682,7 +1558,6 @@
   border-radius: 10px;
 }
 
-.portal-farm__multi-item,
 .portal-farm__radio-item {
   display: inline-flex;
   align-items: center;
@@ -1734,124 +1609,6 @@ div.portal-farm__item-row {
   .portal-farm__item-row {
     grid-template-columns: 1fr 1fr;
   }
-
-  .portal-farm__card-head {
-    flex-direction: column;
-  }
-}
-
-/* ============================================================
-   ✅ موج ۱۳.۱۶ — فیلتر وضعیت، صفحه‌بندی و «جزئیات کامل» درخواست
-   ------------------------------------------------------------
-   چرا: فهرست «درخواست‌های من» بی‌فیلتر و تک‌صفحه‌ای بود و کارت‌ها
-   مقادیر را با شناسه/«۴ مورد» نشان می‌دادند.
-   ============================================================ */
-.portal-farm__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.portal-farm__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1px solid var(--border-light, #e2e8f0);
-  border-radius: 999px;
-  background: var(--bg-surface, #fff);
-  color: var(--text-slate, #475569);
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-
-.portal-farm__chip.is-active {
-  border-color: var(--primary, #2563eb);
-  background: var(--primary-bg, #eff6ff);
-  color: var(--primary, #2563eb);
-  font-weight: 600;
-}
-
-.portal-farm__chip-count {
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--bg-surface-2, #f1f5f9);
-  font-size: 0.68rem;
-  text-align: center;
-}
-
-.portal-farm__pager {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.75rem;
-  color: var(--text-muted, #94a3b8);
-}
-
-.portal-farm__details {
-  font-size: 0.76rem;
-  color: var(--text, #1f2937);
-}
-
-.portal-farm__details summary {
-  cursor: pointer;
-  padding: 2px 0;
-  color: var(--primary, #2563eb);
-  font-weight: 600;
-}
-
-.portal-farm__kv {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 4px 12px;
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.portal-farm__kv li {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 3px 0;
-  border-bottom: 1px dashed var(--border-light, #eef2f7);
-}
-
-.portal-farm__kv span {
-  color: var(--text-muted, #64748b);
-}
-
-.portal-farm__ids {
-  display: grid;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.portal-farm__ids-group {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.portal-farm__ids-label {
-  color: var(--text-muted, #64748b);
-}
-
-.portal-farm__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.portal-farm__tag {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--bg-surface-2, #f1f5f9);
-  color: var(--text-slate, #475569);
-  font-size: 0.7rem;
 }
 
 .portal-farm__items {
@@ -2113,25 +1870,6 @@ div.portal-farm__item-row {
 .portal-week-plan__hint { font-size: 0.72rem; color: var(--text-muted, #94a3b8); }
 .portal-week-group { margin-bottom: 10px; }
 .portal-week-list { list-style: none; display: grid; gap: 7px; margin: 0; padding: 0; }
-.portal-week-row {
-  display: grid;
-  gap: 6px;
-  padding: 9px 11px;
-  background: var(--bg-surface, #fff);
-  border: 1px solid var(--border, #e2e8f0);
-  border-radius: 11px;
-}
-.portal-week-row__main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  font-size: 0.78rem;
-  color: var(--text, #334155);
-}
-.portal-week-row__number { font-weight: 700; }
-.portal-week-row__dates { color: var(--text-muted, #64748b); }
-.portal-week-row__age { color: var(--text-muted, #64748b); }
 .portal-week-badge {
   padding: 2px 8px;
   border-radius: 999px;
@@ -2155,7 +1893,6 @@ div.portal-farm__item-row {
   border-radius: 9px;
 }
 .portal-week-alert i { margin-top: 2px; color: var(--warning-deep-2); }
-.portal-btn--small { padding: 4px 9px; font-size: 0.71rem; }
 .portal-farm__hall-multi { display: grid; gap: 7px; }
 .portal-farm__hall-item {
   display: grid;
@@ -2171,28 +1908,6 @@ div.portal-farm__item-row {
 .portal-farm__hall-item:has(input:checked) { border-color: var(--success-mist-3); background: var(--success-soft); }
 .portal-farm__hall-count { width: 100%; padding: 5px 7px; border: 1px solid var(--border, #e2e8f0); border-radius: 7px; font-family: inherit; }
 .portal-farm__hall-count:disabled { opacity: 0.5; }
-.portal-farm__multi {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 6px;
-  max-height: 260px;
-  overflow: auto;
-  padding: 9px;
-  background: var(--bg-surface-2, #f8fafc);
-  border: 1px solid var(--border, #e2e8f0);
-  border-radius: 10px;
-}
-.portal-farm__multi-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 7px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: var(--bg-surface, #fff);
-  font-size: 0.75rem;
-}
-.portal-farm__multi-item:has(input:checked) { border-color: var(--success-mist-3); background: var(--success-soft); }
 .portal-farm__field input.is-readonly, .portal-farm__field input[readonly] {
   background: var(--bg-surface-2);
   color: var(--text-gray);
@@ -2271,7 +1986,6 @@ div.portal-farm__item-row {
 @media (max-width: 640px) {
   .portal-farm__hall-item { grid-template-columns: auto 1fr; }
   .portal-farm__hall-count { grid-column: 2; }
-  .portal-week-row__main { align-items: flex-start; }
 }
 
 .portal-acc__title {
@@ -2606,8 +2320,4 @@ div.portal-farm__item-row {
     justify-content: center;
   }
 }
-
-
-
-
 

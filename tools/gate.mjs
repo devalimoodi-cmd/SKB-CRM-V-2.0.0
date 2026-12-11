@@ -91,6 +91,8 @@ const STEPS = [
   'test:portal:weekly',
   // ✅ ۱۴.۱۰ — نمای هفتگی موبایل: چیپ سالن + کارت هفته + جزئیات ثبت‌شده
   'test:portal:week-view',
+  // ✅ ۱۴.۱۱ — بهداشت CSS پورتال (کلاس‌های مرده، بودجه، توازن)
+  'test:portal:css-hygiene',
   'test:registration',
   'test:api-base',
   'test:pwa',

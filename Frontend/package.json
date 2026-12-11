@@ -45,6 +45,7 @@
     "test:portal:flow": "node portal-flow-test.mjs",
     "test:portal:weekly": "node portal-weekly-form-test.mjs",
     "test:portal:week-view": "node portal-weekly-view-test.mjs",
+    "test:portal:css-hygiene": "node portal-css-hygiene-test.mjs",
     "test:registration": "node registration-guard-test.mjs",
     "test:api-base": "node api-base-test.mjs",
     "test:pwa": "node pwa-install-test.mjs",

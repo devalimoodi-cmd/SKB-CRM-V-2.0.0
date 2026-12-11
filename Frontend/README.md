@@ -771,7 +771,7 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
   برای راحتی نگه داشته می‌شود.
 - **امنیت:** کد فقط به‌صورت `SHA-256(code + OTP_PEPPER)` در جدول `login_challenges` ذخیره می‌شود؛
   چالش یک‌بارمصرف است؛ سقف ۵ تلاش و ۸ کد در ساعت؛ کد خام هرگز در `sms_logs` نوشته نمی‌شود.
-- **تست:** `npm run test:login-otp` (۵۶ بررسی) — در گیت هم اجرا می‌شود.
+- **تست:** `npm run test:login-otp` (۵۷ بررسی) — در گیت هم اجرا می‌شود.
 - **خاموش‌کردن برای توسعهٔ محلی:** `LOGIN_OTP_ENFORCE=false` (پیش‌فرض: در production روشن، در توسعه خاموش).
 
 ---
@@ -1044,6 +1044,21 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
 - گارد تازه: `Frontend/portal-weekly-view-test.mjs` (۱۲ بررسی) — `npm run test:portal:week-view`.
 - 📄 گزارش کامل: `docs/REVIEW-WAVE-14.10.md`.
 
+## بهداشت CSS پورتال (موج ۱۴.۱۱)
+
+> 🧹 ۳۶ کلاس بازنشسته (جای‌گزین‌شده در ۱۴.۷/۱۴.۹/۱۴.۱۰) از `portal.css`
+> حذف شدند و یک گارد تازه جلوی برگشتنشان و رشد دوبارهٔ CSS مرده را می‌گیرد.
+
+| موضوع | مقدار |
+|---|---|
+| حذف‌شده | `portal-week-row*` (کارت هفته) · `portal-farm__multi*` (چیپ‌ها) · `portal-farm__list/filters/chip/pager/card/summary/kv/details/ids*/badge*/note/reject/result/empty/tag*` (لیست «درخواست‌های من») · `portal-btn--small` · `portal-sections` |
+| نتیجه | `portal.css` از **۵۳٫۹KB → ۵۰٫۸KB** و صفر `!important` |
+| گارد | `Frontend/portal-css-hygiene-test.mjs` (۷ بررسی): بازنگشتن کلاس‌های بازنشسته · زنده‌بودن کلاس‌های پرکاربرد · حفظ کلاس‌های داینامیک (`${tone}`) · بودجهٔ حجم و `!important` هر فایل · توازن آکولاد · لینک‌شدن هر فایل در HTML · **نبود CSS مردهٔ تازه** |
+| اجرا | `npm run test:portal:css-hygiene` (در گیت) |
+
+- 📄 راهنمای تجربهٔ کاربری پورتال (سلسله‌مراتب، ویزارد، چیپ‌ها، نمای هفته، قواعد موبایل): `docs/PORTAL-UX.md`.
+- 📄 گزارش موج: `docs/REVIEW-WAVE-14.11.md`.
+
 ## «ثبت‌های من» — ثبت بی‌درنگ + لاگ کارشناس (موج ۱۴.۲)
 
 > ⚠️ **الگوی ۱۳.۱۱ بازنشسته شد**: از این موج همهٔ ۱۹ نوع نوشتن پورتال
@@ -1070,7 +1085,7 @@ npm run test:cache    :: نگهبانهای UI (وجود بخش، سه‌حال�
 | گارد | بخش **۱۷** در `npm run test:customer-portal` + گارد جدا `npm run test:portal-requests` (۳۰ بررسی) |
 | لاگ کارشناس/مدیر | «لاگ ثبت مشتریان» در همان بخش `portal-requests` (`portal-requests.logs.js`) — کلید `portal.requests.logs`؛ پیش‌فرض مدیران و per-user برای کارشناس |
 | تقویم گله | منبع: `services/farm/flockTimeline.js` (سرور) ⇒ `options.flocks[]`/`placements[]` با `is_ended · age_days · age_weeks · cap_date · should_warn_10w`؛ رندر در `portal.weekplan.js` |
-| گارد موج | `npm run test:portal:wave142` (۱۸ بررسی) + `Backend/portal-wave-14-2-test.mjs` (۲۶ بررسی) |
+| گارد موج | `npm run test:portal:wave142` (۱۸ بررسی) + `Backend/portal-wave-14-2-test.mjs` (۲۷ بررسی) |
 
 📄 گزارش کامل: `docs/REVIEW-WAVE-13.11.md`.
 
