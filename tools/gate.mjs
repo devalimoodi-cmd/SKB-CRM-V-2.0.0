@@ -85,6 +85,8 @@ const STEPS = [
   'test:portal:flock-actions',
   // ✅ ۱۴.۷ — پوستهٔ موبایل: شکاف زیر نوبار، هدر خودپنهان‌شو، آکشن‌چیپ‌ها
   'test:portal:mobile',
+  // ✅ ۱۴.۸ — ویزارد سه‌مرحله‌ای: واحد ← سالن‌ها ← گله
+  'test:portal:flow',
   'test:registration',
   'test:api-base',
   'test:pwa',

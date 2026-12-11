@@ -37,6 +37,19 @@ import {
   farmTypeGroupOf,
   farmTypeMeta,
 } from "./portal.farm.rules.js";
+// ✅ ۱۴.۸ — ویزارد سه‌مرحله‌ای (واحد ← سالن‌ها ← گله)
+import {
+  flowContextAfter,
+  flowFieldsOf,
+  flowFinishSummary,
+  flowHasProgress,
+  flowInitialContext,
+  flowNextIndex,
+  flowPrevIndex,
+  flowSelectHall,
+  flowStepAt,
+  flowStepMessage,
+} from "./portal.flow.js";
 import {
   farmItemRowHtml,
   renderFarmPanel,
@@ -325,6 +338,14 @@ export const portalFarmMixin = {
       confirmOpen: false,
       itemsTouched: false,
       cache: new Map(),
+      // ✅ ۱۴.۸ — ویزارد: index=-1 ⇒ غیرفعال (فرم تک‌مرحله‌ای)
+      flow: {
+        index: -1,
+        context: null,
+        done: false,
+        doneSteps: [],
+        message: "",
+      },
     };
     this.farmBound = false;
     // ✅ ۱۳.۲۳ — نشان «شنوندهٔ فرم درون‌خطی وصل شده» + جایگاه فعلی فرم
@@ -358,6 +379,18 @@ export const portalFarmMixin = {
       const typeBtn = target.closest("[data-farm-type]");
       if (typeBtn) {
         return this.switchFarmType(typeBtn.getAttribute("data-farm-type"));
+      }
+
+      // ✅ ۱۴.۸ — پیمایش ویزارد (بدون درخواست به سرور)
+      if (target.closest("[data-flow-back]")) return this.flowBack();
+      if (target.closest("[data-flow-skip]")) return this.flowSkip();
+      if (target.closest("[data-flow-close]")) {
+        this.endFarmFlow();
+        return this.closeRequestForm();
+      }
+      const flowHall = target.closest("[data-flow-hall]");
+      if (flowHall) {
+        return this.selectFlowHall(flowHall.getAttribute("data-flow-hall"));
       }
 
       if (target.closest("[data-farm-submit]")) return this.submitFarmRequest();
@@ -517,6 +550,8 @@ export const portalFarmMixin = {
     const origin = this.farm.ui ? this.farm.ui.origin : null;
     if (this.farm.ui) this.farm.ui = { panel: "", accId: "", origin: null };
 
+    // ✅ ۱۴.۸ — بستن فرم = پایان ویزارد (زمینه دور ریخته می‌شود)
+    this.endFarmFlow();
     this.resetFarmForm();
     const title = this.el(FORM_TITLE_ID);
     if (title) title.textContent = "ثبت درخواست";
@@ -704,7 +739,17 @@ export const portalFarmMixin = {
       confirmOpen: this.farm.confirmOpen,
       // ✅ ۱۳.۲۳ — فقط گروه‌های همین بخش (فرم درون‌خطی، نه ۱۸ نوع)
       scope: farmGroupsOfPanel(this.farm.ui ? this.farm.ui.panel : ""),
-      list: this.farm.list,
+      // ✅ ۱۴.۸ — ویزارد سه‌مرحله‌ای (null ⇒ فرم تک‌مرحله‌ای)
+      flow: this.farmFlowActive()
+        ? {
+            index: this.farm.flow.index,
+            context: this.farm.flow.context,
+            done: this.farm.flow.done,
+            doneSteps: this.farm.flow.doneSteps,
+            message: this.farm.flow.message,
+            busy: this.farm.submitting,
+          }
+        : null,
     });
 
     // ✅ تقویم شمسی: هر بار فرم از نو ساخته شد، فیلدهای تاریخ را وصل کن
@@ -726,8 +771,19 @@ export const portalFarmMixin = {
   switchFarmType(type) {
     const key = String(type || "").trim();
     if (!farmSpecOf(key).length) return;
+
     this.farm.activeType = key;
     this.farm.error = "";
+
+    // ✅ ۱۴.۸ — ورود خودکار به ویزارد: «ثبت واحد» یعنی مرحلهٔ ۱.
+    //  اگر کاربر از ردیف‌ها/تب‌ها نوع دیگری را باز کند، ویزارد بسته می‌شود
+    //  تا فرم همان نوع به‌تنهایی نمایش داده شود (بدون زمینهٔ ناقص).
+    if (key === "unit_create") {
+      if (!this.farmFlowActive()) this.startFarmFlow();
+    } else if (this.farmFlowActive()) {
+      this.endFarmFlow();
+    }
+
     this.resetFarmForm();
     this.renderFarm();
   },
@@ -740,6 +796,148 @@ export const portalFarmMixin = {
     this.farm.confirmOpen = false;
     this.farm.itemsTouched = false;
     this.farm.loadingDetails = false;
+  },
+
+  // ============================================================
+  // ✅ ۱۴.۸ — ویزارد «واحد ← سالن‌ها ← گله»
+  // ------------------------------------------------------------
+  //  چرا؟ مدل داده سه‌سطحی است (واحد ← سالن ← گله) و ترتیب ثبت برای
+  //  مشتری روشن نبود. ویزارد همان سه نوع موجود را با همان payload صدا
+  //  می‌زند؛ هیچ اندپوینت/کلید تازه‌ای نیست.
+  //  🔒 شناسهٔ واحد/سالن از `result_entity_id` پاسخ سرور می‌آید (نه از
+  //     ورودی آزاد) و کلیدهای تکراری در مرحلهٔ بعد پنهان می‌شوند.
+  // ============================================================
+  farmFlowActive() {
+    return Boolean(this.farm && this.farm.flow && this.farm.flow.index >= 0);
+  },
+
+  farmFlowStep() {
+    return this.farmFlowActive() ? flowStepAt(this.farm.flow.index) : null;
+  },
+
+  // فیلدهای معتبر مرحلهٔ جاری (کلیدهای زمینه‌ای پنهان‌اند)
+  activeFarmSpec() {
+    const step = this.farmFlowStep();
+    return step
+      ? flowFieldsOf(step.key, farmSpecOf)
+      : farmSpecOf(this.farm.activeType);
+  },
+
+  startFarmFlow() {
+    this.farm.flow = {
+      index: 0,
+      context: flowInitialContext(),
+      done: false,
+      doneSteps: [],
+      message: "",
+    };
+    this.farm.activeType = flowStepAt(0).type;
+    this.farm.values = {};
+    this.farm.weeks = [];
+    this.farm.prefillNote = "";
+    this.farm.confirmOpen = false;
+    this.farm.error = "";
+  },
+
+  endFarmFlow() {
+    this.farm.flow = {
+      index: -1,
+      context: null,
+      done: false,
+      doneSteps: [],
+      message: "",
+    };
+  },
+
+  openFarmFlow() {
+    if (this.farmFlowActive()) return false;
+    this.startFarmFlow();
+    this.renderFarm();
+    return true;
+  },
+
+  goFarmFlowStep(index) {
+    const step = flowStepAt(index);
+    if (!step) return false;
+    this.farm.flow.index = Number(index);
+    this.farm.flow.done = false;
+    this.farm.activeType = step.type;
+    this.farm.values = {};
+    this.farm.weeks = [];
+    this.farm.prefillNote = "";
+    this.farm.confirmOpen = false;
+    this.farm.error = "";
+    this.renderFarm();
+    return true;
+  },
+
+  flowBack() {
+    if (!this.farmFlowActive()) return false;
+    return this.goFarmFlowStep(flowPrevIndex(this.farm.flow.index));
+  },
+
+  // «بعداً» — فقط برای مرحله‌های اختیاری (سالن/گله)
+  flowSkip() {
+    const step = this.farmFlowStep();
+    if (!step || !step.optional) return false;
+
+    const next = flowNextIndex(this.farm.flow.index);
+    if (next === this.farm.flow.index) return this.finishFarmFlow();
+
+    this.farm.flow.message = "";
+    return this.goFarmFlowStep(next);
+  },
+
+  finishFarmFlow() {
+    if (!this.farmFlowActive()) return false;
+    this.farm.flow.done = true;
+    this.farm.flow.message = flowHasProgress(this.farm.flow.context)
+      ? flowFinishSummary(this.farm.flow.context)
+      : "ویزارد بسته شد؛ هر زمان خواستید از دکمهٔ «ثبت واحد» دوباره شروع کنید.";
+    this.farm.values = {};
+    this.renderFarm();
+    return true;
+  },
+
+  // انتخاب سالن در مرحلهٔ گله (فقط از سالن‌های همین ویزارد)
+  selectFlowHall(rawId) {
+    if (!this.farmFlowActive()) return false;
+    const context = flowSelectHall(this.farm.flow.context, rawId);
+    if (context === this.farm.flow.context) return false;
+    this.farm.flow.context = context;
+    this.farm.values = {
+      ...(this.farm.values || {}),
+      hall_id: String(context.hall_id),
+    };
+    this.farm.error = "";
+    this.renderFarm();
+    return true;
+  },
+
+  // پس از ثبت موفق یک مرحله: زمینه به‌روز و مرحلهٔ بعد (یا کارت پایان)
+  applyFarmFlowSuccess(step, entityId, input = {}, summary = "") {
+    const flow = this.farm.flow;
+    flow.context = flowContextAfter({
+      context: flow.context,
+      stepKey: step.key,
+      entityId,
+      values: input,
+    });
+    if (!flow.doneSteps.includes(step.key)) flow.doneSteps.push(step.key);
+
+    const next = flowNextIndex(flow.index);
+    if (next === flow.index) {
+      flow.message = String(summary || "").trim() || flowFinishSummary(flow.context);
+      flow.done = true;
+      this.farm.values = {};
+      this.renderFarm();
+      return;
+    }
+
+    flow.message =
+      String(summary || "").trim() ||
+      flowStepMessage({ stepKey: step.key, context: flow.context });
+    this.goFarmFlowStep(next);
   },
 
   // فیلد «هدف» = نخستین فیلد هر فرم (واحد/سالن/دوره/هفته)
@@ -1115,8 +1313,10 @@ export const portalFarmMixin = {
 
   // ===== اعتبارسنجی سبک سمت کلاینت (سرور مستقل همان را دارد) =====
   farmFormError() {
-    const type = this.farm.activeType;
-    const spec = farmSpecOf(type);
+    // ✅ ۱۴.۸ — در ویزارد فقط فیلدهای همان مرحله سنجیده می‌شوند
+    //  (کلیدهای زمینه‌ای مثل unit_id/hall_id از context می‌آیند و
+    //   اجباری‌بودنشان در فرم نباید کاربر را متوقف کند.)
+    const spec = this.activeFarmSpec();
     const input = this.readFarmInputs();
 
     // ۱) فیلدهای اجباری (آرایه/ردیف جدا سنجیده می‌شوند)
@@ -1217,11 +1417,25 @@ export const portalFarmMixin = {
     const input = this.readFarmInputs();
     if (!this.farm.itemsTouched) delete input.items;
 
+    // ✅ ۱۴.۸ — در ویزارد، شناسهٔ واحد/سالن از «زمینه» تزریق می‌شود
+    //  (کاربر آن‌ها را تایپ نمی‌کند؛ مقدارشان از پاسخ سرور آمده است).
+    const flowStep = this.farmFlowStep();
+    const flowContext = (flowStep && this.farm.flow.context) || {};
+    if (flowStep && flowStep.key !== "unit" && flowContext.unit_id) {
+      input.unit_id = String(flowContext.unit_id);
+    }
+    if (flowStep && flowStep.key === "flock" && flowContext.hall_id) {
+      input.hall_id = String(flowContext.hall_id);
+    }
+
     this.farm.submitting = true;
     this.setFarmError("");
 
     try {
-      const result = await portalApi.createFarmRequest(this.farm.activeType, input);
+      const result = await portalApi.createFarmRequest(
+        flowStep ? flowStep.type : this.farm.activeType,
+        input,
+      );
       const data = payloadDataOf(result);
       const applied = data.applied === true;
       const summary = String(data.summary || "").trim();
@@ -1235,6 +1449,13 @@ export const portalFarmMixin = {
         type: "success",
         cooldownMs: 4000,
       });
+
+      // ✅ ۱۴.۸ — مسیر ویزارد: زمینه به‌روز، مرحلهٔ بعد یا کارت پایان
+      if (flowStep) {
+        const entityId =
+          Number(data && data.request && data.request.result_entity_id) || null;
+        this.applyFarmFlowSuccess(flowStep, entityId, input, summary);
+      }
 
       this.farm.confirmOpen = false;
       this.resetFarmForm();
@@ -1257,6 +1478,8 @@ export const portalFarmMixin = {
       });
     } finally {
       this.farm.submitting = false;
+      // ✅ ۱۴.۸ — دکمه‌های ویزارد پس از پایان ارسال دوباره فعال شوند
+      if (this.farmFlowActive()) this.renderFarm();
     }
   },
 

@@ -30,6 +30,14 @@ import {
   farmTypeMeta,
 } from "./portal.farm.rules.js";
 import { weekOptionText } from "./portal.farm.weeks.js";
+// ✅ ۱۴.۸ — ویزارد سه‌مرحله‌ای (منطق خالص + قطعات رندر)
+import { flowFieldsOf, flowStepAt } from "./portal.flow.js";
+import {
+  renderFlowFooter,
+  renderFlowHallChips,
+  renderFlowStepper,
+  renderFlowSummary,
+} from "./portal.flow.renderer.js";
 
 // بازصادرات برای portal.farm.js و گاردها (یک منبع، دو نام)
 
@@ -642,6 +650,8 @@ export const renderFarmPanel = ({
   confirmOpen = false,
   // ✅ ۱۳.۲۳ — گروه‌های مجاز همین بخش (خالی ⇒ همهٔ ۵ گروه)
   scope = [],
+  // ✅ ۱۴.۸ — ویزارد سه‌مرحله‌ای (null ⇒ فرم تک‌مرحله‌ای قبلی)
+  flow = null,
 } = {}) => {
   // ⚠️ فقط نوع‌هایی تب می‌گیرند که فرم کلاینت دارند (۱۸ نوع از ۱۳.۱۵).
   //    اگر روزی سرور نوع تازه‌ای اضافه کرد، تب بی‌فرم ساخته نمی‌شود.
@@ -653,12 +663,46 @@ export const renderFarmPanel = ({
     : Object.keys(FARM_FORM_SPEC).map((key) => ({ key, label: key }));
   const typeMap = new Map(types.map((type) => [type.key, type]));
 
-  const activeMeta = typeMap.get(activeType) || farmTypeMeta(activeType) || {};
-  const spec = farmSpecOf(activeType);
-  const destructive = farmIsDestructive(activeType);
+  // ✅ ۱۴.۸ — در حالت ویزارد: فیلدهای همان مرحله (کلیدهای زمینه‌ای پنهان)
+  const flowStep = flow ? flowStepAt(flow.index) : null;
+  const flowActive = Boolean(flowStep);
+  const flowDone = Boolean(flowActive && flow && flow.done);
+  const spec = flowActive
+    ? flowFieldsOf(flowStep.key, farmSpecOf)
+    : farmSpecOf(activeType);
+  const activeMeta = flowActive
+    ? { label: flowStep.title, icon: flowStep.icon }
+    : typeMap.get(activeType) || farmTypeMeta(activeType) || {};
+  const destructive = flowActive ? false : farmIsDestructive(activeType);
   const formFields = spec
     .map((field) => fieldInput(field, { options, values, weeks, activeType }))
     .join("");
+
+  const flowStepBody = flowActive
+    ? `${
+        flowDone || !(flow && flow.message)
+          ? ""
+          : `<p class="portal-farm__hint portal-flow__ok">
+               <i class="fas fa-check" aria-hidden="true"></i>
+               ${escapeHtml(flow.message)}
+             </p>`
+      }${
+        flowDone
+          ? ""
+          : `<p class="portal-farm__hint portal-flow__hint">
+               <i class="fas fa-circle-info" aria-hidden="true"></i>
+               ${escapeHtml(flowStep.hint || "")}
+             </p>`
+      }${
+        flowDone
+          ? ""
+          : flowStep.key === "flock"
+            ? renderFlowHallChips(flow.context, {
+                selected: values && values.hall_id,
+              })
+            : ""
+      }`
+    : "";
 
   const dangerBanner = destructive
     ? `<p class="portal-farm__danger">
@@ -692,32 +736,52 @@ export const renderFarmPanel = ({
          <span class="portal-farm__hint">اطلاعات بی‌درنگ ذخیره می‌شود؛ کارشناس آن را در «لاگ ثبت مشتریان» می‌بیند.</span>
        </div>`;
 
-  const submitBox = canRequest
-    ? destructive && confirmOpen
-      ? confirmPanel
-      : actions
-    : "";
+  const submitBox = flowActive
+    ? flowDone
+      ? renderFlowSummary({
+          message: (flow && flow.message) || "",
+          context: (flow && flow.context) || {},
+          busy: Boolean(flow && flow.busy),
+        })
+      : renderFlowFooter({
+          index: flow.index,
+          busy: Boolean(flow && flow.busy),
+        })
+    : canRequest
+      ? destructive && confirmOpen
+        ? confirmPanel
+        : actions
+      : "";
 
   return `
     <section class="portal-farm">
-      <div class="portal-farm__head">
-        <h3>ثبت تازه</h3>
-        <span class="portal-farm__counter">ثبت بی‌درنگ فعال است</span>
-      </div>
+      ${
+        flowActive
+          ? renderFlowStepper(flow.index, { done: (flow && flow.doneSteps) || [] })
+          : `<div class="portal-farm__head">
+               <h3>ثبت تازه</h3>
+               <span class="portal-farm__counter">ثبت بی‌درنگ فعال است</span>
+             </div>`
+      }
 
-      <div class="portal-farm__groups">${groupedTabsHtml(typeMap, activeType, scope)}</div>
+      ${
+        flowActive
+          ? ""
+          : `<div class="portal-farm__groups">${groupedTabsHtml(typeMap, activeType, scope)}</div>`
+      }
 
       ${
         canRequest
-          ? `<div class="portal-farm__form" role="group" aria-label="فرم درخواست"
+          ? `<div class="portal-farm__form${flowActive ? " portal-flow" : ""}" role="group" aria-label="فرم درخواست"
                  data-farm-active-type="${escapeHtml(activeType)}">
                <p class="portal-farm__title">
                  <i class="fas ${escapeHtml(activeMeta.icon || "fa-file-lines")}" aria-hidden="true"></i>
                  <span>${escapeHtml(activeMeta.label || activeType)}</span>
                </p>
-               ${dangerBanner}
-               ${prefillLine}
-               ${formFields}
+               ${flowStepBody}
+               ${flowDone ? "" : dangerBanner}
+               ${flowDone ? "" : prefillLine}
+               ${flowDone ? "" : formFields}
                ${submitBox}
              </div>`
           : `<p class="portal-farm__warn">ثبت درخواست برای حساب شما بسته است. برای فعال‌سازی با مدیر سیستم تماس بگیرید.</p>`

@@ -248,6 +248,137 @@
   }
 }
 
+
+/* ============================================================
+   ✅ ۱۴.۸ — ویزارد «واحد ← سالن‌ها ← گله»
+   ------------------------------------------------------------
+   سه قطعه: استپر مراحل، چیپ انتخاب سالن، نوار دکمه‌ها/کارت پایان.
+   🔒 همچنان بدون لایهٔ شناور، بدون قفل سرریز و بدون z-index بالا؛
+      فقط رنگ/چیدمان روی همان جریان داخل فرم.
+   ============================================================ */
+.portal-flow {
+  border-inline-start-color: var(--primary, #2c7a6e);
+}
+
+/* ===== استپر ===== */
+.portal-flow__head {
+  margin-block-end: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-surface-2, #f8fafc);
+  border: 1px solid var(--border-light, #e2e8f0);
+}
+
+.portal-flow__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 8px;
+  font-size: 0.82rem;
+  color: var(--text-gray, #64748b);
+}
+
+.portal-flow__meta strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary, #2c7a6e);
+  font-size: 0.85rem;
+}
+
+.portal-flow__steps {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-flow__step {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.72rem;
+  color: var(--text-gray, #64748b);
+}
+
+.portal-flow__dot {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-light, #e2e8f0);
+  background: var(--bg-surface, #fff);
+  font-size: 0.82rem;
+  color: var(--text-gray, #64748b);
+}
+
+.portal-flow__label {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.portal-flow__step.is-active {
+  color: var(--primary, #2c7a6e);
+  font-weight: 700;
+}
+
+.portal-flow__step.is-active .portal-flow__dot {
+  border-color: var(--primary, #2c7a6e);
+  background: var(--primary-soft, rgba(44, 122, 110, 0.12));
+  color: var(--primary, #2c7a6e);
+}
+
+.portal-flow__step.is-done {
+  color: var(--primary, #2c7a6e);
+}
+
+.portal-flow__step.is-done .portal-flow__dot {
+  border-color: transparent;
+  background: var(--primary, #2c7a6e);
+  color: #fff;
+}
+
+.portal-flow__bar {
+  height: 5px;
+  margin-block-start: 10px;
+  border-radius: 999px;
+  background: var(--border-light, #e2e8f0);
+}
+
+.portal-flow__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary, #2c7a6e);
+  transition: width 0.2s ease;
+}
+
+.portal-flow__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-block: 0 10px;
+}
+
+.portal-flow__hint i {
+  color: var(--primary, #2c7a6e);
+  margin-block-start: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-flow__bar span {
+    transition: none;
+  }
+}
+
+/* ===== برچسب آکشن در صفحهٔ باریک (ادامهٔ بخش ۱۴.۷) ===== */
 @media (max-width: 400px) {
   .portal-action__label {
     /* 🔒 بدون قفل سرریز (گارد ۱۳.۲۳): متن از نظر بصری پنهان،
@@ -267,3 +398,163 @@
     padding: 8px;
   }
 }
+
+/* ===== چیپ‌های انتخاب سالن ===== */
+.portal-flow__halls {
+  margin-block-end: 12px;
+}
+
+.portal-flow__halls-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-end: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-dark, #1e293b);
+}
+
+.portal-flow__halls-label i {
+  color: var(--primary, #2c7a6e);
+}
+
+.portal-flow__halls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.portal-flow__hall {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-dark, #1e293b);
+  background: var(--bg-surface-2, #f8fafc);
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.portal-flow__hall:hover {
+  border-color: var(--primary, #2c7a6e);
+  color: var(--primary, #2c7a6e);
+}
+
+.portal-flow__hall.is-active {
+  color: #fff;
+  background: var(--primary, #2c7a6e);
+  border-color: transparent;
+}
+
+.portal-flow__hall:focus-visible {
+  outline: 2px solid var(--primary, #2c7a6e);
+  outline-offset: 2px;
+}
+
+/* ===== نوار دکمه‌ها ===== */
+.portal-flow__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 4px;
+}
+
+.portal-flow__actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.portal-flow__missing {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-block: 8px 0;
+  font-size: 0.8rem;
+  color: var(--warning, #d97706);
+}
+
+/* ===== کارت پایان ===== */
+.portal-flow__done {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--primary-soft, rgba(44, 122, 110, 0.1));
+  border: 1px solid var(--primary, #2c7a6e);
+}
+
+.portal-flow__done-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text-dark, #1e293b);
+}
+
+.portal-flow__done-head i {
+  color: var(--primary, #2c7a6e);
+  font-size: 1.1rem;
+  margin-block-start: 2px;
+}
+
+.portal-flow__done-halls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.portal-flow__done-hall {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 999px;
+  background: var(--bg-surface, #fff);
+  border: 1px solid var(--border-light, #e2e8f0);
+}
+
+.portal-flow__done .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+/* ===== موبایل ===== */
+@media (max-width: 480px) {
+  .portal-flow__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .portal-flow__step {
+    font-size: 0.68rem;
+  }
+
+  .portal-flow__dot {
+    width: 28px;
+    height: 28px;
+    font-size: 0.75rem;
+  }
+
+  .portal-flow__actions .btn {
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-flow__hall {
+    transition: none;
+  }
+}
+

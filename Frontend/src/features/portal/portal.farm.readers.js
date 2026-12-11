@@ -16,7 +16,6 @@ import {
   FARM_MAX_ID_LIST_ITEMS,
   FARM_MAX_LIST_ITEMS,
   farmFieldId,
-  farmSpecOf,
 } from "./portal.farm.rules.js";
 import { readPortalDate } from "./portal.datepicker.js";
 
@@ -26,7 +25,8 @@ export const portalFarmReadersMixin = {
   readFarmInputs() {
     const input = {};
 
-    farmSpecOf(this.farm.activeType).forEach((field) => {
+    // ✅ ۱۴.۸ — در ویزارد فقط فیلدهای مرحلهٔ جاری خوانده می‌شوند
+    this.activeFarmSpec().forEach((field) => {
       if (field.type === "multi") {
         input[field.key] = this.readFarmMulti(field.key);
         return;

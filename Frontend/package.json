@@ -42,6 +42,7 @@
     "test:portal:week-trend": "node portal-week-trend-test.mjs",
     "test:portal:flock-actions": "node portal-flock-actions-test.mjs",
     "test:portal:mobile": "node portal-mobile-guard-test.mjs",
+    "test:portal:flow": "node portal-flow-test.mjs",
     "test:registration": "node registration-guard-test.mjs",
     "test:api-base": "node api-base-test.mjs",
     "test:pwa": "node pwa-install-test.mjs",
