@@ -87,6 +87,8 @@ const STEPS = [
   'test:portal:mobile',
   // ✅ ۱۴.۸ — ویزارد سه‌مرحله‌ای: واحد ← سالن‌ها ← گله
   'test:portal:flow',
+  // ✅ ۱۴.۹ — فرم هفتگی گرافیکی: بخش‌بندی + چیپ‌های جست‌وجوشدنی
+  'test:portal:weekly',
   'test:registration',
   'test:api-base',
   'test:pwa',

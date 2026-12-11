@@ -293,6 +293,43 @@ const noteField = () => memo("note", "توضیح برای کارشناس");
 //     پورتال آن‌ها را نشان می‌دهد ولی با انتخاب دوره خودکار پر می‌کند
 //     (portal.farm.weeks.js → weekPlanFor).
 // ============================================================
+// ============================================================
+// ✅ ۱۴.۹ — «بخش‌های» فرم (گروه‌بندی گرافیکی با آیکون)
+// ------------------------------------------------------------
+//  چرا؟ فرم هفتگی ۱۵ فیلد پشت‌سرهم بود و مشتری در موبایل گم می‌شد.
+//  حالا هر فیلد یک `section` دارد و رندر، هر بخش را در یک کارت
+//  با آیکون و عنوان خودش می‌آورد (بدون تغییر ترتیب/کلید/اعتبارسنجی).
+//  🔒 بخش‌ها فقط «نمایش»اند: هیچ کلید payload/اعتبارسنجی تازه‌ای نیست.
+// ============================================================
+export const FARM_FIELD_SECTIONS = {
+  time: { title: "زمان‌بندی هفته", icon: "fa-calendar-days", tone: "info" },
+  performance: { title: "تلفات و وزن", icon: "fa-scale-balanced", tone: "create" },
+  feed: { title: "خوراک و آب", icon: "fa-wheat-awn", tone: "warn" },
+  health: { title: "سلامت (بیماری، واکسن، دارو)", icon: "fa-notes-medical", tone: "edit" },
+  notes: { title: "توضیح هفته", icon: "fa-comment-dots", tone: "muted" },
+};
+
+const SECTION_FALLBACK = { title: "", icon: "", tone: "muted" };
+
+// گروه‌بندی «پیوسته»ٔ فیلدها بر اساس section (ترتیب spec حفظ می‌شود)
+export const farmSectionsOf = (fields = []) => {
+  const rows = Array.isArray(fields) ? fields.filter(Boolean) : [];
+  const groups = [];
+
+  rows.forEach((field) => {
+    const key = String(field.section || "").trim() || "default";
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) {
+      last.fields.push(field);
+      return;
+    }
+    const meta = FARM_FIELD_SECTIONS[key] || SECTION_FALLBACK;
+    groups.push({ key, ...meta, fields: [field] });
+  });
+
+  return groups;
+};
+
 const WEEKLY_FIELDS = () => [
   num("week_number", "شمارهٔ هفته", {
     required: true,
@@ -300,26 +337,40 @@ const WEEKLY_FIELDS = () => [
     max: 60,
     step: 1,
     readOnly: true,
+    section: "time",
     hint: "از خط زمانی گله تعیین می‌شود",
   }),
-  date("week_start_date", "شروع هفته", { required: true, readOnly: true }),
-  date("week_end_date", "پایان هفته", { required: true, readOnly: true }),
+  date("week_start_date", "شروع هفته", {
+    required: true,
+    readOnly: true,
+    section: "time",
+  }),
+  date("week_end_date", "پایان هفته", {
+    required: true,
+    readOnly: true,
+    section: "time",
+  }),
   num("flock_age_days", "سن گله (روز)", {
     required: true,
     min: 0,
     step: 1,
     readOnly: true,
+    section: "time",
   }),
   num("weekly_mortality", "تلفات هفته (قطعه)", {
     required: true,
     min: 0,
     step: 1,
+    section: "performance",
+    hint: "تعداد تلفات همین هفته (نه تجمعی)",
   }),
   num("weekly_weight", "وزن هفته (کیلوگرم)", {
     required: true,
     min: 0.05,
     max: 10,
     step: "any",
+    section: "performance",
+    hint: "میانگین وزن زندهٔ نمونه در پایان هفته",
   }),
   // ✅ ۱۴.۲ — «یکی از این دو کافی است»:
   //   پر کردن هر کدام، دیگری را خودکار می‌سازد و قفل می‌کند
@@ -328,20 +379,43 @@ const WEEKLY_FIELDS = () => [
     min: 0,
     step: "any",
     feedPair: "daily",
+    section: "feed",
     hint: "با پر کردن دان هفتگی، خودکار محاسبه می‌شود (÷۷)",
   }),
   num("weekly_feed_intake", "دان هفتگی (کیلوگرم)", {
     min: 0,
     step: "any",
     feedPair: "weekly",
+    section: "feed",
     hint: "با پر کردن دان روزانه، خودکار محاسبه می‌شود (×۷) — فقط یکی را وارد کنید",
   }),
-  num("blackout_hours", "ساعت خاموشی", { min: 0, max: 24, step: "any" }),
-  multi("disease_ids", "بیماری‌ها", "diseases"),
-  multi("vaccine_ids", "واکسن‌ها", "vaccines"),
-  multi("medicine_ids", "داروها", "medicines"),
-  multi("feed_type_ids", "نوع خوراک", "feed_types"),
-  memo("additional_notes", "توضیحات هفته", { maxLength: 1000, rows: 3 }),
+  num("blackout_hours", "ساعت خاموشی", {
+    min: 0,
+    max: 24,
+    step: "any",
+    section: "feed",
+  }),
+  multi("disease_ids", "بیماری‌ها", "diseases", {
+    section: "health",
+    chips: true,
+  }),
+  multi("vaccine_ids", "واکسن‌ها", "vaccines", {
+    section: "health",
+    chips: true,
+  }),
+  multi("medicine_ids", "داروها", "medicines", {
+    section: "health",
+    chips: true,
+  }),
+  multi("feed_type_ids", "نوع خوراک", "feed_types", {
+    section: "health",
+    chips: true,
+  }),
+  memo("additional_notes", "توضیحات هفته", {
+    maxLength: 1000,
+    rows: 3,
+    section: "notes",
+  }),
 ];
 
 // ============================================================

@@ -26,9 +26,12 @@ import {
   FARM_MAX_LIST_ITEMS,
   farmFieldId,
   farmIsDestructive,
+  farmSectionsOf,
   farmSpecOf,
   farmTypeMeta,
 } from "./portal.farm.rules.js";
+// ✅ ۱۴.۹ — چیپ‌های انتخاب چندگانه (بیماری/واکسن/دارو/خوراک)
+import { renderChipPicker } from "./portal.chips.js";
 import { weekOptionText } from "./portal.farm.weeks.js";
 // ✅ ۱۴.۸ — ویزارد سه‌مرحله‌ای (منطق خالص + قطعات رندر)
 import { flowFieldsOf, flowStepAt } from "./portal.flow.js";
@@ -272,27 +275,21 @@ const itemsRepeater = (field, values) => `
     </div>
   </div>`;
 
-// پنج گروه شناسهٔ هفتگی (چک‌باکس — روی موبایل قابل استفاده‌تر از multi-select)
+// پنج گروه شناسهٔ هفتگی — ✅ ۱۴.۹: «چیپ + جست‌وجو» به‌جای چک‌باکس ساده
+//  🔒 قرارداد خواندن (`data-farm-multi` / `data-farm-multi-value`) عوض نشده؛
+//     فقط ظاهر و ابزارها (جست‌وجو/شمارنده/همه-هیچ) اضافه شده‌اند.
 const multiBox = (field, options, values) => {
-  const items = dictOf(options, field.dict);
-  if (!items.length) {
-    return `<p class="portal-farm__help">گزینه‌ای برای این بخش تعریف نشده است.</p>`;
-  }
   const chosen = Array.isArray(values[field.key])
     ? values[field.key].map((item) => String(item))
     : [];
-  const boxes = items
-    .map((item) => {
-      const value = String(item.id);
-      return `<label class="portal-farm__multi-item">
-          <input type="checkbox" data-farm-multi-value="${escapeHtml(value)}"${
-            chosen.includes(value) ? " checked" : ""
-          } />
-          <span>${escapeHtml(item.name ?? value)}</span>
-        </label>`;
-    })
-    .join("");
-  return `<div class="portal-farm__multi" data-farm-multi="${escapeHtml(field.key)}">${boxes}</div>`;
+
+  return renderChipPicker({
+    key: field.key,
+    label: field.label,
+    items: dictOf(options, field.dict),
+    chosen,
+    hint: field.hint,
+  });
 };
 
 const radioBox = (field, values) => {
@@ -674,8 +671,25 @@ export const renderFarmPanel = ({
     ? { label: flowStep.title, icon: flowStep.icon }
     : typeMap.get(activeType) || farmTypeMeta(activeType) || {};
   const destructive = flowActive ? false : farmIsDestructive(activeType);
-  const formFields = spec
-    .map((field) => fieldInput(field, { options, values, weeks, activeType }))
+  // ✅ ۱۴.۹ — گروه‌بندی گرافیکی فیلدها: هر «بخش» یک کارت با آیکون.
+  //  🔒 فقط نمایش: ترتیب/کلید/اعتبارسنجی همان spec است و فیلدهای بدون
+  //     section مثل قبل بی‌قاب رندر می‌شوند (همهٔ فرم‌های غیرهفتگی).
+  const renderFarmField = (field) =>
+    fieldInput(field, { options, values, weeks, activeType });
+  const formFields = farmSectionsOf(spec)
+    .map((section) => {
+      const body = section.fields.map(renderFarmField).join("");
+      if (section.key === "default") return body;
+      return `<fieldset class="portal-form__section portal-form__section--${escapeHtml(
+        section.tone || "muted",
+      )}">
+        <legend class="portal-form__legend">
+          <i class="fas ${escapeHtml(section.icon || "fa-circle")}" aria-hidden="true"></i>
+          <span>${escapeHtml(section.title || "")}</span>
+        </legend>
+        <div class="portal-form__grid">${body}</div>
+      </fieldset>`;
+    })
     .join("");
 
   const flowStepBody = flowActive

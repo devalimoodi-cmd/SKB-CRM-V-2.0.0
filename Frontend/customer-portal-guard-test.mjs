@@ -3103,14 +3103,20 @@ check(
 );
 
 check(
-  "۱۳.۱۵ · UI: تب‌های گروه‌بندی‌شده + پنج گروه چک‌باکس شناسه",
+  "۱۳.۱۵ · UI: تب‌های گروه‌بندی‌شده + پنج گروه شناسه با چیپ و جست‌وجو",
   /portal-farm__group-title/.test(SRC.portalFarmRenderer) &&
     // ✅ ۱۳.۲۳: پارامتر `scope` اضافه شد (فرم درون‌خطی فقط گروه‌های بخش خودش)
     /groupedTabsHtml\(typeMap, activeType, scope\)/.test(SRC.portalFarmRenderer) &&
-    /data-farm-multi="\$\{escapeHtml\(field\.key\)\}"/.test(SRC.portalFarmRenderer) &&
+    // ✅ ۱۴.۹: پنج گروه شناسه با «چیپ + جست‌وجو» (همان data-farm-multi)
+    /renderChipPicker\(\{/.test(SRC.portalFarmRenderer) &&
+    /data-farm-multi="\$\{escapeHtml\(fieldKey\)\}"/.test(
+      read("Frontend/src/features/portal/portal.chips.js"),
+    ) &&
     /readFarmMulti\(key\)/.test(SRC.portalFarm) &&
     /portal-farm__group-title \{/.test(SRC.portalCss) &&
-    /portal-farm__multi-item/.test(SRC.portalCss) &&
+    /\.portal-chip \{/.test(
+      read("Frontend/src/features/portal/portal.inline.css"),
+    ) &&
     /portal-farm__item-row/.test(SRC.portalCss),
 );
 

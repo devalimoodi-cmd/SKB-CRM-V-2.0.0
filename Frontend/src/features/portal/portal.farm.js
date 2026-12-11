@@ -50,6 +50,8 @@ import {
   flowStepAt,
   flowStepMessage,
 } from "./portal.flow.js";
+// ✅ ۱۴.۹ — چیپ‌های انتخاب چندگانه (شمارندهٔ انتخاب/جست‌وجو/همه-هیچ)
+import { chipCountLabel } from "./portal.chips.js";
 import {
   farmItemRowHtml,
   renderFarmPanel,
@@ -393,6 +395,12 @@ export const portalFarmMixin = {
         return this.selectFlowHall(flowHall.getAttribute("data-flow-hall"));
       }
 
+      // ✅ ۱۴.۹ — «همه/هیچ» چیپ‌های انتخاب چندگانه
+      const chipAll = target.closest("[data-chip-all]");
+      if (chipAll) return this.setAllChips(this.chipPickerOf(chipAll), true);
+      const chipNone = target.closest("[data-chip-none]");
+      if (chipNone) return this.setAllChips(this.chipPickerOf(chipNone), false);
+
       if (target.closest("[data-farm-submit]")) return this.submitFarmRequest();
       if (target.closest("[data-farm-abort]")) return this.abortFarmConfirm();
 
@@ -411,6 +419,12 @@ export const portalFarmMixin = {
     body.addEventListener("change", (event) => {
       const target = event.target;
       if (!target) return;
+
+      // ✅ ۱۴.۹ — شمارندهٔ چیپ‌های انتخاب چندگانه (بیماری/واکسن/دارو/خوراک)
+      if (target.matches && target.matches("[data-farm-multi-value]")) {
+        this.refreshChipPicker(this.chipPickerOf(target));
+        return null;
+      }
 
       // ✅ جوجه‌ریزی چندسالنه: تیک سالن ⇔ فعال‌شدن تعداد جوجه
       if (target.matches && target.matches("[data-farm-extra-hall]")) {
@@ -435,7 +449,15 @@ export const portalFarmMixin = {
     // ✅ ۱۴.۲ — جفت دان: پر کردن یکی، دیگری را می‌سازد و قفل می‌کند
     body.addEventListener("input", (event) => {
       const target = event.target;
-      if (!target || !target.id) return;
+      if (!target) return;
+
+      // ✅ ۱۴.۹ — جست‌وجوی زنده در چیپ‌ها (فیلد بدون id است)
+      if (target.matches && target.matches("[data-chip-search]")) {
+        this.filterChipPicker(this.chipPickerOf(target), target.value);
+        return null;
+      }
+
+      if (!target.id) return;
       const key = String(target.id).replace("farmField_", "");
       if (key === "length" || key === "width") this.syncFarmArea();
       if (key === "daily_feed_intake" || key === "weekly_feed_intake") {
@@ -765,6 +787,61 @@ export const portalFarmMixin = {
       return;
     }
     this.renderFarm();
+  },
+
+  // ============================================================
+  // ✅ ۱۴.۹ — چیپ‌های انتخاب چندگانه (بیماری/واکسن/دارو/خوراک)
+  // ------------------------------------------------------------
+  //  🔒 فقط تجربهٔ کاربری: مقدارها همان `input[data-farm-multi-value]`
+  //     هستند که `readFarmMulti` می‌خواند ⇒ payload/اعتبارسنجی سرور
+  //     دست‌نخورده است.
+  // ============================================================
+  chipPickerOf(node) {
+    if (!node || typeof node.closest !== "function") return null;
+    return node.closest("[data-chip-picker]");
+  },
+
+  // شمارندهٔ «۲ انتخاب» + کلاس is-selected روی چیپ‌ها
+  refreshChipPicker(picker) {
+    if (!picker) return 0;
+    const items = [...picker.querySelectorAll("[data-chip-item]")];
+    let checked = 0;
+    items.forEach((item) => {
+      const box = item.querySelector("input[data-farm-multi-value]");
+      const on = Boolean(box && box.checked);
+      if (on) checked += 1;
+      item.classList.toggle("is-selected", on);
+    });
+    const countNode = picker.querySelector("[data-chip-count]");
+    if (countNode) countNode.textContent = chipCountLabel(checked);
+    return checked;
+  },
+
+  // جست‌وجوی زنده: فقط نام‌های شامل عبارت می‌مانند
+  filterChipPicker(picker, term = "") {
+    if (!picker) return 0;
+    const query = String(term || "").trim().toLowerCase();
+    let visible = 0;
+    picker.querySelectorAll("[data-chip-item]").forEach((item) => {
+      const name = String(item.getAttribute("data-chip-name") || "");
+      const show = !query || name.includes(query);
+      item.hidden = !show;
+      if (show) visible += 1;
+    });
+    const empty = picker.querySelector("[data-chip-empty]");
+    if (empty) empty.hidden = visible > 0;
+    return visible;
+  },
+
+  // «همه/هیچ» فقط روی چیپ‌های قابل‌مشاهده اثر می‌گذارد (نتیجهٔ جست‌وجو)
+  setAllChips(picker, checked) {
+    if (!picker) return 0;
+    picker.querySelectorAll("[data-chip-item]").forEach((item) => {
+      if (item.hidden) return;
+      const box = item.querySelector("input[data-farm-multi-value]");
+      if (box) box.checked = Boolean(checked);
+    });
+    return this.refreshChipPicker(picker);
   },
 
   // ===== تغییر نوع/هدف =====
