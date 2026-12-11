@@ -89,6 +89,8 @@ const STEPS = [
   'test:portal:flow',
   // ✅ ۱۴.۹ — فرم هفتگی گرافیکی: بخش‌بندی + چیپ‌های جست‌وجوشدنی
   'test:portal:weekly',
+  // ✅ ۱۴.۱۰ — نمای هفتگی موبایل: چیپ سالن + کارت هفته + جزئیات ثبت‌شده
+  'test:portal:week-view',
   'test:registration',
   'test:api-base',
   'test:pwa',

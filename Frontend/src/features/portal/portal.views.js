@@ -43,6 +43,12 @@ import {
   treeTotals,
 } from "./portal.tree.js";
 import { decorateTables } from "./portal.table.js";
+// ✅ ۱۴.۱۰ — کارت «اطلاعات ثبت‌شدهٔ هفته» (فقط خواندن، بدون فرم)
+import {
+  renderWeekDetail,
+  renderWeekDetailError,
+  renderWeekDetailLoading,
+} from "./portal.week.view.js";
 import { TICKETS_TAB } from "./portal.tickets.js";
 
 // ✅ بازبینی UI — هلپرهای خالص نمایش (برچسب/نوع/عدد/تاریخ) به فایل
@@ -988,7 +994,94 @@ export const portalViewsMixin = {
         });
         return null;
       });
+
+      // ✅ ۱۴.۱۰ — انتخاب سالن (چیپ) + نمایش اطلاعات ثبت‌شدهٔ هر هفته
+      weeksList.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!target || !target.closest) return null;
+
+        const hallChip = target.closest("[data-week-hall]");
+        if (hallChip) return this.selectWeekHall(hallChip);
+
+        const openBtn = target.closest("[data-week-open]");
+        if (openBtn) return this.toggleWeekDetail(openBtn);
+
+        return null;
+      });
     }
+  },
+
+  // ============================================================
+  // ✅ ۱۴.۱۰ — چیپ‌های سالن: فقط کلاس/`hidden` عوض می‌شود (بدون رندر مجدد)
+  // ------------------------------------------------------------
+  //  🔒 شناسهٔ سالن از `data-week-hall` همان دکمه می‌آید و فقط بین
+  //     پنل‌های همان گله تطبیق داده می‌شود (هیچ شناسهٔ آزادی پذیرفته نیست).
+  // ============================================================
+  selectWeekHall(button) {
+    const group = button.closest("[data-week-flock-group]");
+    if (!group) return false;
+    const key = String(button.getAttribute("data-week-hall") || "").trim();
+    if (!key) return false;
+
+    group.querySelectorAll("[data-week-hall]").forEach((node) => {
+      const active = node === button;
+      node.classList.toggle("is-active", active);
+      node.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    group.querySelectorAll("[data-week-hall-panel]").forEach((panel) => {
+      panel.hidden = String(panel.getAttribute("data-week-hall-panel") || "") !== key;
+    });
+
+    return true;
+  },
+
+  // ============================================================
+  // ✅ ۱۴.۱۰ — «نمایش» اطلاعات ثبت‌شدهٔ یک هفته (تنبل + کش)
+  // ------------------------------------------------------------
+  //  GET /portal/farm/weeklies/:id از قبل وجود دارد (همان مسیر پیش‌پرکردن
+  //  فرم ویرایش). این‌جا فقط خواندن است: هیچ نوشتنی/فرم تازه‌ای نیست.
+  //  🔒 شناسه با `portalApi` اعتبارسنجی می‌شود؛ سرور هم مالکیت را می‌سنجد.
+  // ============================================================
+  async toggleWeekDetail(button) {
+    const rawId = String(button.getAttribute("data-week-open") || "").trim();
+    const card = button.closest("[data-week-card]");
+    const box = card ? card.querySelector("[data-week-detail]") : null;
+    if (!rawId || !box) return false;
+
+    const label = button.querySelector(".portal-action__label");
+
+    // بستن
+    if (!box.hidden) {
+      box.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      if (label) label.textContent = "نمایش";
+      return true;
+    }
+
+    box.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    if (label) label.textContent = "بستن";
+
+    if (box.getAttribute("data-week-loaded") === "1") return true;
+
+    box.innerHTML = renderWeekDetailLoading();
+    try {
+      const cache = this.weekDetailCache || (this.weekDetailCache = new Map());
+      let row = cache.get(rawId);
+      if (!row) {
+        const payload = payloadDataOf(await portalApi.getFarmWeeklyDetails(rawId));
+        row = (payload && payload.weekly) || null;
+        cache.set(rawId, row);
+      }
+      const dictionaries = (this.weekPlanOptions && this.weekPlanOptions.dictionaries) || {};
+      box.innerHTML = renderWeekDetail(row, dictionaries);
+      box.setAttribute("data-week-loaded", "1");
+    } catch (error) {
+      box.innerHTML = renderWeekDetailError(viewErrorMessage(error));
+    }
+
+    return true;
   },
 
   // باز/بسته شدن آکاردئون سالن‌ها (جزئیات تنبل)

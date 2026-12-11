@@ -472,8 +472,10 @@ const viewCalls = [...CODE.views.matchAll(/portalApi\.(\w+)/g)].map((m) => m[1])
 const viewCallNames = [...new Set(viewCalls)].sort();
 
 check(
-  "۱۳.۱۷ · فقط GETهای مجاز صدا زده می‌شود (options/hall/placement/completion)",
+  "۱۳.۱۷ · فقط GETهای مجاز صدا زده می‌شود (options/hall/placement/completion/weekly)",
   // ✅ ۱۳.۱۹: دو GET تازهٔ «پایان دوره» — همچنان فقط خواندنی
+  // ✅ ۱۴.۱۰: یک GET تازهٔ «اطلاعات ثبت‌شدهٔ هفته» (همان مسیر موجود
+  //    weeklies/:id) — فقط خواندن، بدون نوشتن.
   viewCallNames.join(",") ===
     [
       "getCompletionReport",
@@ -481,6 +483,7 @@ check(
       "getFarmHallDetails",
       "getFarmOptions",
       "getFarmPlacementDetails",
+      "getFarmWeeklyDetails",
     ].join(","),
   `calls=${viewCallNames.join(",")}`,
 );

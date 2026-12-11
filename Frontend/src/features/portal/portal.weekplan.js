@@ -44,45 +44,110 @@ const suggestionAlert = (suggestions = []) => {
   </div>`;
 };
 
-const weekRow = (week, placement, canWrite) => {
+// ✅ ۱۴.۱۰ — کارت هفته: اطلاعات ثبت‌شدهٔ همان هفته با «نمایش» باز می‌شود
+//  (GET /portal/farm/weeklies/:id — از قبل وجود دارد، فقط خواندن)
+const weekCard = (week, placement, canWrite) => {
   const status = weekStatus[week.status] || weekStatus.missing;
-  const action = canWrite
+  const weekId = Number(week.week_id) || 0;
+  const canView = Boolean(week.recorded && weekId > 0);
+  const detailId = `week-detail-${weekId}`;
+
+  const viewBtn = canView
+    ? `<button type="button" class="portal-btn portal-btn--sm portal-action portal-action--view"
+         data-week-open="${escapeHtml(weekId)}" aria-expanded="false" aria-controls="${escapeHtml(detailId)}">
+         <i class="fas fa-eye" aria-hidden="true"></i>
+         <span class="portal-action__label">نمایش</span>
+       </button>`
+    : "";
+
+  const editBtn = canWrite
     ? week.recorded
-      ? `<button type="button" class="portal-btn portal-btn--small" data-farm-action="weekly_update"
-           data-farm-weekly="${escapeHtml(week.week_id)}">
-           <i class="fas fa-pen-to-square" aria-hidden="true"></i> ویرایش
+      ? `<button type="button" class="portal-btn portal-btn--sm portal-action portal-action--edit"
+           data-farm-action="weekly_update" data-farm-weekly="${escapeHtml(week.week_id)}">
+           <i class="fas fa-pen-to-square" aria-hidden="true"></i>
+           <span class="portal-action__label">ویرایش</span>
          </button>`
-      : `<button type="button" class="portal-btn portal-btn--small" data-farm-action="weekly_create"
+      : `<button type="button" class="portal-btn portal-btn--sm portal-action portal-action--create"
+           data-farm-action="weekly_create"
            data-farm-placement="${escapeHtml(placement.id)}" data-farm-week-number="${escapeHtml(week.week_number)}">
-           <i class="fas fa-calendar-plus" aria-hidden="true"></i> ثبت هفته
+           <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+           <span class="portal-action__label">ثبت هفته</span>
          </button>`
     : "";
-  return `<li class="portal-week-row" data-week-status="${escapeHtml(week.status)}">
-    <div class="portal-week-row__main">
-      <span class="portal-week-row__number">هفتهٔ ${faNumber(week.week_number)}</span>
-      <span class="portal-week-row__dates">
-        ${escapeHtml(jalaliDate(week.week_start_date))} تا ${escapeHtml(jalaliDate(week.week_end_date))}
+
+  return `<li class="portal-week-card" data-week-card="${escapeHtml(weekId)}"
+      data-week-status="${escapeHtml(week.status)}">
+    <div class="portal-week-card__head">
+      <span class="portal-week-card__title">
+        <i class="fas fa-calendar-week" aria-hidden="true"></i>
+        هفتهٔ ${faNumber(week.week_number)}
       </span>
-      <span class="portal-week-row__age">سن: ${faNumber(week.flock_age_days)} روز</span>
-      <span class="portal-week-badge portal-week-badge--${escapeHtml(status.tone)}">${escapeHtml(status.label)}</span>
-      ${action}
+      <span class="portal-week-badge portal-week-badge--${escapeHtml(status.tone)}">${escapeHtml(
+        status.label,
+      )}</span>
+    </div>
+    <div class="portal-week-card__meta">
+      <span><i class="fas fa-clock" aria-hidden="true"></i>
+        ${escapeHtml(jalaliDate(week.week_start_date))} تا ${escapeHtml(
+          jalaliDate(week.week_end_date),
+        )}
+      </span>
+      <span><i class="fas fa-hourglass-half" aria-hidden="true"></i>
+        سن: ${faNumber(week.flock_age_days)} روز
+      </span>
     </div>
     ${suggestionAlert(week.suggestions)}
+    ${
+      viewBtn || editBtn
+        ? `<div class="portal-week-card__actions">${viewBtn}${editBtn}</div>`
+        : ""
+    }
+    ${
+      canView
+        ? `<div class="portal-week-card__detail" id="${escapeHtml(detailId)}"
+             data-week-detail="${escapeHtml(weekId)}" hidden></div>`
+        : ""
+    }
   </li>`;
 };
 
-const hallBlock = (placement, plan, hallById, canWrite) =>
-  treeAccordion({
-    id: `week-hall-${placement.id}`,
-    title: hallNameOf(placement, hallById),
-    subtitle: `جوجه‌ریزی: ${jalaliDate(placement.placement_date)}`,
-    badge: `${faNumber(plan.length)} هفته`,
-    level: 2,
-    open: true,
-    body: `<ul class="portal-week-list">${plan
-      .map((week) => weekRow(week, placement, canWrite))
-      .join("")}</ul>`,
-  });
+// ✅ ۱۴.۱۰ — هر سالن یک پنل ساده (بدون آکاردئون تو در تو)
+const hallPanel = (placement, plan, hallById, canWrite, index) =>
+  `<section class="portal-week-hall" data-week-hall-panel="${escapeHtml(placement.id)}"${
+    index === 0 ? "" : " hidden"
+  }>
+    <div class="portal-week-hall__head">
+      <span class="portal-week-hall__name">
+        <i class="fas fa-door-open" aria-hidden="true"></i>
+        ${escapeHtml(hallNameOf(placement, hallById))}
+      </span>
+      <span class="portal-week-hall__date">
+        جوجه‌ریزی: ${escapeHtml(jalaliDate(placement.placement_date))}
+      </span>
+      <span class="portal-week-hall__count">${faNumber(plan.length)} هفته</span>
+    </div>
+    <ul class="portal-week-list">${plan
+      .map((week) => weekCard(week, placement, canWrite))
+      .join("")}</ul>
+  </section>`;
+
+// ✅ ۱۴.۱۰ — چیپ‌های انتخاب سالن داخل همان گله (فقط وقتی بیش از یک سالن است)
+const hallChips = (plans, hallById) => {
+  if (!Array.isArray(plans) || plans.length < 2) return "";
+  return `<div class="portal-week-halls" role="group" aria-label="انتخاب سالن">
+    ${plans
+      .map(
+        (row, index) => `<button type="button"
+          class="portal-week-hall__chip${index === 0 ? " is-active" : ""}"
+          data-week-hall="${escapeHtml(row.placement.id)}"
+          aria-pressed="${index === 0 ? "true" : "false"}">
+          <i class="fas fa-door-open" aria-hidden="true"></i>
+          ${escapeHtml(hallNameOf(row.placement, hallById))}
+        </button>`,
+      )
+      .join("")}
+  </div>`;
+};
 
 // ورودی: options (flocks/placements/halls) + هفته‌های خودم
 export const buildFlockWeekPlans = ({
@@ -281,13 +346,14 @@ export const renderWeekPlan = (data = {}, { canWrite = false } = {}) => {
         level: 1,
         // گلهٔ بسته پیش‌فرض بسته می‌ماند تا با گلهٔ فعال اشتباه نشود
         open: !group.isEnded,
-        body: `${alarm}${group.plans
-          .map((row) =>
-            hallBlock(
+        body: `${alarm}${hallChips(group.plans, hallById)}${group.plans
+          .map((row, index) =>
+            hallPanel(
               row.placement,
               row.plan,
               hallById,
               canWrite && !group.isEnded,
+              index,
             ),
           )
           .join("")}`,
