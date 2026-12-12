@@ -555,7 +555,9 @@ const run = async () => {
       mixin: [
         "loadDashboardTab",
         "loadDashboardCharts",
-        "loadDashboardTrend",
+        // ✅ ۱۴.۱۶ — نمودار «روند شاخص‌ها» تب مستقل دارد
+        "loadTrendTab",
+        "renderTrendPanel",
         "exportDashboardCsv",
       ].filter((name) => typeof service[name] !== "function"),
     };

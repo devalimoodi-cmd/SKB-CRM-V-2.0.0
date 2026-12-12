@@ -134,10 +134,11 @@ const htmlPanels = [
 ].map((match) => match[1]);
 
 check(
-  "۱۳.۲۱ · اسکیما ۱۳ پنل + ۱ شیت دارد",
+  "۱۴.۱۶ · اسکیما ۱۴ پنل + ۱ شیت دارد (شامل trend)",
   // ⚠️ ۱۳.۲۱: «hallDetail» و «farm» از پنل‌ها بیرون رفتند؛ «tickets»
   //  اضافه شد و «farm» یک شیت contextual است (بخش ۲ اسکیما).
-  panels.length === 13 && schema.PORTAL_SHEETS.length === 1,
+  // ✅ ۱۴.۱۶ — پنل «trend» (روند شاخص‌ها) اضافه شد.
+  panels.length === 14 && schema.PORTAL_SHEETS.length === 1,
   `${panels.length}+${schema.PORTAL_SHEETS.length}`,
 );
 

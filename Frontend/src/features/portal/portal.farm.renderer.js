@@ -558,6 +558,17 @@ export const fieldInput = (field, ctx = {}) => {
         : "text";
   const extra = field.type === "number" ? numberAttrs(field) : "";
   const maxLength = field.maxLength ? ` maxlength="${field.maxLength}"` : "";
+  // ✅ ۱۴.۱۵ — کف طول، ورودی عددی موبایل و راهنمای درون‌فیلد
+  const minLength = field.minLength ? ` minlength="${field.minLength}"` : "";
+  const modeAttr = field.inputMode
+    ? ` inputmode="${escapeHtml(field.inputMode)}"`
+    : field.digits
+      ? ' inputmode="numeric"'
+      : "";
+  const patternAttr = field.digits ? ' pattern="[0-9]*"' : "";
+  const placeholder = field.placeholder
+    ? ` placeholder="${escapeHtml(field.placeholder)}"`
+    : "";
   // ✅ ۱۴.۲ — جفت «دان روزانه/هفتگی»: یک‌طرفه پر می‌شود و دیگری قفل
   const pairAttr = field.feedPair
     ? ` data-farm-feed-pair="${escapeHtml(field.feedPair)}"`
@@ -565,7 +576,7 @@ export const fieldInput = (field, ctx = {}) => {
 
   return fieldBox(
     field,
-    `<input type="${inputType}" id="${id}"${extra}${maxLength}${required}${pairAttr}${
+    `<input type="${inputType}" id="${id}"${extra}${maxLength}${minLength}${modeAttr}${patternAttr}${placeholder}${required}${pairAttr}${
       field.readOnly ? ' readonly class="is-readonly"' : ""
     }
       value="${escapeHtml(valueOf(values, field.key))}" />`,

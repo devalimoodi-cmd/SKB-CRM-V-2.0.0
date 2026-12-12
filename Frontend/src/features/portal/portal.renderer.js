@@ -261,58 +261,13 @@ export const renderNotice = (title, message, type = "info") => `
 
 
 // ===== فهرست‌های کوتاه (۳ ردیف آخر از سرور) =====
+// ✅ ۱۴.۱۷ — سه رندرر «آخرین فعالیت‌ها» (گله/هفته/بازدید) حذف شدند؛
+//  بلوک Drawer برداشته شد و آمار در «خانه»/پنل‌های تخصصی است.
 const emptyRow = (message) => `
   <li class="portal-empty">
     <span class="portal-empty__icon" aria-hidden="true"><i class="fas fa-inbox"></i></span>
     <span>${escapeHtml(message)}</span>
   </li>`;
-
-export const renderFlocks = (list = []) => {
-  if (!Array.isArray(list) || list.length === 0) {
-    return emptyRow("گله‌ای ثبت نشده است");
-  }
-  return list
-    .map(
-      (row) => `
-      <li class="portal-row">
-        <span class="portal-row__title">گلهٔ ${faNumber(row.flock_number ?? 0)}</span>
-        <span class="portal-row__sub">جوجه‌ریزی: ${jalaliDate(row.placement_date)}</span>
-        <span class="portal-badge portal-badge--${escapeHtml(text(row.status) || "unknown")}">${escapeHtml(statusLabel(row.status))}</span>
-      </li>`,
-    )
-    .join("");
-};
-
-export const renderWeeks = (list = []) => {
-  if (!Array.isArray(list) || list.length === 0) {
-    return emptyRow("هفته‌ای ثبت نشده است");
-  }
-  return list
-    .map(
-      (row) => `
-      <li class="portal-row">
-        <span class="portal-row__title">هفتهٔ ${faNumber(row.week_number ?? 0)}</span>
-        <span class="portal-row__sub">${jalaliDate(row.week_start_date)} تا ${jalaliDate(row.week_end_date)}</span>
-        <span class="portal-row__sub">وزن: ${faNumber(row.weekly_weight, { digits: 3, group: false })} کیلوگرم · تلفات: ${faNumber(row.weekly_mortality)}</span>
-      </li>`,
-    )
-    .join("");
-};
-
-export const renderVisits = (list = []) => {
-  if (!Array.isArray(list) || list.length === 0) {
-    return emptyRow("بازدیدی ثبت نشده است");
-  }
-  return list
-    .map(
-      (row) => `
-      <li class="portal-row">
-        <span class="portal-row__title">بازدید ${jalaliDate(row.visit_date)}</span>
-        <span class="portal-badge portal-badge--${escapeHtml(text(row.status) || "unknown")}">${escapeHtml(statusLabel(row.status))}</span>
-      </li>`,
-    )
-    .join("");
-};
 // ============================================================
 // فهرست‌های کامل (فاز ۱۳.۳) — صفحه‌بندی‌شده و فقط خواندنی
 // ------------------------------------------------------------

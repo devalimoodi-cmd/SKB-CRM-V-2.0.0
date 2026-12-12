@@ -378,7 +378,11 @@ const PORTAL = [
   // ⚠️ ۱۳.۲۱: زیرمنوی «ثبت هفته» حذف شد — ثبت از شیت همان پنل هفتگی
   //    انجام می‌شود (کلید محتوایی: customer.portal.farm.request).
   item("customer.portal.menu.weekly.list", "زیرمنوی «هفته‌های ثبت‌شده» (پورتال)", D.customerOnly),
+  // ⚠️ ۱۴.۱۶: زیرمنوی «نمودار روند» از هفتگی حذف و به منوی مستقل
+  //    «روند شاخص‌ها» منتقل شد؛ کلید قدیمی برای سازگاری باقی می‌ماند.
   item("customer.portal.menu.weekly.trend", "زیرمنوی «نمودار روند» (پورتال)", D.customerOnly),
+  // — لایهٔ منو: «روند شاخص‌ها» (تب مستقل؛ داده: customer.portal.weeks) —
+  item("customer.portal.menu.trend", "منوی «روند شاخص‌ها» (پورتال)", D.customerOnly),
   // — لایهٔ منو: ارسال تیکت (جای «درخواست‌های من» در ۱۳.۲۱) —
   item("customer.portal.menu.tickets", "منوی «ارسال تیکت» (پورتال)", D.customerOnly),
   // — لایهٔ منو: گزارش‌ها —

@@ -55,6 +55,13 @@ export const EXTRA_TABS = {
     bodyId: "portalDashboardBody",
     statusId: "portalDashboardStatus",
   },
+  // ✅ ۱۴.۱۶ — «روند شاخص‌ها» تب/منوی مستقل (داده: /portal/weeks?all=1)
+  trend: {
+    permission: "customer.portal.weeks",
+    title: "روند شاخص‌ها",
+    bodyId: "portalTrendSection",
+    statusId: "portalTrendStatus",
+  },
 };
 
 // ============================================================
@@ -111,26 +118,17 @@ export const portalExtraMixin = {
         // ✅ انتخاب چندگله‌ای نمودار استاندارد نژاد
         standardFlocks: [],
         standardBand: false,
-        // ✅ نمودار روند چندگله/چندسالنه
-        trend: {
-          loaded: false,
-          loading: false,
-          weeks: [],
-          indicator: "weight",
-          flockKeys: [],
-          fromWeek: "",
-          toWeek: "",
-        },
-        // ✅ نمودار روند داخل «مدیریت هفتگی» (مستقل از داشبورد)
-        weekTrend: {
-          loaded: false,
-          loading: false,
-          weeks: [],
-          indicator: "weight",
-          flockKeys: [],
-          fromWeek: "",
-          toWeek: "",
-        },
+      },
+      // ✅ ۱۴.۱۶ — «روند شاخص‌ها»: تب مستقل؛ نمودارهای خانه/هفتگی
+      //  حذف شدند (پیش‌تر یک نمودار در دو تب تکرار می‌شد).
+      trend: {
+        loaded: false,
+        loading: false,
+        weeks: [],
+        indicator: "weight",
+        flockKeys: [],
+        fromWeek: "",
+        toWeek: "",
       },
       // ✅ پنل «ضدعفونی دوره» (فقط وضعیت فعلی هر سالن)
       hygiene: { loaded: false, loading: false, options: null },
@@ -319,78 +317,54 @@ export const portalExtraMixin = {
           return this.renderStandardsBlock();
         }
 
-        // ✅ ۱۴.۳ — کنترل‌های همان کارت «روند وزن هفتگی» (یک نمودار)
-        //  scope جدا از داشبورد تا رویدادها با هم تداخل نکنند.
-        const weekTrendScope = event.target.closest("[data-week-trend-controls]");
-        if (weekTrendScope) {
-          const weekTrend = state.weekTrend;
-          const repaint = () =>
-            this.renderChart((this.sections.weeks || {}).items || []);
-          const indicator = event.target.closest("[data-trend-indicator]");
-          if (indicator) {
-            weekTrend.indicator = indicator.value || "weight";
-            return repaint();
-          }
-          const flock = event.target.closest("[data-trend-flock]");
-          if (flock) {
-            const key = String(flock.getAttribute("data-trend-flock") || "");
-            const current = new Set(weekTrend.flockKeys);
-            if (flock.checked) {
-              if (current.size >= 5) {
-                flock.checked = false;
-                return null;
-              }
-              current.add(key);
-            } else {
-              current.delete(key);
-            }
-            weekTrend.flockKeys = [...current].slice(0, 5);
-            return repaint();
-          }
-          const from = event.target.closest("[data-trend-from]");
-          if (from) {
-            weekTrend.fromWeek = from.value || "";
-            return repaint();
-          }
-          const to = event.target.closest("[data-trend-to]");
-          if (to) {
-            weekTrend.toWeek = to.value || "";
-            return repaint();
-          }
+        // ✅ ۱۴.۱۶ — کنترول‌های «روند شاخص‌ها» از این لیسنر حذف شدند؛
+        //  نمودار به تب مستقل منتقل شد و لیسنر خودش را دارد (پایین‌تر).
+        return null;
+      });
+    }
+
+    // ✅ ۱۴.۱۶ — کنترل‌های کارت «روند شاخص‌ها» (تب مستقل)
+    //  🔒 همان دادهٔ /portal/weeks?all=1؛ فقط نمایش محلی فیلتر می‌شود.
+    const trendBody = this.el(EXTRA_TABS.trend.bodyId);
+    if (trendBody) {
+      trendBody.addEventListener("change", (event) => {
+        const target = event.target;
+        if (!target || !target.closest) return null;
+        const state = this.extra.trend;
+
+        const indicator = target.closest("[data-trend-indicator]");
+        if (indicator) {
+          state.indicator = indicator.value || "weight";
+          return this.renderTrendPanel();
         }
 
-        // ✅ نمودار روند: شاخص / گله‌ها / بازهٔ هفته
-        const trend = state.trend;
-        const trendIndicator = event.target.closest("[data-trend-indicator]");
-        if (trendIndicator) {
-          trend.indicator = trendIndicator.value || "weight";
-          return this.renderDashboardTrend();
-        }
-        const trendFlock = event.target.closest("[data-trend-flock]");
-        if (trendFlock) {
-          const key = String(trendFlock.getAttribute("data-trend-flock") || "");
-          const current = new Set(trend.flockKeys);
-          if (trendFlock.checked) {
+        const flock = target.closest("[data-trend-flock]");
+        if (flock) {
+          const key = String(flock.getAttribute("data-trend-flock") || "");
+          const current = new Set(state.flockKeys);
+          if (flock.checked) {
             if (current.size >= 5) {
-              trendFlock.checked = false;
+              flock.checked = false;
               return null;
             }
             current.add(key);
           } else {
             current.delete(key);
           }
-          trend.flockKeys = [...current].slice(0, 5);
-          return this.renderDashboardTrend();
+          state.flockKeys = [...current].slice(0, 5);
+          return this.renderTrendPanel();
         }
-        const trendFrom = event.target.closest("[data-trend-from]");
-        if (trendFrom) {
-          trend.fromWeek = trendFrom.value || "";
-          return this.renderDashboardTrend();
+
+        const from = target.closest("[data-trend-from]");
+        if (from) {
+          state.fromWeek = from.value || "";
+          return this.renderTrendPanel();
         }
-        const trendTo = event.target.closest("[data-trend-to]");
-        if (trendTo) {
-          trend.toWeek = trendTo.value || "";
-          return this.renderDashboardTrend();
+
+        const to = target.closest("[data-trend-to]");
+        if (to) {
+          state.toWeek = to.value || "";
+          return this.renderTrendPanel();
         }
         return null;
       });
@@ -617,6 +591,7 @@ export const portalExtraMixin = {
     if (!conf) return;
     if (key === "profile") return this.loadProfileTab();
     if (key === "dashboard") return this.loadDashboardTab();
+    if (key === "trend") return this.loadTrendTab();
     return undefined;
   },
 

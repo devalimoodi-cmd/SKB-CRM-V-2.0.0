@@ -220,17 +220,22 @@ export const PORTAL_MENUS = [
         key: `${MENU}.weekly.list`,
         contentKey: WEEKS,
       },
-      {
-        id: "trend",
-        label: "نمودار روند",
-        route: "#/weekly/trend",
-        panel: "weeks",
-        key: `${MENU}.weekly.trend`,
-        contentKey: WEEKS,
-        // ✅ ۱۴.۳ — کارت دوم حذف شد؛ روند وزن داخل همان کارت نمودار است
-        anchor: "portalChartSection",
-      },
+      // ✅ ۱۴.۱۶ — زیرمنوی «نمودار روند» حذف شد؛ نمودار «روند شاخص‌ها»
+      //  به منوی مستقل خودش (پایین) منتقل شد تا در دو جا تکرار نشود.
     ],
+  },
+  {
+    // ✅ ۱۴.۱۶ — «روند شاخص‌ها»: منوی مستقل (قبلاً داخل خانه و هفتگی
+    //  تکرار می‌شد). داده‌اش همان اندپوینت هفته‌هاست (کلید محتوا WEEKS).
+    id: "trend",
+    label: "روند شاخص‌ها",
+    icon: "fa-chart-area",
+    key: `${MENU}.trend`,
+    route: "#/trend",
+    panel: "trend",
+    contentKey: WEEKS,
+    alias: false,
+    items: [],
   },
   {
     // ✅ ۱۳.۲۱ — جای «درخواست‌های من»: پنل تیکت (گفتگو با پشتیبانی).
@@ -290,6 +295,8 @@ export const PORTAL_LEGACY_HASH = Object.freeze({
   "#/requests/new": "#/farm/units",
   "#/requests/list": "#/farm/units",
   "#/weekly/new": "#/weekly/list",
+  // ✅ ۱۴.۱۶ — نمودار روند از هفتگی به منوی مستقل منتقل شد
+  "#/weekly/trend": "#/trend",
   "#/farm/physical": "#/farm/halls",
   "#/farm/systems": "#/farm/halls",
   "#/farm/water-feed": "#/farm/halls",

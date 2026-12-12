@@ -15,26 +15,16 @@ import { portalApi } from "./portal.api.js";
 import {
   renderHero,
   renderCounters,
-  renderFlocks,
-  renderWeeks,
-  renderVisits,
   renderNotice,
   renderVisitList,
   renderPager,
   renderWeekDetail,
   renderVisitDetail,
-  renderWeeklyChart,
 } from "./portal.renderer.js";
-// ✅ ۱۳.۲۳ — نمودارهای تعاملی Chart.js (با fallback خودکار به SVG بالا)
-//  ✅ ۱۴.۳ — نمودار «روند وزن هفتگی» از موتور چندگله‌ای portal.trend.js
-import { destroyChartsIn, ensureChartJs, resizeCharts } from "./portal.charts.js";
-// ✅ ۱۴.۳ — یک کارت، یک موتور: روند وزن به‌تفکیک گله (پیش‌فرض آخرین گله)
-import {
-  mountTrendLiveChart,
-  renderTrendControls,
-  renderTrendFallback,
-  renderTrendLiveChart,
-} from "./portal.trend.js";
+// ✅ ۱۴.۱۶ — نمودار «روند شاخص‌ها» به تب مستقل خودش رفت (portal.extra.dashboard)
+//  ⇒ این فایل دیگر هیچ نموداری رندر نمی‌کند و فقط اندازه‌گیری canvas را
+//  بعد از نمایش پنل انجام می‌دهد.
+import { resizeCharts } from "./portal.charts.js";
 import { notificationService } from "../../core/services/notification.service.js";
 // ✅ موج ۱۳.۸ — تب‌های «پروفایل من» و «داشبورد تحلیلی» (mixin جدا)
 import { EXTRA_TABS, applyPortalExtra } from "./portal.extra.js";
@@ -565,9 +555,6 @@ class PortalService {
   render(data) {
     const hero = this.el("portalHero");
     const counters = this.el("portalCounters");
-    const flocks = this.el("portalFlocks");
-    const weeks = this.el("portalWeeks");
-    const visits = this.el("portalVisits");
 
     // ✅ بازطراحی — نام مشتری/مزرعه در App Bar و Drawer
     if (typeof this.paintAppShell === "function") {
@@ -583,9 +570,8 @@ class PortalService {
         data.latest?.weeks?.[0] || null,
       );
     }
-    if (flocks) flocks.innerHTML = renderFlocks(data.latest?.flocks || []);
-    if (weeks) weeks.innerHTML = renderWeeks(data.latest?.weeks || []);
-    if (visits) visits.innerHTML = renderVisits(data.latest?.visits || []);
+    // ✅ ۱۴.۱۷ — فهرست‌های «آخرین فعالیت‌ها» از Drawer حذف شدند؛ آمار در
+    //  «خانه» (KPI) و پنل‌های تخصصی (گله/هفته/بازدید) نمایش داده می‌شود.
 
     this.clearStatus();
   }
@@ -700,9 +686,8 @@ class PortalService {
       state.loaded = true;
       state.loading = false;
 
-      // ✅ بازبینی UI — Chart.js فقط برای تبی که نمودار دارد و فقط یک‌بار
-      // بارگذاری می‌شود (شکست/تایم‌اوت ⇒ همان SVG دست‌ساز).
-      if (key === "weeks") await ensureChartJs();
+      // ✅ ۱۴.۱۶ — Chart.js فقط در تب «روند شاخص‌ها»/داشبورد تنبل می‌آید؛
+      //  پنل هفتگی دیگر نمودار ندارد.
       this.renderSection(key);
       this.setSectionStatus(key, "ready");
     } catch (error) {
@@ -747,8 +732,9 @@ class PortalService {
           },
         );
       }
+      // ✅ ۱۴.۱۶ — نمودار «روند وزن/شاخص‌ها» از این پنل حذف شد (تب مستقل
+      //  #/trend دارد) ⇒ یک درخواست کمتر و یک رندر کمتر.
       if (pager) pager.innerHTML = "";
-      this.renderChart(state.items);
       return;
     }
 
@@ -759,38 +745,6 @@ class PortalService {
         key,
       );
     }
-  }
-
-  // ✅ ۱۴.۳ — کارت تکی «روند وزن هفتگی (کیلوگرم)»
-  // ------------------------------------------------------------
-  //  • یک خط برای **هر گله**؛ پیش‌فرض روی **آخرین گله** (موتور trend)
-  //  • انتخاب گله/شاخص/بازه از کنترل‌های بالای همان کارت
-  //  • بدون Chart.js ⇒ SVG چندخطی همان موتور (نه خط ترکیبی گله‌ها)
-  //  🔒 داده همان `state.items` همین صفحه است (صفر درخواست اضافه).
-  renderChart(items) {
-    const box = this.el("portalChart");
-    if (!box) return;
-
-    const state =
-      (this.extra && this.extra.dashboard && this.extra.dashboard.weekTrend) ||
-      {};
-
-    const controls = this.el("portalChartControls");
-    if (controls) {
-      const html = renderTrendControls(items, state);
-      controls.innerHTML = html
-        ? html.replace("data-trend-controls", "data-week-trend-controls")
-        : "";
-    }
-
-    destroyChartsIn(box);
-    const live = renderTrendLiveChart(items, state, "portalChartWeight");
-    if (live) {
-      box.innerHTML = live;
-      mountTrendLiveChart(items, state, "portalChartWeight");
-      return;
-    }
-    box.innerHTML = renderTrendFallback(items, state) || renderWeeklyChart(items);
   }
 
   setSectionStatus(key, status) {

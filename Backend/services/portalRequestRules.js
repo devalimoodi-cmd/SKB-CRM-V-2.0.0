@@ -1182,6 +1182,15 @@ const validateUnitPayload = (payload) => {
     errors.push("شمارهٔ تماس مدیر باید ۱۱ رقم باشد");
   }
 
+  // ✅ ۱۴.۱۵ — بازهٔ «پورتال» تنگ‌تر از اعتبارسنجی مشترک کارشناس است
+  //  (کارشناس تا ۱٬۰۰۰٬۰۰۰ قطعه مجاز است؛ مشتری ۱..۱۰۰٬۰۰۰).
+  if (
+    payload.capacity !== undefined &&
+    !isIntInRange(payload.capacity, 1, 100000)
+  ) {
+    errors.push("ظرفیت واحد باید عددی بین ۱ تا ۱۰۰٬۰۰۰ باشد");
+  }
+
   return { isValid: errors.length === 0, errors };
 };
 
@@ -1260,6 +1269,21 @@ const validatePlacementPayload = (payload) => {
   }
   if (payload.flock_id !== undefined && !isPositiveInt(payload.flock_id)) {
     errors.push("گلهٔ انتخاب‌شده معتبر نیست");
+  }
+
+  // ✅ ۱۴.۱۵ — بازه‌های «پورتال» (کارشناس همین حالا فقط > ۰ را می‌سنجد):
+  //  وزن اولیه ۰..۱۰۰ گرم · تعداد کل جوجه ۱..۱۰۰٬۰۰۰
+  if (payload.avg_initial_weight !== undefined) {
+    const weight = Number(payload.avg_initial_weight);
+    if (!Number.isFinite(weight) || weight < 0 || weight > 100) {
+      errors.push("میانگین وزن اولیه باید عددی بین ۰ تا ۱۰۰ گرم باشد");
+    }
+  }
+  if (
+    payload.total_chicks_count !== undefined &&
+    !isIntInRange(payload.total_chicks_count, 1, 100000)
+  ) {
+    errors.push("تعداد کل جوجه باید عددی بین ۱ تا ۱۰۰٬۰۰۰ باشد");
   }
   if (payload.extra_halls !== undefined) {
     if (!Array.isArray(payload.extra_halls)) {

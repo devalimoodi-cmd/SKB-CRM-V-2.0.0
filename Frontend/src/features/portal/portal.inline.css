@@ -1127,3 +1127,71 @@
   border-color: rgba(217, 119, 6, 0.35);
 }
 
+/* ============================================================
+   ✅ ۱۴.۱۵ — «لعاب» فرم درخواست (خوانایی + هدف لمسی + حالت خطا)
+   • کف ارتفاع ۴۴px · حلقهٔ فوکوس با :focus-visible
+   • .is-invalid ⇒ قرمز؛ پیام خطا بالای فرم می‌ماند (مقادیر پاک نمی‌شوند)
+   ============================================================ */
+.portal-farm__field input,
+.portal-farm__field select,
+.portal-farm__field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 10px;
+  background: var(--bg-surface, #fff);
+  color: var(--text-body, #0f172a);
+  font: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.portal-farm__field textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.portal-farm__field input:focus-visible,
+.portal-farm__field select:focus-visible,
+.portal-farm__field textarea:focus-visible {
+  outline: none;
+  border-color: var(--primary, #2c7a6e);
+  box-shadow: 0 0 0 3px rgba(44, 122, 110, 0.18);
+}
+
+.portal-farm__field input.is-invalid,
+.portal-farm__field select.is-invalid,
+.portal-farm__field textarea.is-invalid,
+.portal-farm__field.is-invalid > span {
+  border-color: var(--danger, #dc2626);
+  color: var(--danger, #dc2626);
+}
+
+.portal-farm__field.is-invalid input,
+.portal-farm__field.is-invalid select {
+  background: rgba(220, 38, 38, 0.04);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.portal-farm__field > span {
+  color: var(--text-body, #0f172a);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .portal-farm__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: sticky;
+    bottom: 0;
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-surface, #fff);
+  }
+
+  .portal-farm__actions .portal-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+

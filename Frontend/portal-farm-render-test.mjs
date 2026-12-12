@@ -290,6 +290,250 @@ check(
 );
 
 // ============================================================
+// ۵) ✅ ۱۴.۱۵ — گزینه‌ها/دیکشنری‌ها از پاسخ واقعی سرور
+// ------------------------------------------------------------
+//  باگ: farmOptionsOf فقط {options} را می‌شناخت و پاسخ
+//  { success, data: { options } } را «خالی» می‌خواند ⇒ «نوع سالن»،
+//  «مبدأ جوجه» و «نژاد» هیچ آیتمی نداشتند.
+// ============================================================
+const SERVER_PAYLOAD = {
+  success: true,
+  data: {
+    options: {
+      units: [{ id: 1, unit_name: "واحد تست" }],
+      halls: [{ id: 5, hall_name: "سالن A" }],
+      dictionaries: { hall_types: [{ id: 2, name: "گلخانه‌ای" }] },
+    },
+    meta: { types: [] },
+  },
+};
+
+const shapes = [
+  ["پاسخ کامل سرور", SERVER_PAYLOAD],
+  ["{options}", { options: SERVER_PAYLOAD.data.options }],
+  ["شیء خام options", SERVER_PAYLOAD.data.options],
+];
+
+const shapeResults = shapes.map(([label, shape]) => {
+  const out = OPT.farmOptionsOf(shape);
+  return {
+    label,
+    ok:
+      out.units.length === 1 &&
+      out.halls.length === 1 &&
+      (out.dictionaries.hall_types || []).length === 1,
+  };
+});
+
+check(
+  "۱۴.۱۵ · farmOptionsOf هر سه شکل پاسخ را می‌خواند (دیکشنری‌ها هم)",
+  shapeResults.every((row) => row.ok),
+  shapeResults
+    .filter((row) => !row.ok)
+    .map((row) => row.label)
+    .join(", "),
+);
+
+const networkOptions = await OPT.resolveFarmOptions({
+  cached: null,
+  load: async () => SERVER_PAYLOAD,
+});
+
+check(
+  "۱۴.۱۵ · resolveFarmOptions با پاسخ واقعی ⇒ from=network و دیکشنری موجود",
+  networkOptions.from === "network" &&
+    networkOptions.options.units.length === 1 &&
+    (networkOptions.options.dictionaries.hall_types || []).length === 1,
+  `from=${networkOptions.from}`,
+);
+
+// ============================================================
+// ۶) ✅ ۱۴.۱۵ — بازه‌های اعتبارسنجی در HTML فیلدها و در spec
+// ============================================================
+const unitHtml = renderFarmPanel({
+  options: SERVER_PAYLOAD.data.options,
+  activeType: "unit_create",
+  canRequest: true,
+});
+
+check(
+  "۱۴.۱۵ · ظرفیت واحد و تلفن مدیر: min/max/length درست در HTML",
+  /id="farmField_capacity"/.test(unitHtml) &&
+    /max="100000"/.test(unitHtml) &&
+    /id="farmField_manager_phone"/.test(unitHtml) &&
+    /maxlength="11"/.test(unitHtml) &&
+    /minlength="11"/.test(unitHtml) &&
+    /inputmode="numeric"/.test(unitHtml),
+);
+
+check(
+  "۱۴.۱۵ · وزن اولیه/تعداد جوجه/ظرفیت در spec بازه دارند",
+  (() => {
+    const weight = rules.FARM_FORM_SPEC.placement_create.find(
+      (field) => field.key === "avg_initial_weight",
+    );
+    const chicks = rules.FARM_FORM_SPEC.placement_create.find(
+      (field) => field.key === "total_chicks_count",
+    );
+    const capacity = rules.FARM_FORM_SPEC.unit_create.find(
+      (field) => field.key === "capacity",
+    );
+    return (
+      weight.min === 0 &&
+      weight.max === 100 &&
+      chicks.min === 1 &&
+      chicks.max === 100000 &&
+      capacity.min === 1 &&
+      capacity.max === 100000
+    );
+  })(),
+);
+
+// ============================================================
+// ۷) ✅ ۱۴.۱۵ — خطای اعتبارسنجی فیلدها را پاک نمی‌کند
+// ------------------------------------------------------------
+//  اجرای واقعی submitFarmRequest روی DOM قلابی: ظرفیت بیرون از بازه
+//  ⇒ باید همان مقدار در state بماند و فیلد نشانه‌گذاری شود.
+// ============================================================
+const fieldNode = (key, value = "") =>
+  Object.assign(makeNode({ id: `farmField_${key}` }), { value, checked: false });
+
+const typedNodes = new Map([
+  ["unit_name", fieldNode("unit_name", "واحد نمونه")],
+  ["address", fieldNode("address", "آدرس نمونه واحد")],
+  ["hall_count", fieldNode("hall_count", "2")],
+  ["capacity", fieldNode("capacity", "200000")],
+  ["manager_phone", fieldNode("manager_phone", "09121234567")],
+]);
+
+const typedBody = makeNode({ id: "portalFarmBody" });
+typedBody.querySelectorAll = () => [];
+
+const typedHost = {
+  ...farmMod.portalFarmMixin,
+  el: (id) => {
+    const key = String(id || "");
+    if (key === "portalFarmBody") return typedBody;
+    if (key.startsWith("farmField_")) {
+      return typedNodes.get(key.replace("farmField_", "")) || null;
+    }
+    return nodesById.get(key) || null;
+  },
+  canPermission: () => true,
+  data: { features: { farm_request: true } },
+};
+
+typedHost.initFarmTab();
+typedHost.farm.options = SERVER_PAYLOAD.data.options;
+typedHost.farm.activeType = "unit_create";
+
+const typedProblem = typedHost.farmFormError();
+
+check(
+  "۱۴.۱۵ · اعتبارسنجی: ظرفیت ۲۰۰٬۰۰۰ رد می‌شود و کلید فیلد ثبت می‌شود",
+  /بین 1 و 100000/.test(typedProblem) && typedHost.farm.invalidKey === "capacity",
+  typedProblem,
+);
+
+typedHost.farm.values = {};
+typedHost.submitFarmRequest();
+check(
+  "۱۴.۱۵ · خطای اعتبارسنجی مقادیر را در state نگه می‌دارد (فرم خالی نمی‌شود)",
+  String((typedHost.farm.values || {}).capacity) === "200000" &&
+    String((typedHost.farm.values || {}).unit_name) === "واحد نمونه" &&
+    String(typedBody.innerHTML || "").includes('value="200000"'),
+  `capacity=${(typedHost.farm.values || {}).capacity}`,
+);
+
+check(
+  "۱۴.۱۵ · کف طول نام واحد و فقط-عددی بودن تلفن بررسی می‌شود",
+  (() => {
+    typedNodes.get("capacity").value = "200";
+    typedNodes.get("unit_name").value = "و";
+    const shortProblem = typedHost.farmFormError();
+    const shortKey = typedHost.farm.invalidKey;
+    typedNodes.get("unit_name").value = "واحد نمونه";
+    typedNodes.get("manager_phone").value = "0912abc";
+    const digitsProblem = typedHost.farmFormError();
+    const digitsKey = typedHost.farm.invalidKey;
+    return (
+      /حداقل 2 کاراکتر/.test(shortProblem) &&
+      shortKey === "unit_name" &&
+      /فقط باید عدد باشد/.test(digitsProblem) &&
+      digitsKey === "manager_phone"
+    );
+  })(),
+);
+
+// ============================================================
+// ۸) ✅ ۱۴.۱۵ — نام سالن در چیپ‌های مرحلهٔ سوم ویزارد
+// ============================================================
+check(
+  "۱۴.۱۵ · ویزارد: نام خودکار سالن از options پیش‌پر می‌شود",
+  (() => {
+    const flowHost = {
+      ...farmMod.portalFarmMixin,
+      el: () => null,
+      canPermission: () => true,
+      data: { features: { farm_request: true } },
+    };
+    flowHost.initFarmTab();
+    flowHost.farm.options = {
+      units: [
+        {
+          id: 7,
+          unit_name: "واحد A",
+          next_hall_name: "سالن A - واحد A",
+          next_hall_number: 3,
+        },
+      ],
+    };
+    flowHost.farm.flow = {
+      index: 1,
+      context: {
+        unit_id: 7,
+        unit_name: "واحد A",
+        halls: [],
+        created: { units: 1, halls: 0, flocks: 0 },
+      },
+      done: false,
+      doneSteps: [],
+      message: "",
+    };
+    const name = flowHost.prefillFlowHallPreview();
+    return (
+      name === "سالن A - واحد A" &&
+      flowHost.farm.values.hall_name === "سالن A - واحد A" &&
+      String(flowHost.farm.values.hall_number) === "3"
+    );
+  })(),
+);
+
+check(
+  "۱۴.۱۵ · چیپ سالن در مرحلهٔ سوم نام واقعی را نشان می‌دهد (نه «سالن #id»)",
+  (() => {
+    const html = renderFarmPanel({
+      options: SERVER_PAYLOAD.data.options,
+      activeType: "placement_create",
+      canRequest: true,
+      flow: {
+        index: 2,
+        context: {
+          unit_id: 7,
+          unit_name: "واحد A",
+          halls: [{ id: 5, name: "سالن A - واحد A" }],
+          created: { units: 1, halls: 1, flocks: 0 },
+        },
+        done: false,
+        doneSteps: ["unit", "halls"],
+        message: "",
+      },
+    });
+    return html.includes("سالن A - واحد A") && !html.includes("سالن #5");
+  })(),
+);
+
+// ============================================================
 // خروجی
 // ============================================================
 const failed = results.filter((ok) => !ok).length;

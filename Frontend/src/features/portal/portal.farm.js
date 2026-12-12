@@ -344,6 +344,8 @@ export const portalFarmMixin = {
       // ✅ ۱۴.۱۲ — وضعیت دریافت گزینه‌ها (بنر داخل فرم، نه از کار افتادن فرم)
       optionsError: "",
       optionsStale: false,
+      // ✅ ۱۴.۱۵ — کلید فیلد نامعتبر آخرین اعتبارسنجی (برای نشانه‌گذاری/فوکوس)
+      invalidKey: "",
       activeType: FARM_DEFAULT_TYPE,
       submitting: false,
       error: "",
@@ -936,6 +938,8 @@ export const portalFarmMixin = {
     this.farm.confirmOpen = false;
     this.farm.itemsTouched = false;
     this.farm.loadingDetails = false;
+    // ✅ ۱۴.۱۵ — نشانه‌گذاری فیلد خطادار با تغییر نوع پاک می‌شود
+    this.farm.invalidKey = "";
   },
 
   // ============================================================
@@ -989,6 +993,34 @@ export const portalFarmMixin = {
     };
   },
 
+  // ✅ ۱۴.۱۵ — پیش‌نمایش نام/شمارهٔ خودکار سالن در ویزارد
+  // ------------------------------------------------------------
+  //  چرا؟ در ویزارد فیلد انتخاب واحد پنهان است و `loadFarmTargetDetails`
+  //  اجرا نمی‌شود؛ پس `values.hall_name` خالی می‌ماند و چیپ مرحلهٔ گله
+  //  «سالن #۵» نشان می‌داد. این‌جا از همان پاسخ options (فیلدهای
+  //  next_hall_name/next_hall_number سرور) پیش‌پر می‌شود — بدون درخواست.
+  prefillFlowHallPreview() {
+    if (!this.farmFlowActive()) return "";
+    const step = this.farmFlowStep();
+    if (!step || step.key !== "halls") return "";
+
+    const unitId = this.farm.flow.context
+      ? this.farm.flow.context.unit_id
+      : null;
+    const unit = (this.farm.options.units || []).find(
+      (row) => String(row.id) === String(unitId),
+    );
+    if (!unit) return "";
+
+    this.farm.values = {
+      ...(this.farm.values || {}),
+      hall_name: unit.next_hall_name || "",
+      hall_number:
+        unit.next_hall_number == null ? "" : String(unit.next_hall_number),
+    };
+    return this.farm.values.hall_name;
+  },
+
   openFarmFlow() {
     if (this.farmFlowActive()) return false;
     this.startFarmFlow();
@@ -1007,6 +1039,8 @@ export const portalFarmMixin = {
     this.farm.prefillNote = "";
     this.farm.confirmOpen = false;
     this.farm.error = "";
+    // ✅ ۱۴.۱۵ — نام/شمارهٔ خودکار سالن برای فرم و چیپ‌های مرحلهٔ بعد
+    this.prefillFlowHallPreview();
     this.renderFarm();
     return true;
   },
@@ -1131,27 +1165,7 @@ export const portalFarmMixin = {
 
     // ---- ✅ ۱۴.۶) گله: ویرایش/حذف (پیش‌پر از options.flocks) ----
     if (type === "flock_update" || type === "flock_delete") {
-      const flock = (this.farm.options.flocks || []).find(
-        (row) => String(row.id) === String(raw),
-      );
-      if (!flock) return this.keepFarmSelection();
-
-      if (type === "flock_delete") {
-        return this.applyFarmValues(
-          { flock_id: String(flock.id) },
-          `گلهٔ ${flock.flock_number} همراه همهٔ دوره‌ها، هفته‌ها و سوابق پایان دوره حذف می‌شود؛ این کار بازگشت‌پذیر نیست.`,
-        );
-      }
-
-      return this.applyFarmValues(
-        {
-          flock_id: String(flock.id),
-          flock_number: flock.flock_number ?? "",
-          placement_date: flock.placement_date || "",
-          notes: flock.notes || "",
-        },
-        "مقادیر فعلی گله بارگذاری شد؛ فقط موارد تغییرکرده را اصلاح کنید",
-      );
+      return this.applyFarmFlockPrefill(type, raw);
     }
 
     // ---- ۰) ثبت سالن: نام/شمارهٔ خودکار از پاسخ سرور ----
@@ -1225,47 +1239,77 @@ export const portalFarmMixin = {
 
     // ---- ۳) دوره و هفته: از /farm/placements/:id ----
     if (PLACEMENT_DETAIL_TYPES.includes(type)) {
-      const data = await this.fetchFarmDetails(`placement:${raw}`, () =>
-        portalApi.getFarmPlacementDetails(raw),
-      );
-      if (!data) return this.keepFarmSelection();
-
-      const placement = data.placement || {};
-      this.farm.weeks = Array.isArray(data.weeklies) ? data.weeklies : [];
-
-      if (type === "weekly_create") {
-        const plan = weekPlanFor({ placement, weeks: this.farm.weeks });
-        return this.applyFarmValues(
-          {
-            ...farmValuesFromPlacement(placement),
-            ...plan,
-            chick_placement_id: String(raw),
-          },
-          this.farm.weeks.length
-            ? `هفتهٔ ${plan.week_number} با تاریخ‌های پیشنهادی پر شد؛ در صورت نیاز اصلاح کنید`
-            : "شمارهٔ هفته، تاریخ‌ها و سن گله خودکار پر شد",
-        );
-      }
-
-      if (type === "placement_update") {
-        return this.applyFarmValues(
-          { ...farmValuesFromPlacement(placement) },
-          "مقادیر فعلی بارگذاری شد؛ فقط موارد تغییرکرده را اصلاح کنید",
-        );
-      }
-
-      // weekly_update / weekly_delete: فقط فهرست هفته‌ها لازم است
-      return this.applyFarmValues(
-        { chick_placement_id: String(raw) },
-        this.farm.weeks.length
-          ? "هفتهٔ موردنظر را انتخاب کنید"
-          : "این دوره هنوز هفتهٔ ثبت‌شده ندارد",
-      );
+      return this.applyFarmPlacementPrefill(type, raw);
     }
 
     // بقیهٔ نوع‌ها (حذف/فعال‌سازی/پایان دوره): مقدار پیش‌پر ندارد ولی
     // انتخاب کاربر باید بماند (وگرنه فهرست کشویی پاک می‌شد).
     return this.keepFarmSelection();
+  },
+
+  // ✅ ۱۴.۱۵ — پیش‌پر «گله» (ویرایش/حذف) از همان پاسخ options
+  applyFarmFlockPrefill(type, raw) {
+    const flock = (this.farm.options.flocks || []).find(
+      (row) => String(row.id) === String(raw),
+    );
+    if (!flock) return this.keepFarmSelection();
+
+    if (type === "flock_delete") {
+      return this.applyFarmValues(
+        { flock_id: String(flock.id) },
+        `گلهٔ ${flock.flock_number} همراه همهٔ دوره‌ها، هفته‌ها و سوابق پایان دوره حذف می‌شود؛ این کار بازگشت‌پذیر نیست.`,
+      );
+    }
+
+    return this.applyFarmValues(
+      {
+        flock_id: String(flock.id),
+        flock_number: flock.flock_number ?? "",
+        placement_date: flock.placement_date || "",
+        notes: flock.notes || "",
+      },
+      "مقادیر فعلی گله بارگذاری شد؛ فقط موارد تغییرکرده را اصلاح کنید",
+    );
+  },
+
+  // ✅ ۱۴.۱۵ — پیش‌پر «دوره/هفته» از /farm/placements/:id (بدون تغییر رفتار)
+  async applyFarmPlacementPrefill(type, raw) {
+    const data = await this.fetchFarmDetails(`placement:${raw}`, () =>
+      portalApi.getFarmPlacementDetails(raw),
+    );
+    if (!data) return this.keepFarmSelection();
+
+    const placement = data.placement || {};
+    this.farm.weeks = Array.isArray(data.weeklies) ? data.weeklies : [];
+
+    if (type === "weekly_create") {
+      const plan = weekPlanFor({ placement, weeks: this.farm.weeks });
+      return this.applyFarmValues(
+        {
+          ...farmValuesFromPlacement(placement),
+          ...plan,
+          chick_placement_id: String(raw),
+        },
+        this.farm.weeks.length
+          ? `هفتهٔ ${plan.week_number} با تاریخ‌های پیشنهادی پر شد؛ در صورت نیاز اصلاح کنید`
+          : "شمارهٔ هفته، تاریخ‌ها و سن گله خودکار پر شد",
+      );
+    }
+
+    if (type === "placement_update") {
+      return this.applyFarmValues(
+        { ...farmValuesFromPlacement(placement) },
+        "مقادیر فعلی بارگذاری شد؛ فقط موارد تغییرکرده را اصلاح کنید",
+      );
+    }
+
+    // weekly_update / weekly_delete: فقط فهرست هفته‌ها لازم است
+    return this.applyFarmValues(
+      { chick_placement_id: String(raw) },
+      this.farm.weeks.length
+        ? "هفتهٔ موردنظر را انتخاب کنید"
+        : "این دوره هنوز هفتهٔ ثبت‌شده ندارد",
+    );
   },
 
   // انتخاب فعلی حفظ می‌شود ولی مقادیری پیش‌پر نمی‌شود (خطای شبکه/۴۰۴)
@@ -1452,12 +1496,20 @@ export const portalFarmMixin = {
 
 
   // ===== اعتبارسنجی سبک سمت کلاینت (سرور مستقل همان را دارد) =====
+  // ✅ ۱۴.۱۵ — هر خطا «کلید همان فیلد» را هم ثبت می‌کند تا فرم فقط همان
+  //  ورودی را نشانه‌گذاری کند (پیش‌تر کل فرم دوباره رندر و خالی می‌شد).
   farmFormError() {
     // ✅ ۱۴.۸ — در ویزارد فقط فیلدهای همان مرحله سنجیده می‌شوند
     //  (کلیدهای زمینه‌ای مثل unit_id/hall_id از context می‌آیند و
     //   اجباری‌بودنشان در فرم نباید کاربر را متوقف کند.)
     const spec = this.activeFarmSpec();
     const input = this.readFarmInputs();
+
+    // هر خطا کلید همان فیلد را برای نشانه‌گذاری ثبت می‌کند
+    const fail = (key, message) => {
+      this.farm.invalidKey = String(key || "");
+      return message;
+    };
 
     // ۱) فیلدهای اجباری (آرایه/ردیف جدا سنجیده می‌شوند)
     const missing = spec.find(
@@ -1468,7 +1520,9 @@ export const portalFarmMixin = {
         field.type !== "items" &&
         farmEmpty(input[field.key]),
     );
-    if (missing) return `«${missing.label}» را کامل کنید`;
+    if (missing) {
+      return fail(missing.key, `«${missing.label}» را کامل کنید`);
+    }
 
     // ۲) عدد معتبر بودن
     const badNumber = spec.find(
@@ -1477,7 +1531,20 @@ export const portalFarmMixin = {
         !farmEmpty(input[field.key]) &&
         Number.isNaN(farmNumber(input[field.key])),
     );
-    if (badNumber) return `«${badNumber.label}» باید عدد باشد`;
+    if (badNumber) {
+      return fail(badNumber.key, `«${badNumber.label}» باید عدد باشد`);
+    }
+
+    // ✅ ۱۴.۱۵ — عدد صحیح برای فیلدهایی که step آن‌ها ۱ است (تعداد/ظرفیت)
+    const badInteger = spec.find((field) => {
+      if (field.type !== "number" || field.step !== 1) return false;
+      if (farmEmpty(input[field.key])) return false;
+      const value = farmNumber(input[field.key]);
+      return Number.isFinite(value) && !Number.isInteger(value);
+    });
+    if (badInteger) {
+      return fail(badInteger.key, `«${badInteger.label}» باید عدد صحیح باشد`);
+    }
 
     // ۳) بازهٔ مجاز (همان min/max که در فیلد گذاشته شده)
     const outOfRange = spec.find((field) => {
@@ -1491,24 +1558,79 @@ export const portalFarmMixin = {
     if (outOfRange) {
       const min = outOfRange.min === undefined ? "—" : outOfRange.min;
       const max = outOfRange.max === undefined ? "—" : outOfRange.max;
-      return `«${outOfRange.label}» باید بین ${min} و ${max} باشد`;
+      return fail(
+        outOfRange.key,
+        `«${outOfRange.label}» باید بین ${min} و ${max} باشد`,
+      );
+    }
+
+    // ✅ ۱۴.۱۵ — کف طول متن (هم‌راستا با اعتبارسنجی سرور)
+    const tooShort = spec.find((field) => {
+      if (field.type !== "text" || !field.minLength) return false;
+      const raw = String(input[field.key] ?? "").trim();
+      return raw !== "" && raw.length < Number(field.minLength);
+    });
+    if (tooShort) {
+      return fail(
+        tooShort.key,
+        `«${tooShort.label}» باید حداقل ${tooShort.minLength} کاراکتر باشد`,
+      );
+    }
+
+    // ✅ ۱۴.۱۵ — فیلدهای فقط-عددی (تلفن) بدون هیچ کاراکتر دیگری
+    const badDigits = spec.find((field) => {
+      if (!field.digits) return false;
+      const raw = String(input[field.key] ?? "").replace(/[۰-۹]/g, (ch) =>
+        String(ch.charCodeAt(0) - 0x06f0),
+      );
+      if (raw.trim() === "") return false;
+      return !/^\d+$/.test(raw.trim());
+    });
+    if (badDigits) {
+      return fail(badDigits.key, `«${badDigits.label}» فقط باید عدد باشد`);
     }
 
     // ۴) تلفن مدیر
     if (input.manager_phone) {
-      const digits = String(input.manager_phone).replace(/\D/g, "");
-      if (digits.length !== 11) return "شمارهٔ تماس مدیر باید ۱۱ رقم باشد";
+      const digits = String(input.manager_phone)
+        .replace(/[۰-۹]/g, (ch) => String(ch.charCodeAt(0) - 0x06f0))
+        .replace(/\D/g, "");
+      if (digits.length !== 11) {
+        return fail("manager_phone", "شمارهٔ تماس مدیر باید ۱۱ رقم باشد");
+      }
     }
 
     // ۵) بازهٔ تاریخ هفته (پایان پیش از شروع)
     const dateProblem = weeklyDateError(input);
-    if (dateProblem) return dateProblem;
+    if (dateProblem) return fail("weekly_id", dateProblem);
 
     // ✅ ۱۴.۴ — گام «تطابق نام واحد برای حذف» حذف شد (فیلد بازتایپ رفت)
     //  تور ایمنی: بنر قرمز + تأیید دوم (`confirmOpen`) در UI.
 
     // ۷) «هیچ تغییری» — همان قاعدهٔ nothing_to_change سرور
+    //  ✅ ۱۴.۱۵ — اگر تا این‌جا خطایی نبود، نشانه‌گذاری قبلی پاک می‌شود.
+    this.farm.invalidKey = "";
     return this.farmNoChangeError(input, spec);
+  },
+
+  // ✅ ۱۴.۱۵ — نشانه‌گذاری فیلد خطادار + فوکوس (بدون رندر دوباره)
+  markFarmInvalid(key = "") {
+    const body = this.el("portalFarmBody");
+    const targetKey = String(key || this.farm.invalidKey || "").trim();
+    if (!body || typeof body.querySelectorAll !== "function") return "";
+    body.querySelectorAll(".is-invalid").forEach((node) => {
+      node.classList.remove("is-invalid");
+    });
+    if (!targetKey) return "";
+    const target = body.querySelector(`#${farmFieldId(targetKey)}`);
+    if (!target) return "";
+    target.classList.add("is-invalid");
+    if (target.closest) {
+      const box = target.closest("[data-farm-field]");
+      if (box) box.classList.add("is-invalid");
+    }
+    if (typeof target.focus === "function") target.focus();
+    return targetKey;
   },
 
   // مقایسهٔ مقادیر فرم با مقادیر پیش‌پر (فقط برای انواع ویرایش/ثبت جزئیات)
@@ -1544,9 +1666,14 @@ export const portalFarmMixin = {
 
     const problem = this.farmFormError();
     if (problem) {
+      // ✅ ۱۴.۱۵ — مقادیر تایپ‌شده در state می‌مانند تا رندر دوباره، فرم را
+      //  خالی نکند (باگ گزارش‌شده: «بعد از اعتبارسنجی همهٔ فیلدها پاک می‌شد»).
+      this.farm.values = { ...this.farm.values, ...this.readFarmInputs() };
       this.farm.confirmOpen = false;
       this.renderFarm();
-      return this.setFarmError(problem);
+      this.setFarmError(problem);
+      this.markFarmInvalid();
+      return problem;
     }
 
     // ✅ ۱۴.۲ — سقف صف لازم نیست: همهٔ ثبت‌ها بی‌درنگ اعمال می‌شوند
@@ -1594,7 +1721,18 @@ export const portalFarmMixin = {
       if (flowStep) {
         const entityId =
           Number(data && data.request && data.request.result_entity_id) || null;
-        this.applyFarmFlowSuccess(flowStep, entityId, input, summary);
+        // ✅ ۱۴.۱۵ — نام سالن در چیپ‌های مرحلهٔ گله: نام خودکار از فرم
+        //  (filed `hall_name` فقط نمایشی است و در payload نمی‌آید).
+        const contextInput =
+          flowStep.key === "halls"
+            ? {
+                ...input,
+                hall_name:
+                  String(input.hall_name || "").trim() ||
+                  String((this.farm.values || {}).hall_name || "").trim(),
+              }
+            : input;
+        this.applyFarmFlowSuccess(flowStep, entityId, contextInput, summary);
       }
 
       this.farm.confirmOpen = false;
@@ -1622,7 +1760,11 @@ export const portalFarmMixin = {
     } finally {
       this.farm.submitting = false;
       // ✅ ۱۴.۸ — دکمه‌های ویزارد پس از پایان ارسال دوباره فعال شوند
-      if (this.farmFlowActive()) this.renderFarm();
+      // ✅ ۱۴.۱۵ — پیش‌نمایش نام سالن بعدی با گزینه‌های تازه (بعد از loadFarm)
+      if (this.farmFlowActive()) {
+        this.prefillFlowHallPreview();
+        this.renderFarm();
+      }
     }
   },
 

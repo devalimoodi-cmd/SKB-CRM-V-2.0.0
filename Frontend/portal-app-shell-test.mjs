@@ -117,17 +117,16 @@ const drawerHtml =
     : "";
 
 check(
-  "خانه: فقط KPI و نمودارها می‌مانند؛ هیرو/فعالیت‌ها به Drawer رفته‌اند",
+  "۱۴.۱۷ · خانه: فقط KPI و نمودارها؛ هیرو در Drawer و بدون «آخرین فعالیت‌ها»",
   /id="portalCounters"/.test(dashboardHtml) &&
     /id="portalDashboardCharts"/.test(dashboardHtml) &&
     !/id="portalHero"/.test(dashboardHtml) &&
-    !/id="portalFlocks"/.test(dashboardHtml) &&
-    !/id="portalWeeks"/.test(dashboardHtml) &&
-    !/id="portalVisits"/.test(dashboardHtml) &&
     /id="portalHero"/.test(drawerHtml) &&
-    /id="portalFlocks"/.test(drawerHtml) &&
-    /id="portalWeeks"/.test(drawerHtml) &&
-    /id="portalVisits"/.test(drawerHtml),
+    // ✅ ۱۴.۱۷ — بلوک «آخرین فعالیت‌ها» از Drawer حذف شد
+    !/id="portalFlocks"/.test(SRC.html) &&
+    !/id="portalWeeks"/.test(SRC.html) &&
+    !/id="portalVisits"/.test(SRC.html) &&
+    !/portal-nav__recent-block/.test(SRC.html),
 );
 
 check(

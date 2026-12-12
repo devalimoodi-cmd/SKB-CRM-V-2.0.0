@@ -97,22 +97,22 @@ const routePanels = [...new Set(PORTAL_ROUTE_LIST.map((route) => PORTAL_ROUTES[r
 const menuPanels = [...PORTAL_MENU_PANELS];
 
 check(
-  "۱۳.۲۱ · درخت منو ۷ منو و ۲۱ مسیر دارد",
-  PORTAL_MENUS.length === 7 && PORTAL_ROUTE_LIST.length === 21,
+  "۱۴.۱۶ · درخت منو ۸ منو و ۲۱ مسیر دارد",
+  PORTAL_MENUS.length === 8 && PORTAL_ROUTE_LIST.length === 21,
   `menus=${PORTAL_MENUS.length} routes=${PORTAL_ROUTE_LIST.length}`,
 );
 
 check(
-  "۱۳.۲۱ · هر مسیر منو به یک پنل موجود در اسکیما می‌رود",
+  "۱۴.۱۶ · هر مسیر منو به یک پنل موجود در اسکیما می‌رود",
   routePanels.every((panel) => panelIds.includes(panel)),
   routePanels.filter((panel) => !panelIds.includes(panel)).join(", "),
 );
 
 check(
-  "۱۳.۲۱ · پنل‌های منو دقیقاً همان ۱۳ پنل اسکیما هستند",
+  "۱۴.۱۶ · پنل‌های منو دقیقاً همان ۱۴ پنل اسکیما هستند (شامل trend)",
   routePanels.length === panelIds.length &&
     panelIds.every((panel) => routePanels.includes(panel)) &&
-    menuPanels.length === 13,
+    menuPanels.length === 14,
   `menu=${menuPanels.length} schema=${panelIds.length}`,
 );
 

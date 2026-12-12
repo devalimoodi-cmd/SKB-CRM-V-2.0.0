@@ -169,15 +169,16 @@ check(
 const subCount = PORTAL_MENUS.reduce((sum, menu) => sum + (menu.items || []).length, 0);
 
 check(
-  "۱۳.۱۷ · درخت منو: ۷ منو + ۱۴ زیرمنو = ۲۱ مسیر",
-  // ✅ ۱۳.۲۱ — «درخواست‌های من» و «ثبت هفته» و چهار مسیر بخش سالن حذف شدند
-  PORTAL_MENUS.length === 7 && subCount === 14 && PORTAL_ROUTE_LIST.length === 21,
+  "۱۴.۱۶ · درخت منو: ۸ منو + ۱۳ زیرمنو = ۲۱ مسیر",
+  // ✅ ۱۴.۱۶ — منوی مستقل «روند شاخص‌ها» اضافه شد و زیرمنوی «نمودار روند»
+  //  از هفتگی حذف شد ⇒ تعداد مسیرها همان ۲۱ می‌ماند.
+  PORTAL_MENUS.length === 8 && subCount === 13 && PORTAL_ROUTE_LIST.length === 21,
   `menus=${PORTAL_MENUS.length} subs=${subCount} routes=${PORTAL_ROUTE_LIST.length}`,
 );
 
 check(
-  "۱۳.۲۱ · ۱۳ پنل یکتا در مدل تعریف شده است",
-  PORTAL_MENU_PANELS.length === 13 &&
+  "۱۴.۱۶ · ۱۴ پنل یکتا در مدل تعریف شده است (شامل trend)",
+  PORTAL_MENU_PANELS.length === 14 &&
     [
       "completion",
       "dashboard",
@@ -189,6 +190,7 @@ check(
       "profile",
       "hygiene",
       "tickets",
+      "trend",
       "units",
       "visits",
       "weeks",
@@ -399,8 +401,8 @@ check(
 const htmlMenuIds = [...SRC.html.matchAll(/data-portal-menu="([^"]+)"/g)].map((m) => m[1]);
 
 check(
-  "۱۳.۱۷ · هر ۷ منو در HTML یک بلوک data-portal-menu دارد",
-  htmlMenuIds.length === 7 &&
+  "۱۴.۱۶ · هر ۸ منو در HTML یک بلوک data-portal-menu دارد",
+  htmlMenuIds.length === 8 &&
     PORTAL_MENUS.every((menu) => htmlMenuIds.includes(menu.id)),
 );
 
@@ -1024,14 +1026,15 @@ check(
 );
 
 check(
-  "۱۴.۲ · کاتالوگ: شمارش کلیدها با permissions-test هم‌خوان است (۲۲۹ / ۱۹)",
+  "۱۴.۱۶ · کاتالوگ: شمارش کلیدها با permissions-test هم‌خوان است (۲۳۰ / ۱۹)",
   // ⚠️ ۱۳.۲۱: چهار کلید منوی حذف‌شده (requests/requests.new/requests.list/
   //  weekly.create) − دو کلید تازه (menu.tickets + tickets) = ۲۲۵
   // ✅ ۱۴.۰: سه کلید «محتوای سایت» + یک گروه = ۲۲۸ / ۱۹
   // ✅ ۱۴.۲: یک کلید «لاگ ثبت مشتریان» = ۲۲۹ / همان ۱۹
-  catalog.TOTAL_PERMISSIONS === 229 &&
+  // ✅ ۱۴.۱۶: یک کلید منوی «روند شاخص‌ها» = ۲۳۰ / همان ۱۹
+  catalog.TOTAL_PERMISSIONS === 230 &&
     catalog.PERMISSION_GROUPS.length === 19 &&
-    /TOTAL_PERMISSIONS === 229 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
+    /TOTAL_PERMISSIONS === 230 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
       SRC.permissionsTest,
     ),
 );

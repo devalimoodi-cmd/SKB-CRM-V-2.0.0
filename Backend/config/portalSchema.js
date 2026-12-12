@@ -155,6 +155,16 @@ const PORTAL_PANELS = [
     note: "جزئیات هفته و پیش‌پرکردن فرم ویرایش",
   },
   {
+    // ✅ ۱۴.۱۶ — تب مستقل «روند شاخص‌ها» (داده همان هفته‌ها)
+    id: "trend",
+    title: "روند شاخص‌ها",
+    route: "#/trend",
+    menuKeys: ["customer.portal.menu.trend"],
+    content: { keys: [KEYS.WEEKS], mode: "any" },
+    status: "live",
+    note: "نمودار چندگله/چندسالنه از /portal/weeks?all=1 (بدون مسیر تازه)",
+  },
+  {
     id: "visits",
     title: "بازدیدهای کارشناس",
     route: "#/reports/visits",

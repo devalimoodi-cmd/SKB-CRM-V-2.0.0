@@ -422,25 +422,30 @@ const { PORTAL_ROUTE_LIST, PORTAL_MENUS, PORTAL_MENU_PANELS, PORTAL_LEGACY_HASH,
   menuMod;
 
 check(
-  "۱۳.۲۱ · منو: ۷ منو / ۲۱ مسیر / ۱۳ پنل (بدون requests/weekly.create)",
-  PORTAL_MENUS.length === 7 &&
+  "۱۴.۱۶ · منو: ۸ منو / ۲۱ مسیر / ۱۴ پنل (بدون requests/weekly.create)",
+  PORTAL_MENUS.length === 8 &&
     PORTAL_ROUTE_LIST.length === 21 &&
-    PORTAL_MENU_PANELS.length === 13 &&
+    PORTAL_MENU_PANELS.length === 14 &&
     !PORTAL_ROUTE_LIST.some((route) => route.startsWith("#/requests")) &&
     !PORTAL_ROUTE_LIST.some((route) => route === "#/weekly/new") &&
     !PORTAL_ROUTE_LIST.some((route) => route.startsWith("#/farm/physical")) &&
     PORTAL_ROUTE_LIST.includes("#/tickets") &&
     PORTAL_ROUTE_LIST.includes("#/farm/units") &&
-    PORTAL_ROUTE_LIST.includes("#/farm/halls"),
+    PORTAL_ROUTE_LIST.includes("#/farm/halls") &&
+    // ✅ ۱۴.۱۶ — تب مستقل «روند شاخص‌ها» و حذف زیرمنوی «نمودار روند»
+    PORTAL_ROUTE_LIST.includes("#/trend") &&
+    !PORTAL_ROUTE_LIST.includes("#/weekly/trend"),
 );
 
 check(
-  "۱۳.۲۱ · منو: هشت لینک قدیمی به مسیر جانشین هدایت می‌شوند",
-  Object.keys(PORTAL_LEGACY_HASH).length === 8 &&
+  "۱۴.۱۶ · منو: نُه لینک قدیمی به مسیر جانشین هدایت می‌شوند",
+  Object.keys(PORTAL_LEGACY_HASH).length === 9 &&
     legacyRoute("#/requests") === "#/farm/units" &&
     legacyRoute("#/requests/new") === "#/farm/units" &&
     legacyRoute("#/requests/list") === "#/farm/units" &&
     legacyRoute("#/weekly/new") === "#/weekly/list" &&
+    // ✅ ۱۴.۱۶ — لینک قدیمی نمودار روند به تب مستقل می‌رود
+    legacyRoute("#/weekly/trend") === "#/trend" &&
     legacyRoute("#/farm/physical") === "#/farm/halls" &&
     legacyRoute("#/farm/hygiene") === "#/farm/halls" &&
     resolveRoute("#/requests", null) === "#/farm/units" &&

@@ -299,12 +299,17 @@
                                             data-portal-route="#/weekly/list" data-portal-tab="weeks"
                                             data-permission="customer.portal.menu.weekly.list">هفته‌های ثبت‌شده</a>
                                     </li>
-                                    <li>
-                                        <a class="portal-nav__sublink" href="#/weekly/trend"
-                                            data-portal-route="#/weekly/trend" data-portal-tab="weeks"
-                                            data-permission="customer.portal.menu.weekly.trend">نمودار روند</a>
-                                    </li>
+                                    <!-- ✅ ۱۴.۱۶ — «نمودار روند» از این زیرمنو حذف و
+                                         به منوی مستقل «روند شاخص‌ها» منتقل شد. -->
                                 </ul>
+                            </li>
+                            <!-- ✅ ۱۴.۱۶ — «روند شاخص‌ها»: منوی مستقل (بعد از مدیریت هفتگی) -->
+                            <li class="portal-nav__item" data-portal-menu="trend">
+                                <a class="portal-nav__link" href="#/trend" data-portal-route="#/trend"
+                                    data-portal-tab="trend" data-permission="customer.portal.menu.trend">
+                                    <i class="fas fa-chart-area" aria-hidden="true"></i>
+                                    <span>روند شاخص‌ها</span>
+                                </a>
                             </li>
 
                             <!-- ✅ ۱۳.۲۳ — منوی «درخواست‌های من» هنوز حذف است؛
@@ -344,36 +349,9 @@
 
                         </ul>
 
-                        <!-- ✅ آخرین فعالیت‌ها در Drawer (از صفحهٔ خانه منتقل شد) -->
-                        <details class="portal-nav__recent-block">
-                            <summary class="portal-nav__recent-summary">
-                                <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
-                                <span>آخرین فعالیت‌ها</span>
-                            </summary>
-                            <div class="portal-home-recent__grid">
-                                <section class="portal-card">
-                                    <div class="portal-card__head">
-                                        <i class="fas fa-egg" aria-hidden="true"></i>
-                                        <span>گله‌های من</span>
-                                    </div>
-                                    <ul class="portal-list" id="portalFlocks"></ul>
-                                </section>
-                                <section class="portal-card">
-                                    <div class="portal-card__head">
-                                        <i class="fas fa-chart-line" aria-hidden="true"></i>
-                                        <span>آخرین هفته‌ها</span>
-                                    </div>
-                                    <ul class="portal-list" id="portalWeeks"></ul>
-                                </section>
-                                <section class="portal-card">
-                                    <div class="portal-card__head">
-                                        <i class="fas fa-clipboard-list" aria-hidden="true"></i>
-                                        <span>آخرین بازدیدها</span>
-                                    </div>
-                                    <ul class="portal-list" id="portalVisits"></ul>
-                                </section>
-                            </div>
-                        </details>
+                        <!-- ✅ ۱۴.۱۷ — بلوک «آخرین فعالیت‌ها» از Drawer حذف شد
+                             (طبق درخواست مشتری: کاربر را گیج می‌کرد و همان آمار
+                             در «خانه» و پنل‌های تخصصی هست). -->
 
                         <p class="portal-nav__hint">
                             <i class="fas fa-info-circle" aria-hidden="true"></i>
@@ -433,14 +411,25 @@
                             <div class="portal-dash__options" id="portalDashboardOptions"></div>
                             <div class="portal-chart" id="portalDashboardCharts"></div>
                             <div class="portal-chart" id="portalDashboardStandards"></div>
-                            <!-- ✅ موج ۱۴.۱ — روند چندگله/چندسالنه (GET /portal/weeks?all=1) -->
-                            <div class="portal-chart portal-trend" id="portalTrendSection">
-                                <div id="portalTrendControls"></div>
-                                <div class="portal-tab__status" id="portalTrendStatus"></div>
-                                <div id="portalTrendChart"></div>
-                            </div>
+                            <!-- ✅ ۱۴.۱۶ — نمودار «روند شاخص‌ها» به تب مستقل
+                                 خودش (#/trend) منتقل شد؛ این‌جا تکرار نمی‌شود. -->
                         </div>
                         <div class="portal-dash__compare" id="portalDashboardCompare"></div>
+                    </div>
+
+                    <!-- ✅ ۱۴.۱۶ — «روند شاخص‌ها»: تب/منوی مستقل
+                         دادهٔ همان GET /portal/weeks?all=1 (کلید customer.portal.weeks)
+                         🔒 بدون فرم؛ فقط کنترل‌های نمایش (شاخص/گله/بازه) -->
+                    <div class="portal-card portal-tabpanel" data-portal-panel="trend" role="region" aria-label="روند شاخص‌ها" hidden>
+                        <div class="portal-card__head">
+                            <i class="fas fa-chart-area"></i>
+                            <span>روند شاخص‌ها</span>
+                        </div>
+                        <div class="portal-tab__status" id="portalTrendStatus"></div>
+                        <div class="portal-chart portal-trend" id="portalTrendSection">
+                            <div id="portalTrendControls"></div>
+                            <div id="portalTrendChart"></div>
+                        </div>
                     </div>
 
                     <!-- ✅ موج ۱۳.۱۰ — «مدارک من»
@@ -545,12 +534,8 @@
                             </div>
                         </div>
                         <div class="portal-views" id="portalWeeksList"></div>
-                        <!-- ✅ ۱۴.۳ — یک کارت نمودار: روند وزن به‌تفکیک گله
-                             (یک خط برای هر گله؛ پیش‌فرض = آخرین گله). کارت دوم حذف شد. -->
-                        <div class="portal-chart portal-trend" id="portalChartSection">
-                            <div id="portalChartControls"></div>
-                            <div class="portal-chart" id="portalChart"></div>
-                        </div>
+                        <!-- ✅ ۱۴.۱۶ — کارت نمودار هفتگی حذف شد؛ «روند شاخص‌ها»
+                             یک تب مستقل دارد (#/trend) تا یک نمودار، یک جا. -->
                         <div class="portal-list__pager" id="portalWeeksPager"></div>
                     </div>
 
@@ -704,10 +689,12 @@
                 <i class="fas fa-chart-line" aria-hidden="true"></i>
                 <span>هفتگی</span>
             </a>
-            <a class="portal-bottomnav__item" href="#/reports/visits" data-portal-route="#/reports/visits"
-                data-portal-tab="visits" data-permission="customer.portal.menu.reports.visits">
-                <i class="fas fa-file-lines" aria-hidden="true"></i>
-                <span>گزارش‌ها</span>
+            <!-- ✅ ۱۴.۱۶ — جای تب «گزارش‌ها» در نوار پایین: «روند شاخص‌ها»
+                 (گزارش‌ها همچنان از منوی کنار در دسترس است). -->
+            <a class="portal-bottomnav__item" href="#/trend" data-portal-route="#/trend"
+                data-portal-tab="trend" data-permission="customer.portal.menu.trend">
+                <i class="fas fa-chart-area" aria-hidden="true"></i>
+                <span>روند شاخص‌ها</span>
             </a>
         </nav>
     </main>

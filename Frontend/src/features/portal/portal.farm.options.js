@@ -25,23 +25,31 @@ export const emptyFarmOptions = () => ({
 });
 
 // نرمال‌سازی پاسخ سرور (یا کش) به یک شکل واحد
+// ✅ ۱۴.۱۵ — پاسخ واقعی سرور `{ success, data: { options: {...}, meta } }`
+//  است و این تابع پیش‌تر فقط `source.options` را می‌شناخت ⇒ با پاسخ
+//  شبکه (وقتی کش نبود) همهٔ گزینه‌ها و **همهٔ دیکشنری‌ها** خالی می‌شد
+//  و «نوع سالن / مبدا جوجه / نژاد» هیچ آیتمی نداشت. حالا هر سه شکل
+//  پذیرفته می‌شود: پاسخ کامل (data.options)، {options} و شیء خام options.
 export const farmOptionsOf = (source = {}) => {
+  const base = source && typeof source === "object" ? source : {};
+  const data =
+    base.data && typeof base.data === "object" ? base.data : base;
   const options =
-    source && typeof source === "object" && source.options
-      ? source.options
-      : source && typeof source === "object"
-        ? source
-        : {};
+    data.options && typeof data.options === "object" ? data.options : data;
+  const dictionaries =
+    (options.dictionaries && typeof options.dictionaries === "object"
+      ? options.dictionaries
+      : null) ||
+    (data.dictionaries && typeof data.dictionaries === "object"
+      ? data.dictionaries
+      : {});
 
   return {
     units: Array.isArray(options.units) ? options.units : [],
     halls: Array.isArray(options.halls) ? options.halls : [],
     flocks: Array.isArray(options.flocks) ? options.flocks : [],
     placements: Array.isArray(options.placements) ? options.placements : [],
-    dictionaries:
-      options.dictionaries && typeof options.dictionaries === "object"
-        ? options.dictionaries
-        : {},
+    dictionaries,
     flockLimits:
       (options.flock_limits && typeof options.flock_limits === "object"
         ? options.flock_limits

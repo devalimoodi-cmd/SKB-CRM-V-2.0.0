@@ -54,7 +54,8 @@ check(
   //    ⇒ ۲۲۵ + ۳ = ۲۲۸ کلید و ۱۸ + ۱ = ۱۹ گروه
   // ✅ موج ۱۴.۲: ۱ کلید «لاگ ثبت مشتریان» (portal.requests.logs)
   //    ⇒ ۲۲۸ + ۱ = ۲۲۹ کلید؛ همان ۱۹ گروه (گروه «درخواست‌های پورتال»)
-  catalog.TOTAL_PERMISSIONS === 229 && catalog.PERMISSION_GROUPS.length === 19,
+  // ✅ ۱۴.۱۶ — یک کلید منوی تازه («روند شاخص‌ها») = ۲۳۰ / همان ۱۹ گروه
+  catalog.TOTAL_PERMISSIONS === 230 && catalog.PERMISSION_GROUPS.length === 19,
   `keys=${catalog.TOTAL_PERMISSIONS} groups=${catalog.PERMISSION_GROUPS.length}`,
 );
 
@@ -92,6 +93,8 @@ const PORTAL_MENU_KEYS = [
   "customer.portal.menu.weekly",
   "customer.portal.menu.weekly.list",
   "customer.portal.menu.weekly.trend",
+  // ✅ ۱۴.۱۶ — منوی مستقل «روند شاخص‌ها»
+  "customer.portal.menu.trend",
   "customer.portal.menu.tickets",
   "customer.portal.menu.reports",
   "customer.portal.menu.reports.visits",

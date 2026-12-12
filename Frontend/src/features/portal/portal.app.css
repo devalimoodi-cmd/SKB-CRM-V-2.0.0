@@ -563,75 +563,7 @@ body[data-layout="app"] #portalDenied.portal-page {
   font-size: 0.69rem;
 }
 
-/* ===== ۷.۲) آخرین فعالیت‌ها در Drawer ===== */
-.portal-nav__recent-block {
-  margin-top: 8px;
-  padding: 0 10px 8px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-}
-
-.portal-nav__recent-summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 2px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-dark);
-  cursor: pointer;
-  list-style: none;
-}
-
-.portal-nav__recent-summary::-webkit-details-marker {
-  display: none;
-}
-
-.portal-nav__recent-summary::after {
-  content: "‹";
-  margin-inline-start: auto;
-  color: var(--primary);
-  font-size: 1.1rem;
-  line-height: 1;
-  transition: transform 0.15s ease;
-}
-
-.portal-nav__recent-block[open] .portal-nav__recent-summary::after {
-  transform: rotate(-90deg);
-}
-
-.portal-nav__recent-summary i {
-  color: var(--primary);
-}
-
-.portal-home-recent__grid {
-  display: grid;
-  gap: 8px;
-}
-
-.portal-nav__recent-block .portal-home-recent__grid {
-  grid-template-columns: 1fr;
-}
-
-.portal-nav__recent-block .portal-card {
-  border-radius: 10px;
-}
-
-.portal-nav__recent-block .portal-card__head {
-  padding: 8px 10px;
-  font-size: 0.78rem;
-}
-
-.portal-nav__recent-block .portal-list {
-  max-height: 190px;
-  overflow-y: auto;
-  padding: 4px 0;
-}
-
-.portal-nav__recent-block .portal-row {
-  padding: 7px 10px;
-}
+/* ===== ۷.۲) (حذف‌شده در ۱۴.۱۷) — بلوک «آخرین فعالیت‌ها» از Drawer برداشته شد ===== */
 
 .portal-app .portal-install {
   margin-bottom: 10px;
@@ -715,11 +647,6 @@ body[data-layout="app"] #portalDenied.portal-page {
 
   .portal-page .portal-kpis--home {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .portal-home-recent__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
   }
 }
 

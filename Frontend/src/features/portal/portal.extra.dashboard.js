@@ -24,6 +24,7 @@ import {
   renderDashboardTable,
   renderNotice,
   renderStandardsChart,
+  renderWeeklyChart,
 } from "./portal.renderer.js";
 // نمودارهای تعاملی داشبورد/استاندارد نژاد (Chart.js — تنبل)
 import {
@@ -39,6 +40,7 @@ import {
 import {
   mountTrendLiveChart,
   renderTrendControls,
+  renderTrendFallback,
   renderTrendLiveChart,
 } from "./portal.trend.js";
 import { decorateTables } from "./portal.table.js";
@@ -211,8 +213,8 @@ export const portalDashboardMixin = {
       standardsBox.innerHTML = "";
     }
 
-    // ✅ ۱۴.۱ — نمودار روند شاخص‌ها (مستقل از انتخاب داشبورد؛ یک‌بار)
-    this.loadDashboardTrend();
+    // ✅ ۱۴.۱۶ — نمودار «روند شاخص‌ها» از این‌جا حذف شد؛ تب مستقل خودش را
+    //  دارد (loadTrendTab) و فقط وقتی کاربر همان منو را باز کند درخواست می‌رود.
 
     // ✅ بازطراحی — خانه با نمودارها باز شود (یک‌بار، نه با هر تغییر گله)
     this.scrollHomeToChartsOnce();
@@ -268,20 +270,26 @@ export const portalDashboardMixin = {
   },
 
   // ============================================================
-  // ✅ ۱۴.۱ — نمودار روند چندگله/چندسالنه
+  // ✅ ۱۴.۱۶ — «روند شاخص‌ها» (تب مستقل در نوبار)
   // ------------------------------------------------------------
-  //  فقط اگر کلید customer.portal.weeks باز باشد درخواست می‌رود؛
-  //  داده از همان GET /portal/weeks?all=1 (تا ۵۰۰ ردیف) می‌آید.
+  //  چرا جدا شد؟ پیش از این همین نمودار در «خانه» و «مدیریت هفتگی»
+  //  تکرار می‌شد (دو نسخه، دو لیسنر، دو بار درخواست). حالا یک تب
+  //  مستقل `#/trend` دارد و خانه/هفتگی نمودار ندارند.
+  //  🔒 داده همان `GET /portal/weeks?all=1` (کلید customer.portal.weeks).
   // ============================================================
-  async loadDashboardTrend() {
-    const trend = this.extra.dashboard && this.extra.dashboard.trend;
+  async loadTrendTab() {
+    const trend = this.extra && this.extra.trend;
     if (!trend || trend.loading || trend.loaded) return null;
     const section = this.el("portalTrendSection");
     if (!section) return null;
 
     if (!this.canPermission("customer.portal.weeks")) {
       trend.loaded = true;
-      section.innerHTML = "";
+      section.innerHTML = renderNotice(
+        "این بخش برای شما بسته است",
+        "نمودار روند از دادهٔ هفته‌های مدیریتی ساخته می‌شود و مجوز آن برای حساب شما باز نیست.",
+        "info",
+      );
       return null;
     }
 
@@ -298,7 +306,7 @@ export const portalDashboardMixin = {
       const data = payloadDataOf(await portalApi.getWeeks({ all: 1, limit: 500 }));
       trend.weeks = Array.isArray(data.items) ? data.items : [];
       trend.loaded = true;
-      this.renderDashboardTrend();
+      this.renderTrendPanel();
     } catch (error) {
       trend.loaded = true;
       const box = this.el("portalTrendChart");
@@ -316,8 +324,8 @@ export const portalDashboardMixin = {
     return trend.weeks;
   },
 
-  renderDashboardTrend() {
-    const trend = this.extra.dashboard && this.extra.dashboard.trend;
+  renderTrendPanel() {
+    const trend = this.extra && this.extra.trend;
     const controlsBox = this.el("portalTrendControls");
     const chartBox = this.el("portalTrendChart");
     if (!trend || !controlsBox || !chartBox) return;
@@ -330,7 +338,12 @@ export const portalDashboardMixin = {
     controlsBox.innerHTML = renderTrendControls(trend.weeks, trend);
     destroyChartsIn(chartBox);
     const live = renderTrendLiveChart(trend.weeks, trend);
-    chartBox.innerHTML = live || `<p class="portal-chart__empty">برای این انتخاب داده‌ای وجود ندارد.</p>`;
+    // ✅ ۱۴.۱۶ — همان زنجیرهٔ fallback قبلی: SVG چندخطی trend، بعد نمودار
+    //  کلاسیک هفتگی (اگر Chart.js نیامد یا سری trend کامل نبود).
+    const fallback =
+      renderTrendFallback(trend.weeks, trend) || renderWeeklyChart(trend.weeks);
+    chartBox.innerHTML =
+      live || fallback || `<p class="portal-chart__empty">برای این انتخاب داده‌ای وجود ندارد.</p>`;
     if (live) mountTrendLiveChart(trend.weeks, trend);
   },
 

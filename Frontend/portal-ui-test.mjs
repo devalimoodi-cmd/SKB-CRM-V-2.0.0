@@ -185,8 +185,9 @@ check(
     !/href="\/(help|contact|about)"/.test(PORTAL_HTML),
 );
 check(
-  "بازطراحی · مدل ناوبری ۷ منو دارد و میان‌برهای تازه مسیر معتبر دارند",
-  countOf(PORTAL_HTML, /data-portal-menu="/g) === 7 &&
+  "بازطراحی · مدل ناوبری ۸ منو دارد و میان‌برهای تازه مسیر معتبر دارند",
+  // ✅ ۱۴.۱۶ — منوی مستقل «روند شاخص‌ها» اضافه شد (مسیرهای معتبر ≥ ۲۱)
+  countOf(PORTAL_HTML, /data-portal-menu="/g) === 8 &&
     countOf(PORTAL_HTML, /data-portal-route="/g) >= 21,
 );
 check(

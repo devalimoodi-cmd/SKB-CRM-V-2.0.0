@@ -796,9 +796,9 @@ check(
   // ⚠️ موج ۱۳.۲۱: ۴ کلید منوی حذف‌شده − ۲ کلید تازهٔ «تیکت» ⇒ ۲۲۵
   // ✅ فاز ۱۴.۰: ۳ کلید «محتوای سایت» + یک گروه (۲۲۵ ⇒ ۲۲۸ / ۱۹)
   // ✅ موج ۱۴.۲: ۱ کلید «لاگ ثبت مشتریان» (۲۲۸ ⇒ ۲۲۹ / همان ۱۹)
-  catalog.TOTAL_PERMISSIONS === 229 &&
+  catalog.TOTAL_PERMISSIONS === 230 &&
     catalog.PERMISSION_GROUPS.length === 19 &&
-    /TOTAL_PERMISSIONS === 229 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
+    /TOTAL_PERMISSIONS === 230 && catalog\.PERMISSION_GROUPS\.length === 19/.test(
       SRC.permissionsTest,
     ),
   `keys=${catalog.TOTAL_PERMISSIONS} groups=${catalog.PERMISSION_GROUPS.length}`,
@@ -882,17 +882,18 @@ check(
 );
 
 check(
-  "صفحهٔ پورتال: بخش‌های نمایشی (هیرو، شمارنده، گله، هفته، بازدید) موجودند",
+  "۱۴.۱۷ · صفحهٔ پورتال: بخش‌های نمایشی پایه موجودند (بدون بلوک آخرین فعالیت‌ها)",
   [
     'id="portalRoot"',
     'id="portalStatus"',
     'id="portalContent"',
     'id="portalHero"',
     'id="portalCounters"',
-    'id="portalFlocks"',
-    'id="portalWeeks"',
-    'id="portalVisits"',
-  ].every((needle) => SRC.portalHtml.includes(needle)),
+  ].every((needle) => SRC.portalHtml.includes(needle)) &&
+    // ✅ ۱۴.۱۷ — فهرست‌های «آخرین فعالیت‌ها» از Drawer حذف شدند
+    !SRC.portalHtml.includes('id="portalFlocks"') &&
+    !SRC.portalHtml.includes('id="portalWeeks"') &&
+    !SRC.portalHtml.includes('id="portalVisits"'),
 );
 
 check(
@@ -1315,7 +1316,9 @@ check(
   "۱۳.۴ · فرانت: پنل جزئیات و نمودار در HTML ثبت شده‌اند",
   /id="portalDetail"/.test(SRC.portalHtml) &&
     /id="portalDetailBody"/.test(SRC.portalHtml) &&
-    /id="portalChart"/.test(SRC.portalHtml) &&
+    // ✅ ۱۴.۱۶ — نمودار «روند شاخص‌ها» به پنل مستقل trend منتقل شد
+    /data-portal-panel="trend"/.test(SRC.portalHtml) &&
+    /id="portalTrendChart"/.test(SRC.portalHtml) &&
     /data-portal-close/.test(SRC.portalHtml),
 );
 

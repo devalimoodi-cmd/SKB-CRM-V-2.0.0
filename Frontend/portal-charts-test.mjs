@@ -579,7 +579,7 @@ check(
       CHARTS,
     ) &&
     /export const ensureChartJs/.test(CHARTS) &&
-    /await ensureChartJs\(\)/.test(SERVICE) &&
+    // ✅ ۱۴.۱۶ — Chart.js فقط در تب‌های نمودار (داشبورد/روند) تنبل می‌آید
     /await ensureChartJs\(\)/.test(EXTRA_ALL) &&
     !/\b(apexcharts|echarts|highcharts)\b|\bd3\b/i.test(HTML),
 );
@@ -593,13 +593,11 @@ check(
 );
 
 check(
-  "۱۴.۳ · سرویس: نمودار وزن به‌تفکیک گله + fallback SVG چندخطی",
-  /renderTrendLiveChart\(items, state, "portalChartWeight"\)/.test(SERVICE) &&
-    /mountTrendLiveChart\(items, state, "portalChartWeight"\)/.test(SERVICE) &&
-    /renderTrendFallback\(items, state\) \|\| renderWeeklyChart\(items\)/.test(
-      SERVICE,
-    ) &&
-    /renderTrendControls\(items, state\)/.test(SERVICE) &&
+  "۱۴.۱۶ · تب «روند شاخص‌ها»: کنترل‌ها + live + fallback در موتور trend",
+  /renderTrendLiveChart\(trend\.weeks, trend\)/.test(EXTRA_ALL) &&
+    /mountTrendLiveChart\(trend\.weeks, trend\)/.test(EXTRA_ALL) &&
+    /renderTrendControls\(trend\.weeks, trend\)/.test(EXTRA_ALL) &&
+    /async loadTrendTab\(\)/.test(EXTRA_ALL) &&
     /resizeCharts\(\)/.test(SERVICE),
 );
 

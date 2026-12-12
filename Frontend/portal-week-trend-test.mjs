@@ -142,24 +142,32 @@ check(
   trend.renderTrendFallback([], { indicator: "weight" }) === "",
 );
 
-// سیم‌کشی: فقط یک کارت نمودار در HTML و بدون کارت دوم
+// سیم‌کشی: ✅ ۱۴.۱۶ — نمودار «روند شاخص‌ها» یک تب مستقل دارد (نه کارت هفتگی)
 const PORTAL_HTML = read("Frontend/src/pages/portal.html");
 const SERVICE = read("Frontend/src/features/portal/portal.service.js");
+const DASH = read("Frontend/src/features/portal/portal.extra.dashboard.js");
 
 check(
-  "۱۴.۳ · HTML: یک کارت نمودار با کنترل‌های خودش و بدون کارت دوم",
-  PORTAL_HTML.includes('id="portalChartControls"') &&
-    PORTAL_HTML.includes('id="portalChart"') &&
+  "۱۴.۱۶ · HTML: پنل مستقل «روند شاخص‌ها» با کنترل و نمودار خودش",
+  PORTAL_HTML.includes('data-portal-panel="trend"') &&
+    PORTAL_HTML.includes('id="portalTrendSection"') &&
+    PORTAL_HTML.includes('id="portalTrendControls"') &&
+    PORTAL_HTML.includes('id="portalTrendChart"') &&
+    // کارت نمودار هفتگی حذف شد
+    !PORTAL_HTML.includes('id="portalChartSection"') &&
+    !PORTAL_HTML.includes('id="portalChart"') &&
     !PORTAL_HTML.includes("portalWeekTrendSection"),
 );
 
 check(
-  "۱۴.۳ · سرویس: کنترل‌ها + نمودار trend در همان کارت",
-  /renderTrendControls\(items, state\)/.test(SERVICE) &&
-    /data-week-trend-controls/.test(SERVICE) &&
-    /renderTrendLiveChart\(items, state, "portalChartWeight"\)/.test(SERVICE) &&
-    /renderTrendFallback\(items, state\)/.test(SERVICE) &&
-    !/loadWeekTrend/.test(SERVICE),
+  "۱۴.۱۶ · موتور روند در تب مستقل: کنترل‌ها + live + بدون مسیر قدیمی هفتگی",
+  /renderTrendControls\(trend\.weeks, trend\)/.test(DASH) &&
+    /renderTrendLiveChart\(trend\.weeks, trend\)/.test(DASH) &&
+    /mountTrendLiveChart\(trend\.weeks, trend\)/.test(DASH) &&
+    /async loadTrendTab\(\)/.test(DASH) &&
+    !/loadWeekTrend/.test(DASH) &&
+    !/renderChart\(/.test(SERVICE) &&
+    !/portalChartWeight/.test(SERVICE),
 );
 
 // ============================================================
