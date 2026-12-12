@@ -639,3 +639,99 @@
   }
 }
 
+
+/* ============================================================
+   ✅ ۱۴.۲۲ — منوی کنار رنگی و آیکون‌دار (بدون تغییر رفتار)
+   ============================================================ */
+.portal-nav__link {
+  border-radius: 12px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.portal-nav__link i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(44, 122, 110, 0.12);
+  color: var(--primary);
+}
+
+.portal-nav__item:nth-child(2) .portal-nav__link i {
+  background: rgba(217, 119, 6, 0.14);
+  color: var(--warning);
+}
+
+.portal-nav__item:nth-child(3) .portal-nav__link i {
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--info);
+}
+
+.portal-nav__item:nth-child(4) .portal-nav__link i {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--success);
+}
+
+.portal-nav__item:nth-child(5) .portal-nav__link i {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--danger);
+}
+
+.portal-nav__item:nth-child(6) .portal-nav__link i {
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--info);
+}
+
+.portal-nav__item:nth-child(7) .portal-nav__link i {
+  background: rgba(217, 119, 6, 0.14);
+  color: var(--warning);
+}
+
+.portal-nav__item:nth-child(8) .portal-nav__link i {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--success);
+}
+
+.portal-nav__link:hover {
+  background: var(--bg-surface-2);
+}
+
+.portal-nav__link.is-active,
+.portal-nav__link[aria-current="page"] {
+  background-image: linear-gradient(135deg, var(--primary), var(--info));
+  color: var(--bg-surface);
+}
+
+.portal-nav__link.is-active i,
+.portal-nav__link[aria-current="page"] i {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--bg-surface);
+}
+
+.portal-nav__sub {
+  border-inline-start: 2px solid var(--border-light);
+  padding-inline-start: 8px;
+}
+
+.portal-nav__sublink {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 999px;
+  color: var(--text-gray);
+  text-decoration: none;
+}
+
+.portal-nav__sublink:hover {
+  background: var(--bg-surface-2);
+  color: var(--primary);
+}
+
+.portal-nav__sublink.is-active,
+.portal-nav__sublink[aria-current="page"] {
+  background: rgba(44, 122, 110, 0.14);
+  color: var(--primary);
+  font-weight: 700;
+}
+

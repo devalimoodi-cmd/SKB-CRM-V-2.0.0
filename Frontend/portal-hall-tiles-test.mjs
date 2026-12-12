@@ -71,7 +71,7 @@ check(
 
 check(
   "۱۴.۱۹ · کاشی‌ها داخل پنل واحدها رندر می‌شوند (بدون درخواست تازه)",
-  /renderHallTiles\(unit\.halls, \{ canWrite \}\)/.test(VIEWS) &&
+  /renderHallTiles\(unitHalls, \{ canWrite \}\)/.test(VIEWS) &&
     /renderUnitsFromCache\(\)/.test(VIEWS) &&
     /this\.unitsCache/.test(VIEWS),
 );

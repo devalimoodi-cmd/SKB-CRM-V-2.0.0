@@ -321,7 +321,10 @@ export const renderHallTiles = (halls = [], { canWrite = false } = {}) => {
       .join("")}</div>`;
 };
 
-export const renderHallCard = (hall = {}, { canWrite = false } = {}) => {
+export const renderHallCard = (
+  hall = {},
+  { canWrite = false, detail = null, dictionaries = {} } = {},
+) => {
   const id = escapeHtml(hall.id);
   const count =
     hall.details_count === undefined || hall.details_count === null
@@ -411,9 +414,17 @@ export const renderUnitsView = (units, options = {}) => {
           ].join("")
         : "";
 
+      // ✅ ۱۴.۲۲ — اگر tree برای واحدی سالن نداد ولی options سالن با همان
+      //  unit_id دارد، کاشی‌ها از options ساخته می‌شوند (رفع پیام نادرست
+      //  «برای این واحد سالنی ثبت نشده»).
+      const unitHalls = unit.halls.length
+        ? unit.halls
+        : (options.halls || []).filter(
+            (hall) => String(hall.unit_id) === String(unit.id),
+          );
       const body = `${unitFlockChips(unit.raw)}${unitMetaRows(unit.raw)}${
-        unit.halls.length
-          ? `${renderHallTiles(unit.halls, { canWrite })}<ul class="portal-acc__rows">${unit.halls
+        unitHalls.length
+          ? `${renderHallTiles(unitHalls, { canWrite })}<ul class="portal-acc__rows">${unitHalls
               .map((hall) => hallRow(hall, canWrite))
               .join("")}</ul>`
           : `<div class="portal-views__empty">

@@ -106,3 +106,56 @@
     transition: none;
   }
 }
+
+/* ============================================================
+   ✅ ۱۴.۲۲ — دکمه‌های نوار فرم + محدودیت تقویم (پاپ‌آپ کوچک)
+   ============================================================ */
+.portal-inline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border: 1px dashed var(--border-light);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(44, 122, 110, 0.06),
+    rgba(44, 122, 110, 0)
+  );
+}
+
+.portal-inline-bar .portal-btn {
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.portal-btn--sm {
+  border-radius: 10px;
+}
+
+.portal-btn:not(.portal-btn--primary):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(44, 122, 110, 0.25);
+}
+
+/* تقویم شمسی: هرگز تمام‌صفحه نشود؛ کارت شناور کوچک با ضربهٔ بیرون */
+.datepicker-container {
+  z-index: 3000;
+}
+
+.datepicker-plot-area,
+.datepicker-plot-area.datepicker-plot-area {
+  max-width: 340px;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+}
+
+@media (max-width: 480px) {
+  .datepicker-plot-area,
+  .datepicker-plot-area.datepicker-plot-area {
+    max-width: min(92vw, 340px);
+  }
+}
+

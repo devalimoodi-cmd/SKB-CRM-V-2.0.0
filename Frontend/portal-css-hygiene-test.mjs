@@ -38,7 +38,7 @@ const CSS_BUDGET = {
   "portal.inline.css": { bytes: 30_000, important: 0 },
   "portal.app.css": { bytes: 20_000, important: 6 },
   "portal.ui.css": { bytes: 14_000, important: 3 },
-  "portal.nav.css": { bytes: 16_000, important: 6 },
+  "portal.nav.css": { bytes: 18_500, important: 6 },
   "portal.charts.css": { bytes: 10_000, important: 4 },
   "portal.responsive.css": { bytes: 8_000, important: 6 },
   // ✅ ۱۴.۲۰ — سیستم کاشی (گله ← سالن ← هفته‌ها)
