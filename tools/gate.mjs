@@ -99,6 +99,8 @@ const STEPS = [
   'test:portal:boot',
   // ✅ ۱۴.۱۴ — رندر فرم فارم با meta خالی: فرم خالی/«types of null» رخ ندهد
   'test:portal:farm-render',
+  // ✅ ۱۴.۱۸ — کاشی‌های «جوجه‌ریزی»: گلهٔ جدید + سابقه + برگشت
+  'test:portal:hatchery-tiles',
   'test:registration',
   'test:api-base',
   'test:pwa',

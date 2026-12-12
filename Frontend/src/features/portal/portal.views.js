@@ -573,6 +573,36 @@ export const renderPlacementsView = ({
   return `${list}${detailHtml}`;
 };
 
+// ✅ ۱۴.۱۸ — صفحهٔ کاشی «جوجه‌ریزی»: گلهٔ جدید + سابقهٔ جوجه‌ریزی
+export const renderPlacementsLanding = ({ canWrite = false, count = 0 } = {}) => {
+  const total = Number(count) || 0;
+  return `<div class="portal-tile-grid" role="list" data-placements-landing>
+    ${
+      canWrite
+        ? `<button type="button" class="portal-tile portal-tile--flock" data-placements-tile="new">
+            <span class="portal-tile__icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
+            <span class="portal-tile__title">گلهٔ جدید</span>
+            <span class="portal-tile__meta">ثبت جوجه‌ریزی برای یک سالن</span>
+            <span class="portal-tile__cta">شروع ثبت
+              <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </span>
+          </button>`
+        : ""
+    }
+    <button type="button" class="portal-tile portal-tile--hall" data-placements-tile="history">
+      <span class="portal-tile__icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span>
+      <span class="portal-tile__title">سابقهٔ جوجه‌ریزی</span>
+      <span class="portal-tile__meta">دوره‌ها، هفته‌ها و اطلاعات پایان دوره هر گله</span>
+      <span class="portal-tile__badges">
+        <span class="portal-week-badge portal-week-badge--ok">${total} دوره</span>
+      </span>
+      <span class="portal-tile__cta">مشاهدهٔ سابقه
+        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+      </span>
+    </button>
+  </div>`;
+};
+
 // ============================================================
 // ۵) «پایان دوره» — فهرست دوره‌های بسته‌شده (✅ ۱۳.۱۹)
 // ------------------------------------------------------------
@@ -876,6 +906,9 @@ export const portalViewsMixin = {
       dictionaries: {},
     };
     this.extra.soon = { loaded: true, loading: false };
+    // ✅ ۱۴.۱۸ — صفحهٔ «جوجه‌ریزی» کاشی‌محور است: landing (گلهٔ جدید/سابقه)
+    //  یا history (فهرست فعلی دوره‌ها با دکمهٔ برگشت).
+    this.placementsMode = "landing";
     // ✅ ۱۴.۲۰ — حالت پیمایش «مدیریت هفتگی»: کاشی گله ← کاشی سالن ← هفته‌ها
     //  flockKey خالی = سطح گله‌ها؛ placementId صفر = سطح سالن‌های همان گله.
     this.weekDrill = { flockKey: "", placementId: 0 };
@@ -977,6 +1010,32 @@ export const portalViewsMixin = {
     bindFarmActions(this.el(VIEW_TABS.units.bodyId));
     bindFarmActions(this.el(VIEW_TABS.halls.bodyId));
     bindFarmActions(this.el(VIEW_TABS.placements.bodyId));
+
+    // ✅ ۱۴.۱۸ — کاشی‌های صفحهٔ «جوجه‌ریزی» (گلهٔ جدید / سابقه / برگشت)
+    const placementsBody = this.el(VIEW_TABS.placements.bodyId);
+    if (placementsBody) {
+      placementsBody.addEventListener("click", (event) => {
+        const tile = event.target.closest("[data-placements-tile]");
+        if (!tile) return null;
+        const action = String(tile.getAttribute("data-placements-tile") || "");
+        if (action === "back") {
+          this.placementsMode = "landing";
+          return this.renderPlacements();
+        }
+        if (action === "history") {
+          this.placementsMode = "history";
+          return this.renderPlacements();
+        }
+        if (action === "new") {
+          this.placementsMode = "history";
+          this.renderPlacements();
+          return this.openRequestForm("placement_create", "", {
+            panel: "placements",
+          });
+        }
+        return null;
+      });
+    }
     // ✅ دکمه‌های «ثبت/ویرایش هفته» در خط زمانی مدیریت هفتگی
     bindFarmActions(this.el("portalWeeksList"));
   },
@@ -1512,13 +1571,27 @@ export const portalViewsMixin = {
     const state = this.extra.placements;
     const body = this.el(VIEW_TABS.placements.bodyId);
     if (!state || !body) return;
-    body.innerHTML = renderPlacementsView({
-      placements: state.placements,
-      detail: state.detail,
-      dictionaries: state.dictionaries,
-      // ✅ ۱۴.۶ — گیت نوشتن همان کلید «ثبت درخواست» پورتال
-      canWrite: this.unitsCanWrite(),
-    });
+
+    // ✅ ۱۴.۱۸ — سطح ۱: دو کاشی «گلهٔ جدید» و «سابقهٔ جوجه‌ریزی»
+    if (this.placementsMode !== "history") {
+      body.innerHTML = renderPlacementsLanding({
+        canWrite: this.unitsCanWrite(),
+        count: (state.placements || []).length,
+      });
+      return;
+    }
+
+    body.innerHTML = `<button type="button" class="portal-tile__back" data-placements-tile="back"
+        aria-label="بازگشت به کاشی‌های جوجه‌ریزی">
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        <span>جوجه‌ریزی</span>
+      </button>${renderPlacementsView({
+        placements: state.placements,
+        detail: state.detail,
+        dictionaries: state.dictionaries,
+        // ✅ ۱۴.۶ — گیت نوشتن همان کلید «ثبت درخواست» پورتال
+        canWrite: this.unitsCanWrite(),
+      })}`;
     // ✅ ۱۳.۲۱ — جدول جزئیات دوره در موبایل کارت می‌شود (بدون اسکرول افقی)
     decorateTables(body);
   },
@@ -1528,6 +1601,8 @@ export const portalViewsMixin = {
     const state = this.extra.placements;
     const id = String(rawId ?? "").trim();
     if (!state || !id) return null;
+    // ✅ ۱۴.۱۸ — دیدن جزئیات یعنی کاربر در «سابقه» است (نه کاشی‌های اولیه)
+    this.placementsMode = "history";
     const placement = state.placements.find((row) => String(row.id) === id);
     if (!placement) return null;
     if (state.detail && String((state.detail.placement || {}).id) === id) {
