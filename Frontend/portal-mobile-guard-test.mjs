@@ -80,10 +80,12 @@ check(
 );
 
 check(
-  "۱۴.۷ · هدر باریک‌تر شد (۵۲px) و هدر/نوبار position:fixed نیستند",
+  "۱۴.۲۱ · هدر باریک‌تر (۵۲px) و App Bar بدون position:fixed؛ نوبار پایین فیکس",
   /\.portal-appbar \{[\s\S]{0,400}?min-height: 52px;/.test(APP_CSS) &&
     !/\.portal-appbar \{[^}]*position: fixed/.test(APP_CSS) &&
-    !/\.portal-bottomnav \{[^}]*position: fixed/.test(APP_CSS),
+    // ✅ ۱۴.۲۱ — نوبار پایین عمداً fixed است (فضای سفید اول رندر و نشست viewport)
+    /\.portal-bottomnav \{[\s\S]{0,600}?position: fixed;/.test(APP_CSS) &&
+    /\.portal-bottomnav \{[\s\S]{0,600}?inset-inline: 0;/.test(APP_CSS),
 );
 
 // ============================================================

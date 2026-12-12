@@ -172,7 +172,10 @@ body[data-layout="app"] #portalDenied.portal-page {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   /* ✅ ۱۴.۷ — پدینگ کمتر + فاصلهٔ لبهٔ پایین هم‌رنگ نوبار */
-  padding: 10px 10px calc(14px + env(safe-area-inset-bottom));
+  /* ✅ ۱۴.۲۱ — نوبار پایین fixed است ⇒ محتوا با همان ارتفاع + safe-area
+     پدینگ می‌گیرد تا آخرین کارت هرگز زیر نوار نرود. */
+  padding: 10px 10px
+    calc(var(--portal-nav-h, 62px) + 12px + env(safe-area-inset-bottom));
   /* ✅ ۱۴.۷ — با فوکوس روی فیلد/اسکرول به لنگر، آخرین ردیف زیر
      نوبار پایین پنهان نشود */
   scroll-padding-bottom: calc(var(--portal-nav-h) + 10px);
@@ -186,7 +189,13 @@ body[data-layout="app"] #portalDenied.portal-page {
 
 /* ===== ۵) Bottom Navigation ===== */
 .portal-bottomnav {
-  position: relative;
+  /* ✅ ۱۴.۲۱ — نوار پایین همیشه فیکس است: پیش‌تر relative بود و در
+     اولین رندر موبایل (نشستِ viewport) فضای سفید زیرش می‌ماند و با
+     جابه‌جایی بین آیتم‌ها درست می‌شد. حالا از جریان گرید خارج است و
+     محتوا با پدینگ پایین هم‌اندازهٔ آن، زیرش اسکرول می‌شود. */
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
   z-index: 1000;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

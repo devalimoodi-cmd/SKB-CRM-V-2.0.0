@@ -1,0 +1,108 @@
+/* ============================================================
+   ✅ ۱۴.۲۱ — لعاب دکمه‌ها، فرم‌ها و کارت هفته (پورتال مشتری)
+   ------------------------------------------------------------
+   • دکمهٔ اصلی گرادیانی + سایهٔ رنگی؛ تب نوع فعال گرادیانی.
+   • بخش‌های فرم نوار رنگی سمت راست + پس‌زمینهٔ نرم.
+   • جعبهٔ خطا با نوار قرمز؛ کارت هفته و برچسب‌ها رنگی‌تر.
+   🔒 فقط ظاهر؛ هیچ رفتار/انتخاب‌گری در CSS نیست.
+   ============================================================ */
+.portal-btn--primary {
+  background-image: linear-gradient(135deg, var(--primary), var(--info));
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(44, 122, 110, 0.25);
+  font-weight: 700;
+}
+
+.portal-btn--primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 20px rgba(44, 122, 110, 0.32);
+}
+
+.portal-btn--primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(44, 122, 110, 0.3);
+}
+
+.portal-farm__actions .portal-btn {
+  min-height: 46px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.portal-farm__type {
+  border-radius: 999px;
+}
+
+.portal-farm__type.is-active {
+  background-image: linear-gradient(135deg, var(--primary), var(--info));
+  color: var(--bg-surface);
+  border-color: transparent;
+}
+
+.portal-form__section {
+  border-inline-start: 4px solid var(--primary);
+  background-image: linear-gradient(
+    180deg,
+    rgba(44, 122, 110, 0.06),
+    rgba(44, 122, 110, 0)
+  );
+}
+
+.portal-form__section--create {
+  border-inline-start-color: var(--primary);
+}
+
+.portal-form__section--edit {
+  border-inline-start-color: var(--info);
+}
+
+.portal-form__section--warn {
+  border-inline-start-color: var(--warning);
+}
+
+.portal-form__legend i {
+  color: var(--primary);
+}
+
+.portal-farm__error {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border-inline-start: 4px solid var(--danger);
+  background: rgba(220, 38, 38, 0.05);
+}
+
+.portal-farm__field input::placeholder,
+.portal-farm__field textarea::placeholder {
+  color: var(--text-gray);
+}
+
+/* کارت جزئیات هفته: قاب نرم + ردیف‌های رنگی */
+.portal-week-detail {
+  padding: 10px;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  background: var(--bg-surface-2);
+}
+
+.portal-week-detail__kv li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--border-light);
+}
+
+.portal-week-detail__tag {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--info);
+}
+
+.portal-week-alert {
+  border-inline-start: 4px solid var(--warning);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-btn--primary {
+    transition: none;
+  }
+}

@@ -227,6 +227,32 @@ export const PLACEMENT_WEEK_KEYS = [
 //  🔒 فقط نمایش؛ دکمه‌های «ثبت/ویرایش» همان `data-farm-action` +
 //     `data-farm-hall` را دارند که فرم‌های موجود ۱۳.۲۱ می‌خوانند.
 // ============================================================
+const TILE_TONES = ["a", "b", "c", "d", "e"];
+
+// ✅ ۱۴.۲۱ — کاشی هر واحد (پرش به همان واحد در فهرست پایین)
+export const renderUnitTiles = (units = []) => {
+  const rows = Array.isArray(units) ? units : [];
+  if (!rows.length) return "";
+  return `<div class="portal-tile-grid" role="list" data-unit-tiles>${rows
+    .map(
+      (unit, index) => `<button type="button" class="portal-tile portal-tile--unit portal-tile--tone-${
+        TILE_TONES[index % TILE_TONES.length]
+      }" data-unit-jump="${escapeHtml(unit.id)}">
+        <span class="portal-tile__icon"><i class="fas fa-warehouse" aria-hidden="true"></i></span>
+        <span class="portal-tile__title">${escapeHtml(
+          unit.unit_name || `واحد ${unit.id}`,
+        )}</span>
+        <span class="portal-tile__meta">${
+          unit.address ? escapeHtml(unit.address) : "آدرس ثبت نشده"
+        }</span>
+        <span class="portal-tile__cta">مشاهدهٔ سالن‌ها
+          <i class="fas fa-chevron-left" aria-hidden="true"></i>
+        </span>
+      </button>`,
+    )
+    .join("")}</div>`;
+};
+
 const HALL_DRILL_SECTIONS = [
   {
     action: "hall_physical_save",
@@ -263,9 +289,11 @@ export const renderHallTiles = (halls = [], { canWrite = false } = {}) => {
       : Number(hall.details_count);
   return `<div class="portal-tile-grid" role="list" data-hall-tiles>${
     rows
-      .map((hall) => {
+      .map((hall, index) => {
         const count = done(hall);
-        return `<button type="button" class="portal-tile portal-tile--hall"
+        return `<button type="button" class="portal-tile portal-tile--hall portal-tile--tone-${
+          TILE_TONES[index % TILE_TONES.length]
+        }"
           data-hall-drill="${escapeHtml(hall.id)}">
           <span class="portal-tile__icon"><i class="fas fa-door-open" aria-hidden="true"></i></span>
           <span class="portal-tile__title">${escapeHtml(
@@ -407,7 +435,7 @@ export const renderUnitsView = (units, options = {}) => {
     })
     .join("");
 
-  return `${toolbar}<div class="portal-acc__stack" data-view-units>${blocks}</div>`;
+  return `${toolbar}${renderUnitTiles(units)}<div class="portal-acc__stack" data-view-units>${blocks}</div>`;
 };
 
 // ============================================================
@@ -704,7 +732,7 @@ export const renderPlacementsLanding = ({ canWrite = false, count = 0 } = {}) =>
   return `<div class="portal-tile-grid" role="list" data-placements-landing>
     ${
       canWrite
-        ? `<button type="button" class="portal-tile portal-tile--flock" data-placements-tile="new">
+        ? `<button type="button" class="portal-tile portal-tile--flock portal-tile--tone-a" data-placements-tile="new">
             <span class="portal-tile__icon"><i class="fas fa-plus" aria-hidden="true"></i></span>
             <span class="portal-tile__title">گلهٔ جدید</span>
             <span class="portal-tile__meta">ثبت جوجه‌ریزی برای یک سالن</span>
@@ -714,7 +742,7 @@ export const renderPlacementsLanding = ({ canWrite = false, count = 0 } = {}) =>
           </button>`
         : ""
     }
-    <button type="button" class="portal-tile portal-tile--hall" data-placements-tile="history">
+    <button type="button" class="portal-tile portal-tile--hall portal-tile--tone-c" data-placements-tile="history">
       <span class="portal-tile__icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span>
       <span class="portal-tile__title">سابقهٔ جوجه‌ریزی</span>
       <span class="portal-tile__meta">دوره‌ها، هفته‌ها و اطلاعات پایان دوره هر گله</span>
@@ -1140,6 +1168,23 @@ export const portalViewsMixin = {
     const unitsBody = this.el(VIEW_TABS.units.bodyId);
     if (unitsBody) {
       unitsBody.addEventListener("click", (event) => {
+        // ✅ ۱۴.۲۱ — کاشی واحد ⇒ پرش/باز کردن همان آکاردئون
+        const unitTile = event.target.closest("[data-unit-jump]");
+        if (unitTile) {
+          const id = String(unitTile.getAttribute("data-unit-jump") || "").trim();
+          const node =
+            typeof document !== "undefined" && document.getElementById
+              ? document.getElementById(`unit-${id}`)
+              : null;
+          if (node) {
+            if ("open" in node) node.open = true;
+            if (typeof node.scrollIntoView === "function") {
+              node.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+          return null;
+        }
+
         if (event.target.closest("[data-hall-drill-back]")) {
           this.hallDrill = { hallId: "", hall: null };
           return this.renderUnitsFromCache();

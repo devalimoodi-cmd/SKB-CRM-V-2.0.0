@@ -135,6 +135,58 @@
   font-weight: 700;
 }
 
+/* ============================================================
+   ✅ ۱۴.۲۱ — پالت رنگی کاشی‌ها (هر گله/سالن/بخش یک تُن)
+   • فقط توکن‌های رنگ؛ هیچ رفتاری در CSS نیست.
+   ============================================================ */
+.portal-tile--tone-a { --tile-accent: var(--primary); --tile-soft: rgba(44, 122, 110, 0.14); }
+.portal-tile--tone-b { --tile-accent: var(--warning); --tile-soft: rgba(217, 119, 6, 0.14); }
+.portal-tile--tone-c { --tile-accent: var(--info); --tile-soft: rgba(59, 130, 246, 0.14); }
+.portal-tile--tone-d { --tile-accent: var(--success); --tile-soft: rgba(16, 185, 129, 0.14); }
+.portal-tile--tone-e { --tile-accent: var(--danger); --tile-soft: rgba(220, 38, 38, 0.14); }
+
+.portal-tile[class*="portal-tile--tone-"] {
+  border-top: 3px solid var(--tile-accent, var(--border-light, #e2e8f0));
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0)
+  );
+}
+
+.portal-tile[class*="portal-tile--tone-"] .portal-tile__icon {
+  background: var(--tile-soft, rgba(44, 122, 110, 0.12));
+  color: var(--tile-accent, var(--primary, #2c7a6e));
+}
+
+.portal-tile[class*="portal-tile--tone-"] .portal-tile__cta {
+  color: var(--tile-accent, var(--primary, #2c7a6e));
+}
+
+.portal-tile[class*="portal-tile--tone-"]:hover {
+  border-color: var(--tile-accent, var(--primary, #2c7a6e));
+}
+
+/* کارت هفته: نوار رنگی بر اساس وضعیت ثبت */
+.portal-week-card[data-week-status="recorded"] {
+  border-inline-start: 4px solid var(--success);
+}
+.portal-week-card[data-week-status="partial"] {
+  border-inline-start: 4px solid var(--warning);
+}
+.portal-week-card[data-week-status="current"] {
+  border-inline-start: 4px solid var(--primary);
+}
+.portal-week-card[data-week-status="missing"] {
+  border-inline-start: 4px solid var(--border-light);
+}
+
+/* نوار نوبار: آیکون آیتم فعال کمی برجسته‌تر */
+.portal-bottomnav__item.is-active i,
+.portal-bottomnav__item[aria-current="page"] i {
+  transform: translateY(-1px) scale(1.08);
+}
+
 @media (max-width: 480px) {
   .portal-tile-grid {
     grid-template-columns: 1fr;
@@ -142,7 +194,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portal-tile {
+  .portal-tile,
+  .portal-bottomnav__item i {
     transition: none;
+    transform: none;
   }
 }

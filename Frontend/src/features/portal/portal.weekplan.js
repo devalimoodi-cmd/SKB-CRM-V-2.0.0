@@ -110,9 +110,12 @@ const weekCard = (week, placement, canWrite) => {
   </li>`;
 };
 
+const TILE_TONES = ["a", "b", "c", "d", "e"];
+const tileTone = (index) => TILE_TONES[Math.abs(Number(index) || 0) % TILE_TONES.length];
+
 // ✅ ۱۴.۲۰ — کاشی گله (سطح ۱): شماره، تاریخ، سالن‌ها و «x از y هفته»
-const flockTile = (group, hallCount, recorded, total) =>
-  `<button type="button" class="portal-tile portal-tile--flock${
+const flockTile = (group, hallCount, recorded, total, tone = "a") =>
+  `<button type="button" class="portal-tile portal-tile--flock portal-tile--tone-${tone}${
     group.isEnded ? " portal-tile--muted" : ""
   }" data-week-drill-flock="${escapeHtml(group.key)}"${
     group.isEnded ? ' data-week-flock-ended="true"' : ""
@@ -139,8 +142,8 @@ const flockTile = (group, hallCount, recorded, total) =>
   </button>`;
 
 // ✅ ۱۴.۲۰ — کاشی سالن (سطح ۲): نام، تاریخ جوجه‌ریزی و تعداد هفته
-const hallTile = (row, name, recorded, total) =>
-  `<button type="button" class="portal-tile portal-tile--hall" data-week-drill-hall="${escapeHtml(
+const hallTile = (row, name, recorded, total, tone = "a") =>
+  `<button type="button" class="portal-tile portal-tile--hall portal-tile--tone-${tone}" data-week-drill-hall="${escapeHtml(
     row.placement.id,
   )}">
     <span class="portal-tile__icon"><i class="fas fa-door-open" aria-hidden="true"></i></span>
@@ -324,13 +327,13 @@ export const renderWeekPlan = (
   // ---------- سطح ۱: کاشی گله‌ها ----------
   if (!group) {
     const tiles = groups
-      .map((row) => {
+      .map((row, index) => {
         const total = row.plans.reduce((sum, item) => sum + item.plan.length, 0);
         const recorded = row.plans.reduce(
           (sum, item) => sum + item.plan.filter((week) => week.recorded).length,
           0,
         );
-        return flockTile(row, row.plans.length, recorded, total);
+        return flockTile(row, row.plans.length, recorded, total, tileTone(index));
       })
       .join("");
     return `<div class="portal-week-plan" data-week-plan data-week-level="flocks">
@@ -361,12 +364,13 @@ export const renderWeekPlan = (
   );
   if (!selected) {
     const tiles = group.plans
-      .map((item) =>
+      .map((item, index) =>
         hallTile(
           item,
           hallNameOf(item.placement, hallById),
           item.plan.filter((week) => week.recorded).length,
           item.plan.length,
+          tileTone(index),
         ),
       )
       .join("");
