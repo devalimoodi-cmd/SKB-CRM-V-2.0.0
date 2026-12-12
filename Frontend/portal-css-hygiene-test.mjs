@@ -44,7 +44,7 @@ const CSS_BUDGET = {
   // ✅ ۱۴.۲۰ — سیستم کاشی (گله ← سالن ← هفته‌ها)
   "portal.tiles.css": { bytes: 6_500, important: 0 },
   // ✅ ۱۴.۲۱ — لعاب دکمه‌ها/فرم/کارت هفته
-  "portal.forms.css": { bytes: 5_000, important: 0 },
+  "portal.forms.css": { bytes: 8_000, important: 0 },
 };
 
 // کلاس‌هایی که با ۱۴.۷ (حذف «درخواست‌های من»)، ۱۴.۹ (چیپ‌ها) و

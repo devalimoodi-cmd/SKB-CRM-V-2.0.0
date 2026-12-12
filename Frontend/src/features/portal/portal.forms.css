@@ -174,3 +174,103 @@
   border: 1px solid var(--border-light);
   border-radius: 10px;
 }
+
+/* ============================================================
+   ✅ ۱۴.۲۳ — تُن رنگی همهٔ بخش‌های فرم + کنترل‌های رنگی
+   (فرم ثبت هفته/واحد/سالن دیگر بی‌روح نیست)
+   ============================================================ */
+.portal-form__section--info {
+  border-inline-start-color: var(--info);
+  background-image: linear-gradient(
+    180deg,
+    rgba(59, 130, 246, 0.06),
+    rgba(59, 130, 246, 0)
+  );
+}
+
+.portal-form__section--edit {
+  background-image: linear-gradient(
+    180deg,
+    rgba(59, 130, 246, 0.05),
+    rgba(59, 130, 246, 0)
+  );
+}
+
+.portal-form__section--warn {
+  background-image: linear-gradient(
+    180deg,
+    rgba(217, 119, 6, 0.06),
+    rgba(217, 119, 6, 0)
+  );
+}
+
+.portal-form__section--create {
+  background-image: linear-gradient(
+    180deg,
+    rgba(44, 122, 110, 0.07),
+    rgba(44, 122, 110, 0)
+  );
+}
+
+.portal-form__section--muted {
+  border-inline-start-color: var(--border-light);
+}
+
+.portal-form__section--info .portal-form__legend i,
+.portal-form__section--edit .portal-form__legend i {
+  color: var(--info);
+}
+
+.portal-form__section--warn .portal-form__legend i {
+  color: var(--warning);
+}
+
+.portal-form__section--create .portal-form__legend i {
+  color: var(--primary);
+}
+
+/* چک‌باکس/رادیو: رنگ برند + هدف لمسی */
+.portal-farm__field input[type="checkbox"],
+.portal-farm__field input[type="radio"],
+.portal-form__grid input[type="checkbox"],
+.portal-form__grid input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.portal-farm__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  cursor: pointer;
+  background: rgba(44, 122, 110, 0.05);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+}
+
+.portal-farm__radio {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+}
+
+.portal-farm__radio-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.portal-farm__radio-item:hover {
+  background: rgba(44, 122, 110, 0.08);
+}
+
