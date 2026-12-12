@@ -385,3 +385,13 @@ html[data-loader="logo"] .skb-loader--logo {
     height: 80px;
   }
 }
+
+/* 14.22 - splash version line */
+.skb-loader-version {
+  margin-top: 10px;
+  padding: 4px 12px;
+  font-size: 0.72rem;
+  color: var(--text-gray, #64748b);
+  background: rgba(44, 122, 110, 0.12);
+  border-radius: 999px;
+}

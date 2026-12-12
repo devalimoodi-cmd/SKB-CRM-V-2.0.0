@@ -93,6 +93,54 @@ const initOne = (input) => {
 // ریشه می‌تواند document یا یک گرهٔ تازه‌رندرشده باشد
 export const initPortalDatepickers = (root = null) => {
   if (typeof document === "undefined") return 0;
+
+  // ✅ ۱۴.۲۲ — دکمهٔ «بستن» داخل تقویم (بدون تغییر کتابخانه)
+  if (!document.__portalDateCloseBound) {
+    document.__portalDateCloseBound = true;
+
+    document.addEventListener("focusin", (event) => {
+      const input =
+        event.target && event.target.closest
+          ? event.target.closest("input[data-portal-date]")
+          : null;
+      if (!input) return;
+      input.setAttribute("data-portal-date-open", "1");
+      if (typeof window !== "undefined" && window.setTimeout) {
+        window.setTimeout(() => {
+          document.querySelectorAll(".datepicker-plot-area").forEach((area) => {
+            if (!area || area.querySelector("[data-portal-date-close]")) return;
+            if (area.offsetParent === null && area.style.display === "none") return;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "portal-date-close";
+            btn.setAttribute("data-portal-date-close", "");
+            btn.setAttribute("aria-label", "بستن تقویم");
+            btn.textContent = "× بستن تقویم";
+            area.appendChild(btn);
+          });
+        }, 0);
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest || !event.target.closest("[data-portal-date-close]")) {
+        return;
+      }
+      const area = event.target.closest(".datepicker-plot-area");
+      const input = document.querySelector('input[data-portal-date][data-portal-date-open="1"]');
+      if (input && typeof window !== "undefined" && window.$) {
+        try {
+          window.$(input).persianDatepicker("hide");
+        } catch {
+          /* fail-soft */
+        }
+        input.blur();
+        input.removeAttribute("data-portal-date-open");
+      }
+      if (area) area.style.display = "none";
+    });
+  }
+
   const scope = root && typeof root.querySelectorAll === "function" ? root : document;
   const nodes = Array.from(scope.querySelectorAll("input[data-portal-date]"));
   if (scope.matches && scope.matches("input[data-portal-date]")) nodes.unshift(scope);

@@ -221,6 +221,10 @@ const numberAttrs = (field) => {
   const parts = [` step="${step}"`];
   if (field.min !== undefined) parts.push(` min="${field.min}"`);
   if (field.max !== undefined) parts.push(` max="${field.max}"`);
+  // ✅ ۱۴.۲۲ — سقف تعداد ارقام ورودی (برش در bindFarm :: input)
+  if (field.max !== undefined && Number.isFinite(Number(field.max))) {
+    parts.push(` data-max-digits="${String(Number(field.max)).length}"`);
+  }
   return parts.join("");
 };
 

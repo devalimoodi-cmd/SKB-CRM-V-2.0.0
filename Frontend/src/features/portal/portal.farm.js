@@ -479,6 +479,15 @@ export const portalFarmMixin = {
 
       if (!target.id) return;
       const key = String(target.id).replace("farmField_", "");
+
+      // ✅ ۱۴.۲۲ — سقف تعداد ارقام (فیلدهای عددی): ورودی اضافه برش می‌خورد
+      if (target.getAttribute && target.getAttribute("data-max-digits")) {
+        const maxDigits = Number(target.getAttribute("data-max-digits")) || 0;
+        const digits = String(target.value || "").replace(/[^\d]/g, "");
+        if (maxDigits > 0 && digits.length > maxDigits) {
+          target.value = digits.slice(0, maxDigits);
+        }
+      }
       if (key === "length" || key === "width") this.syncFarmArea();
       if (key === "daily_feed_intake" || key === "weekly_feed_intake") {
         this.syncFarmFeedPair(key);

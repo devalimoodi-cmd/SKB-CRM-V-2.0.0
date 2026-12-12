@@ -159,3 +159,18 @@
   }
 }
 
+
+/* 14.22 - datepicker close button */
+.portal-date-close {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--primary);
+  cursor: pointer;
+  background: rgba(44, 122, 110, 0.1);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+}

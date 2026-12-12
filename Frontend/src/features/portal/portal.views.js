@@ -344,6 +344,31 @@ export const renderHallCard = (
         hall.unit_name ? `واحد: ${escapeHtml(hall.unit_name)}` : ""
       }${count === null ? "" : ` · ${count} از ۴ بخش ثبت‌شده`}</span>
     </div>
+    ${
+      detail
+        ? `<div class="portal-views__table-wrap">
+            <table class="portal-table" data-hall-detail-table>
+              <tbody>${HALL_DRILL_SECTIONS.map((section) => {
+                const data = (detail.details || {})[section.key];
+                if (!data) return "";
+                const rows = hallSectionKeys(section.key)
+                  .map(
+                    (key) =>
+                      `<tr><th scope="row">${escapeHtml(labelFor(key))}</th><td>${valueOf(
+                        key,
+                        data[key],
+                        dictionaries,
+                      )}</td></tr>`,
+                  )
+                  .join("");
+                return `<tr><th scope="row" colspan="2">${escapeHtml(
+                  section.label,
+                )}</th></tr>${rows}`;
+              }).join("")}</tbody>
+            </table>
+          </div>`
+        : ""
+    }
     <div class="portal-tile-grid" role="list">
       ${HALL_DRILL_SECTIONS.map((section) => {
         const record =
@@ -1070,8 +1095,9 @@ export const portalViewsMixin = {
       dictionaries: {},
     };
     this.extra.soon = { loaded: true, loading: false };
-    // ✅ ۱۴.۱۹ — شناسنامهٔ سالن داخل پنل «واحدها»
-    this.hallDrill = { hallId: "", hall: null };
+    // ✅ ۱۴.۲۲ — شناسنامهٔ سالن + نمایش سالن‌های یک واحد در همان سطح
+    this.hallDrill = { hallId: "", hall: null, detail: null };
+    this.unitDrill = { unitId: "" };
     // ✅ ۱۴.۱۸ — صفحهٔ «جوجه‌ریزی» کاشی‌محور است: landing (گلهٔ جدید/سابقه)
     //  یا history (فهرست فعلی دوره‌ها با دکمهٔ برگشت).
     this.placementsMode = "landing";
@@ -1179,21 +1205,19 @@ export const portalViewsMixin = {
     const unitsBody = this.el(VIEW_TABS.units.bodyId);
     if (unitsBody) {
       unitsBody.addEventListener("click", (event) => {
-        // ✅ ۱۴.۲۱ — کاشی واحد ⇒ پرش/باز کردن همان آکاردئون
+        // ✅ ۱۴.۲۲ — کاشی واحد ⇒ سالن‌های همان واحد (با برگشت)
         const unitTile = event.target.closest("[data-unit-jump]");
         if (unitTile) {
-          const id = String(unitTile.getAttribute("data-unit-jump") || "").trim();
-          const node =
-            typeof document !== "undefined" && document.getElementById
-              ? document.getElementById(`unit-${id}`)
-              : null;
-          if (node) {
-            if ("open" in node) node.open = true;
-            if (typeof node.scrollIntoView === "function") {
-              node.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
-          }
-          return null;
+          this.unitDrill = {
+            unitId: String(unitTile.getAttribute("data-unit-jump") || "").trim(),
+          };
+          this.hallDrill = { hallId: "", hall: null, detail: null };
+          return this.renderUnitsFromCache();
+        }
+
+        if (event.target.closest("[data-unit-drill-back]")) {
+          this.unitDrill = { unitId: "" };
+          return this.renderUnitsFromCache();
         }
 
         if (event.target.closest("[data-hall-drill-back]")) {
@@ -1212,8 +1236,12 @@ export const portalViewsMixin = {
         this.hallDrill = {
           hallId: id,
           hall: { ...hall, unit_name: unit ? unit.unit_name || "" : "" },
+          detail: null,
         };
-        return this.renderUnitsFromCache();
+        this.renderUnitsFromCache();
+        // ✅ ۱۴.۲۲ — جزئیات خواندنی هر ۴ بخش (تنبل، یک‌بار برای هر سالن)
+        this.loadHallDrillDetail(id);
+        return null;
       });
     }
     bindFarmActions(this.el(VIEW_TABS.halls.bodyId));
@@ -1579,12 +1607,43 @@ export const portalViewsMixin = {
     const body = this.el(VIEW_TABS.units.bodyId);
     if (!body) return;
 
-    // ✅ ۱۴.۱۹ — «شناسنامهٔ سالن»: با ضربه روی کاشی سالن، کارت همان سالن
-    //  با چهار بخش و دکمهٔ برگشت نمایش داده می‌شود.
+    // ✅ ۱۴.۱۹/۱۴.۲۲ — «شناسنامهٔ سالن»: کارت همان سالن با جزئیات و ۴ بخش
     if (this.hallDrill && this.hallDrill.hallId) {
       body.innerHTML = renderHallCard(this.hallDrill.hall || {}, {
         canWrite: this.unitsCanWrite(),
+        detail: this.hallDrill.detail || null,
+        dictionaries: (this.unitsCache || {}).dictionaries || {},
       });
+      return;
+    }
+
+    // ✅ ۱۴.۲۲ — کاشی واحد ⇒ سالن‌های همان واحد همان‌جا + برگشت
+    if (this.unitDrill && this.unitDrill.unitId) {
+      const cache = this.unitsCache || {};
+      const id = this.unitDrill.unitId;
+      const unit = (cache.units || []).find((row) => String(row.id) === id);
+      const halls = (cache.halls || []).filter(
+        (hall) => String(hall.unit_id) === id,
+      );
+      body.innerHTML = `<button type="button" class="portal-tile__back" data-unit-drill-back
+          aria-label="بازگشت به کاشی واحدها">
+          <i class="fas fa-arrow-right" aria-hidden="true"></i><span>واحدها</span>
+        </button>
+        <div class="portal-week-plan__head">
+          <span class="portal-week-plan__title">
+            <i class="fas fa-warehouse" aria-hidden="true"></i>
+            ${escapeHtml((unit && (unit.unit_name || unit.name)) || "واحد")}
+          </span>
+          <span class="portal-week-plan__hint">${halls.length} سالن · روی کاشی سالن بزنید</span>
+        </div>
+        ${
+          halls.length
+            ? renderHallTiles(halls, { canWrite: this.unitsCanWrite() })
+            : `<div class="portal-views__empty">
+                <i class="fas fa-door-open" aria-hidden="true"></i>
+                برای این واحد هنوز سالنی ثبت نشده است؛ با دکمهٔ «ثبت سالن» درخواست بفرستید.
+              </div>`
+        }`;
       return;
     }
 
@@ -1594,6 +1653,26 @@ export const portalViewsMixin = {
       canWrite: this.unitsCanWrite(),
     });
     decorateTables(body);
+  },
+
+  // ✅ ۱۴.۲۲ — جزئیات خواندنی شناسنامه: یک‌بار برای هر سالن (کش)
+  async loadHallDrillDetail(rawId) {
+    const id = String(rawId || "").trim();
+    if (!id) return null;
+    const current = this.hallDrill || {};
+    if (current.detail && String((current.hall || {}).id) === id) {
+      return current.detail;
+    }
+    try {
+      const data = payloadDataOf(await portalApi.getFarmHallDetails(id));
+      if (this.hallDrill && String(this.hallDrill.hallId) === id) {
+        this.hallDrill = { ...this.hallDrill, detail: data || null };
+        this.renderUnitsFromCache();
+      }
+      return data || null;
+    } catch (error) {
+      return null;
+    }
   },
 
   // ✅ ۱۴.۱۹ — رندر دوبارهٔ پنل واحدها از همان کش (بدون درخواست تازه)
