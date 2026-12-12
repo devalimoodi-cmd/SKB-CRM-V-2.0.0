@@ -50,6 +50,7 @@
     "test:portal:boot": "node portal-boot-guard-test.mjs",
     "test:portal:farm-render": "node portal-farm-render-test.mjs",
     "test:portal:hatchery-tiles": "node portal-hatchery-tiles-test.mjs",
+    "test:portal:hall-tiles": "node portal-hall-tiles-test.mjs",
     "test:registration": "node registration-guard-test.mjs",
     "test:api-base": "node api-base-test.mjs",
     "test:pwa": "node pwa-install-test.mjs",

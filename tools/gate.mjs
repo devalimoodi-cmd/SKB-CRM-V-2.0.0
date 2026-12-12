@@ -101,6 +101,8 @@ const STEPS = [
   'test:portal:farm-render',
   // ✅ ۱۴.۱۸ — کاشی‌های «جوجه‌ریزی»: گلهٔ جدید + سابقه + برگشت
   'test:portal:hatchery-tiles',
+  // ✅ ۱۴.۱۹ — کاشی سالن‌ها + شناسنامهٔ سالن (۴ بخش) + برگشت
+  'test:portal:hall-tiles',
   'test:registration',
   'test:api-base',
   'test:pwa',

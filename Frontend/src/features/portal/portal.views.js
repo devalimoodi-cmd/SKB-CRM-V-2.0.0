@@ -28,6 +28,7 @@ import {
   renderFlockList,
   renderWeekList,
   renderHygieneView,
+  jalaliDate,
 } from "./portal.renderer.js";
 // ✅ فهرست/برچسب فیلدهای هر بخش سالن از همان مشخصات فرم ۱۳.۱۶ می‌آید
 //    (یک منبع؛ هیچ فهرست ستون دومی در این فایل ساخته نمی‌شود)
@@ -220,6 +221,130 @@ export const PLACEMENT_WEEK_KEYS = [
 //  ⚠️ هیچ دادهٔ تازه‌ای ساخته نمی‌شود: همین فیلدهای options.
 // ============================================================
 
+// ============================================================
+// ✅ ۱۴.۱۹ — کاشی سالن‌ها + «شناسنامهٔ سالن» (۴ بخش)
+// ------------------------------------------------------------
+//  🔒 فقط نمایش؛ دکمه‌های «ثبت/ویرایش» همان `data-farm-action` +
+//     `data-farm-hall` را دارند که فرم‌های موجود ۱۳.۲۱ می‌خوانند.
+// ============================================================
+const HALL_DRILL_SECTIONS = [
+  {
+    action: "hall_physical_save",
+    label: "اطلاعات فیزیکی",
+    icon: "fa-ruler-combined",
+    key: "physical",
+  },
+  {
+    action: "hall_system_save",
+    label: "سیستم‌ها",
+    icon: "fa-fan",
+    key: "system",
+  },
+  {
+    action: "hall_water_feed_save",
+    label: "آب‌خوری و دان‌خوری",
+    icon: "fa-droplet",
+    key: "water_feed",
+  },
+  {
+    action: "hall_hygiene_save",
+    label: "بهداشت و ضدعفونی",
+    icon: "fa-pump-medical",
+    key: "hygiene",
+  },
+];
+
+export const renderHallTiles = (halls = [], { canWrite = false } = {}) => {
+  const rows = Array.isArray(halls) ? halls : [];
+  if (!rows.length) return "";
+  const done = (hall) =>
+    hall.details_count === undefined || hall.details_count === null
+      ? null
+      : Number(hall.details_count);
+  return `<div class="portal-tile-grid" role="list" data-hall-tiles>${
+    rows
+      .map((hall) => {
+        const count = done(hall);
+        return `<button type="button" class="portal-tile portal-tile--hall"
+          data-hall-drill="${escapeHtml(hall.id)}">
+          <span class="portal-tile__icon"><i class="fas fa-door-open" aria-hidden="true"></i></span>
+          <span class="portal-tile__title">${escapeHtml(
+            hall.hall_name || `سالن ${hall.id}`,
+          )}</span>
+          <span class="portal-tile__meta">${
+            hall.nominal_capacity
+              ? `ظرفیت اسمی: ${valueOf("nominal_capacity", hall.nominal_capacity)}`
+              : "ظرفیت ثبت نشده"
+          }</span>
+          <span class="portal-tile__badges">
+            ${
+              count === null
+                ? ""
+                : `<span class="portal-week-badge portal-week-badge--${
+                    count >= 4 ? "ok" : count > 0 ? "warn" : "muted"
+                  }">${count} از ۴ بخش</span>`
+            }
+          </span>
+          <span class="portal-tile__cta">${
+            canWrite ? "شناسنامهٔ سالن" : "مشاهدهٔ شناسنامه"
+          }<i class="fas fa-chevron-left" aria-hidden="true"></i></span>
+        </button>`;
+      })
+      .join("")}</div>`;
+};
+
+export const renderHallCard = (hall = {}, { canWrite = false } = {}) => {
+  const id = escapeHtml(hall.id);
+  const count =
+    hall.details_count === undefined || hall.details_count === null
+      ? null
+      : Number(hall.details_count);
+  return `<div data-hall-card="${id}">
+    <button type="button" class="portal-tile__back" data-hall-drill-back
+      aria-label="بازگشت به کاشی سالن‌ها">
+      <i class="fas fa-arrow-right" aria-hidden="true"></i><span>سالن‌ها</span>
+    </button>
+    <div class="portal-week-plan__head">
+      <span class="portal-week-plan__title">
+        <i class="fas fa-door-open" aria-hidden="true"></i>
+        ${escapeHtml(hall.hall_name || `سالن ${hall.id}`)}
+      </span>
+      <span class="portal-week-plan__hint">${
+        hall.unit_name ? `واحد: ${escapeHtml(hall.unit_name)}` : ""
+      }${count === null ? "" : ` · ${count} از ۴ بخش ثبت‌شده`}</span>
+    </div>
+    <div class="portal-tile-grid" role="list">
+      ${HALL_DRILL_SECTIONS.map((section) => {
+        const record =
+          hall.hygiene && section.key === "hygiene" ? hall.hygiene : null;
+        const stamp = record
+          ? record.last_disinfect_date || record.last_wash_date || ""
+          : "";
+        return `<div class="portal-tile portal-tile--section" role="listitem">
+          <span class="portal-tile__icon"><i class="fas ${section.icon}" aria-hidden="true"></i></span>
+          <span class="portal-tile__title">${escapeHtml(section.label)}</span>
+          <span class="portal-tile__meta">${
+            stamp
+              ? `آخرین ثبت: ${escapeHtml(jalaliDate(stamp))}`
+              : "برای دیدن/تکمیل، فرم را باز کنید"
+          }</span>
+          ${
+            canWrite
+              ? `<span class="portal-tile__cta">
+                  <button type="button" class="portal-btn portal-btn--sm"
+                    data-farm-action="${section.action}" data-farm-hall="${id}">
+                    <i class="fas fa-pen" aria-hidden="true"></i>
+                    <span>ثبت/ویرایش</span>
+                  </button>
+                 </span>`
+              : ""
+          }
+        </div>`;
+      }).join("")}
+    </div>
+  </div>`;
+};
+
 export const renderUnitsView = (units, options = {}) => {
   const tree = buildUnitTree({ units, halls: options.halls });
   const canWrite = options.canWrite === true;
@@ -260,7 +385,7 @@ export const renderUnitsView = (units, options = {}) => {
 
       const body = `${unitFlockChips(unit.raw)}${unitMetaRows(unit.raw)}${
         unit.halls.length
-          ? `<ul class="portal-acc__rows">${unit.halls
+          ? `${renderHallTiles(unit.halls, { canWrite })}<ul class="portal-acc__rows">${unit.halls
               .map((hall) => hallRow(hall, canWrite))
               .join("")}</ul>`
           : `<div class="portal-views__empty">
@@ -906,6 +1031,8 @@ export const portalViewsMixin = {
       dictionaries: {},
     };
     this.extra.soon = { loaded: true, loading: false };
+    // ✅ ۱۴.۱۹ — شناسنامهٔ سالن داخل پنل «واحدها»
+    this.hallDrill = { hallId: "", hall: null };
     // ✅ ۱۴.۱۸ — صفحهٔ «جوجه‌ریزی» کاشی‌محور است: landing (گلهٔ جدید/سابقه)
     //  یا history (فهرست فعلی دوره‌ها با دکمهٔ برگشت).
     this.placementsMode = "landing";
@@ -1008,6 +1135,31 @@ export const portalViewsMixin = {
     };
 
     bindFarmActions(this.el(VIEW_TABS.units.bodyId));
+
+    // ✅ ۱۴.۱۹ — کاشی سالن در «واحدها» ⇒ شناسنامهٔ سالن + برگشت
+    const unitsBody = this.el(VIEW_TABS.units.bodyId);
+    if (unitsBody) {
+      unitsBody.addEventListener("click", (event) => {
+        if (event.target.closest("[data-hall-drill-back]")) {
+          this.hallDrill = { hallId: "", hall: null };
+          return this.renderUnitsFromCache();
+        }
+        const tile = event.target.closest("[data-hall-drill]");
+        if (!tile) return null;
+        const id = String(tile.getAttribute("data-hall-drill") || "").trim();
+        const cache = this.unitsCache || {};
+        const hall = (cache.halls || []).find((row) => String(row.id) === id);
+        if (!hall) return null;
+        const unit = (cache.units || []).find(
+          (row) => String(row.id) === String(hall.unit_id),
+        );
+        this.hallDrill = {
+          hallId: id,
+          hall: { ...hall, unit_name: unit ? unit.unit_name || "" : "" },
+        };
+        return this.renderUnitsFromCache();
+      });
+    }
     bindFarmActions(this.el(VIEW_TABS.halls.bodyId));
     bindFarmActions(this.el(VIEW_TABS.placements.bodyId));
 
@@ -1370,12 +1522,32 @@ export const portalViewsMixin = {
   renderUnits(units, halls = [], dictionaries = {}) {
     const body = this.el(VIEW_TABS.units.bodyId);
     if (!body) return;
+
+    // ✅ ۱۴.۱۹ — «شناسنامهٔ سالن»: با ضربه روی کاشی سالن، کارت همان سالن
+    //  با چهار بخش و دکمهٔ برگشت نمایش داده می‌شود.
+    if (this.hallDrill && this.hallDrill.hallId) {
+      body.innerHTML = renderHallCard(this.hallDrill.hall || {}, {
+        canWrite: this.unitsCanWrite(),
+      });
+      return;
+    }
+
     body.innerHTML = renderUnitsView(units, {
       halls,
       dictionaries,
       canWrite: this.unitsCanWrite(),
     });
     decorateTables(body);
+  },
+
+  // ✅ ۱۴.۱۹ — رندر دوبارهٔ پنل واحدها از همان کش (بدون درخواست تازه)
+  renderUnitsFromCache() {
+    const options = this.unitsCache || {};
+    return this.renderUnits(
+      options.units || [],
+      options.halls || [],
+      options.dictionaries || {},
+    );
   },
 
   // ===== ۲) سالن‌ها (آکاردئون: سالن ← چهار بخش) — ✅ ۱۳.۲۱ =====
