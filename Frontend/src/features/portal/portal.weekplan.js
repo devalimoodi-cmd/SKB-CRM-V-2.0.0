@@ -10,7 +10,6 @@
 import { escapeHtml } from "../../core/utils/string.utils.js";
 import { faNumber, jalaliDate } from "./portal.renderer.js";
 import { buildWeekPlan } from "./portal.farm.weeks.js";
-import { treeAccordion } from "./portal.tree.js";
 
 
 const weekStatus = {
@@ -111,43 +110,70 @@ const weekCard = (week, placement, canWrite) => {
   </li>`;
 };
 
-// ✅ ۱۴.۱۰ — هر سالن یک پنل ساده (بدون آکاردئون تو در تو)
-const hallPanel = (placement, plan, hallById, canWrite, index) =>
-  `<section class="portal-week-hall" data-week-hall-panel="${escapeHtml(placement.id)}"${
-    index === 0 ? "" : " hidden"
-  }>
-    <div class="portal-week-hall__head">
-      <span class="portal-week-hall__name">
-        <i class="fas fa-door-open" aria-hidden="true"></i>
-        ${escapeHtml(hallNameOf(placement, hallById))}
-      </span>
-      <span class="portal-week-hall__date">
-        جوجه‌ریزی: ${escapeHtml(jalaliDate(placement.placement_date))}
-      </span>
-      <span class="portal-week-hall__count">${faNumber(plan.length)} هفته</span>
-    </div>
-    <ul class="portal-week-list">${plan
-      .map((week) => weekCard(week, placement, canWrite))
-      .join("")}</ul>
-  </section>`;
+// ✅ ۱۴.۲۰ — کاشی گله (سطح ۱): شماره، تاریخ، سالن‌ها و «x از y هفته»
+const flockTile = (group, hallCount, recorded, total) =>
+  `<button type="button" class="portal-tile portal-tile--flock${
+    group.isEnded ? " portal-tile--muted" : ""
+  }" data-week-drill-flock="${escapeHtml(group.key)}"${
+    group.isEnded ? ' data-week-flock-ended="true"' : ""
+  }${group.shouldWarn ? ' data-week-flock-alarm="true"' : ""}>
+    <span class="portal-tile__icon"><i class="fas fa-egg" aria-hidden="true"></i></span>
+    <span class="portal-tile__title">گلهٔ ${faNumber(group.flockNumber ?? "—")}</span>
+    <span class="portal-tile__meta">
+      ${escapeHtml(jalaliDate(group.placementDate) || "بدون تاریخ")}
+      · ${faNumber(hallCount)} سالن
+    </span>
+    <span class="portal-tile__badges">
+      <span class="portal-week-badge portal-week-badge--${
+        group.isEnded ? "muted" : group.shouldWarn ? "warn" : "ok"
+      }">${escapeHtml(
+        group.isEnded ? "پایان‌یافته" : group.shouldWarn ? "بیش از ۱۰ هفته" : "فعال",
+      )}</span>
+      <span class="portal-tile__note">${faNumber(recorded)} از ${faNumber(
+        total,
+      )} هفته ثبت‌شده</span>
+    </span>
+    <span class="portal-tile__cta">مشاهدهٔ سالن‌ها
+      <i class="fas fa-chevron-left" aria-hidden="true"></i>
+    </span>
+  </button>`;
 
-// ✅ ۱۴.۱۰ — چیپ‌های انتخاب سالن داخل همان گله (فقط وقتی بیش از یک سالن است)
-const hallChips = (plans, hallById) => {
-  if (!Array.isArray(plans) || plans.length < 2) return "";
-  return `<div class="portal-week-halls" role="group" aria-label="انتخاب سالن">
-    ${plans
-      .map(
-        (row, index) => `<button type="button"
-          class="portal-week-hall__chip${index === 0 ? " is-active" : ""}"
-          data-week-hall="${escapeHtml(row.placement.id)}"
-          aria-pressed="${index === 0 ? "true" : "false"}">
-          <i class="fas fa-door-open" aria-hidden="true"></i>
-          ${escapeHtml(hallNameOf(row.placement, hallById))}
-        </button>`,
-      )
-      .join("")}
-  </div>`;
-};
+// ✅ ۱۴.۲۰ — کاشی سالن (سطح ۲): نام، تاریخ جوجه‌ریزی و تعداد هفته
+const hallTile = (row, name, recorded, total) =>
+  `<button type="button" class="portal-tile portal-tile--hall" data-week-drill-hall="${escapeHtml(
+    row.placement.id,
+  )}">
+    <span class="portal-tile__icon"><i class="fas fa-door-open" aria-hidden="true"></i></span>
+    <span class="portal-tile__title">${escapeHtml(name)}</span>
+    <span class="portal-tile__meta">جوجه‌ریزی: ${escapeHtml(
+      jalaliDate(row.placement.placement_date),
+    )}</span>
+    <span class="portal-tile__badges">
+      <span class="portal-week-badge portal-week-badge--ok">${faNumber(total)} هفته</span>
+      <span class="portal-tile__note">${faNumber(recorded)} ثبت‌شده</span>
+    </span>
+    <span class="portal-tile__cta">مشاهدهٔ هفته‌ها
+      <i class="fas fa-chevron-left" aria-hidden="true"></i>
+    </span>
+  </button>`;
+
+// ✅ ۱۴.۲۰ — دکمهٔ برگشت ایکون‌دار + مسیر (breadcrumb)
+const drillBack = (label) =>
+  `<button type="button" class="portal-tile__back" data-week-drill-back
+     aria-label="بازگشت به ${escapeHtml(label)}">
+     <i class="fas fa-arrow-right" aria-hidden="true"></i>
+     <span>${escapeHtml(label)}</span>
+   </button>`;
+
+const drillCrumbs = (items = []) =>
+  `<nav class="portal-week-plan__crumbs" aria-label="مسیر">${items
+    .map(
+      (item, index) =>
+        `<span class="portal-week-plan__crumb${
+          index === items.length - 1 ? " is-current" : ""
+        }">${escapeHtml(item)}</span>`,
+    )
+    .join('<i class="fas fa-chevron-left" aria-hidden="true"></i>')}</nav>`;
 
 // ورودی: options (flocks/placements/halls) + هفته‌های خودم
 export const buildFlockWeekPlans = ({
@@ -264,7 +290,10 @@ export const buildFlockWeekPlans = ({
     });
 };
 
-export const renderWeekPlan = (data = {}, { canWrite = false } = {}) => {
+export const renderWeekPlan = (
+  data = {},
+  { canWrite = false, drill = {} } = {},
+) => {
   // ✅ ۱۴.۳ — سقف نمایش هفته (خودِ سرور تعیین می‌کند؛ پیش‌فرض ۱۰)
   const maxWeeks =
     Number(data.maxWeeks) ||
@@ -285,92 +314,92 @@ export const renderWeekPlan = (data = {}, { canWrite = false } = {}) => {
     ]),
   );
 
-  const options = groups
-    .map(
-      (group) =>
-        `<option value="${escapeHtml(group.key)}">گلهٔ ${escapeHtml(
-          group.flockNumber ?? "—",
-        )}${group.placementDate ? ` — ${escapeHtml(jalaliDate(group.placementDate))}` : ""}${
-          group.isEnded
-            ? " — پایان‌یافته"
-            : group.shouldWarn
-              ? " — بیش از ۱۰ هفته"
-              : ""
-        }</option>`,
-    )
-    .join("");
+  // ✅ ۱۴.۲۰ — حالت پیمایش (گله → سالن → هفته‌ها)
+  const state = {
+    flockKey: String((drill && drill.flockKey) || "").trim(),
+    placementId: Number(drill && drill.placementId) || 0,
+  };
+  const group = groups.find((row) => row.key === state.flockKey) || null;
 
-  const blocks = groups
-    .map((group) => {
-      const totalWeeks = group.plans.reduce((sum, row) => sum + row.plan.length, 0);
-      const recorded = group.plans.reduce(
-        (sum, row) => sum + row.plan.filter((week) => week.recorded).length,
-        0,
-      );
-      // ✅ ۱۴.۲ — وضعیت زمانی گله: پایان‌یافته / آلارم ۱۰ هفته / عادی
-      const ageText =
-        group.ageDays === null || group.ageDays === undefined
-          ? ""
-          : ` · سن: ${faNumber(group.ageDays)} روز${
-              group.ageWeeks ? ` (${faNumber(group.ageWeeks)} هفته)` : ""
-            }`;
-      const stateLabel = group.isEnded
-        ? "پایان‌یافته"
-        : group.shouldWarn
-          ? "بیش از ۱۰ هفته"
-          : "";
-      const subtitle = `${
-        group.placementDate ? `جوجه‌ریزی: ${jalaliDate(group.placementDate)}` : ""
-      }${ageText}${
-        group.isEnded && group.endedAt ? ` · پایان: ${jalaliDate(group.endedAt)}` : ""
-      }`;
-      const badge = [stateLabel, `${faNumber(recorded)} از ${faNumber(totalWeeks)} هفته ثبت‌شده`]
-        .filter(Boolean)
-        .join(" · ");
-      const alarm = group.shouldWarn
-        ? `<div class="portal-week-alert portal-week-alert--danger" role="alert">
-             <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
-             <span><strong>گله از ۱۰ هفته گذشته است.</strong> پایان دوره را ثبت کنید تا هفته‌های اضافه ساخته نشود.</span>
-           </div>`
-        : "";
+  // ---------- سطح ۱: کاشی گله‌ها ----------
+  if (!group) {
+    const tiles = groups
+      .map((row) => {
+        const total = row.plans.reduce((sum, item) => sum + item.plan.length, 0);
+        const recorded = row.plans.reduce(
+          (sum, item) => sum + item.plan.filter((week) => week.recorded).length,
+          0,
+        );
+        return flockTile(row, row.plans.length, recorded, total);
+      })
+      .join("");
+    return `<div class="portal-week-plan" data-week-plan data-week-level="flocks">
+      ${drillCrumbs(["گله‌های من"])}
+      <p class="portal-week-plan__hint">
+        <i class="fas fa-hand-pointer" aria-hidden="true"></i>
+        روی کاشی گله بزنید تا سالن‌هایش را ببینید؛ بعد هفته‌های همان سالن.
+      </p>
+      <div class="portal-tile-grid" role="list">${tiles}</div>
+    </div>`;
+  }
 
-      return `<div class="portal-week-group${
-        group.isEnded ? " portal-week-group--ended" : ""
-      }" data-week-flock-group="${escapeHtml(group.key)}"${
-        group.isEnded ? ' data-week-flock-ended="true"' : ""
-      }${group.shouldWarn ? ' data-week-flock-alarm="true"' : ""}>${treeAccordion({
-        id: `week-flock-${group.key}`,
-        title: `گلهٔ ${faNumber(group.flockNumber ?? "—")}`,
-        subtitle,
-        badge,
-        level: 1,
-        // گلهٔ بسته پیش‌فرض بسته می‌ماند تا با گلهٔ فعال اشتباه نشود
-        open: !group.isEnded,
-        body: `${alarm}${hallChips(group.plans, hallById)}${group.plans
-          .map((row, index) =>
-            hallPanel(
-              row.placement,
-              row.plan,
-              hallById,
-              canWrite && !group.isEnded,
-              index,
-            ),
-          )
-          .join("")}`,
-      })}</div>`;
-    })
-    .join("");
+  const totalWeeks = group.plans.reduce((sum, item) => sum + item.plan.length, 0);
+  const recordedWeeks = group.plans.reduce(
+    (sum, item) => sum + item.plan.filter((week) => week.recorded).length,
+    0,
+  );
+  const alarm = group.shouldWarn
+    ? `<div class="portal-week-alert portal-week-alert--danger" role="alert">
+         <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+         <span><strong>گله از ۱۰ هفته گذشته است.</strong> پایان دوره را ثبت کنید تا هفته‌های اضافه ساخته نشود.</span>
+       </div>`
+    : "";
 
-  return `<div class="portal-week-plan" data-week-plan>
-    <div class="portal-week-plan__toolbar">
-      <label class="portal-week-plan__filter">
-        <span>انتخاب گله</span>
-        <select data-week-flock-filter>${options}</select>
-      </label>
-      <span class="portal-week-plan__hint">هفته‌ها از تاریخ جوجه‌ریزی ساخته می‌شوند؛ تاریخ‌ها را سیستم تعیین می‌کند و حداکثر ${faNumber(
-        maxWeeks,
-      )} هفته نمایش داده می‌شود.</span>
+  // ---------- سطح ۲: کاشی سالن‌های همان گله ----------
+  const selected = group.plans.find(
+    (item) => Number(item.placement.id) === state.placementId,
+  );
+  if (!selected) {
+    const tiles = group.plans
+      .map((item) =>
+        hallTile(
+          item,
+          hallNameOf(item.placement, hallById),
+          item.plan.filter((week) => week.recorded).length,
+          item.plan.length,
+        ),
+      )
+      .join("");
+    return `<div class="portal-week-plan" data-week-plan data-week-level="halls">
+      ${drillBack("همهٔ گله‌ها")}
+      ${drillCrumbs([`گلهٔ ${group.flockNumber ?? "—"}`, "سالن‌ها"])}
+      <p class="portal-week-plan__hint">
+        ${faNumber(recordedWeeks)} از ${faNumber(totalWeeks)} هفته ثبت شده · روی کاشی سالن بزنید.
+      </p>
+      ${alarm}
+      <div class="portal-tile-grid" role="list">${tiles}</div>
+    </div>`;
+  }
+
+  // ---------- سطح ۳: هفته‌های سالن انتخاب‌شده ----------
+  const hallName = hallNameOf(selected.placement, hallById);
+  return `<div class="portal-week-plan" data-week-plan data-week-level="weeks">
+    ${drillBack(`سالن‌های گلهٔ ${group.flockNumber ?? "—"}`)}
+    ${drillCrumbs([`گلهٔ ${group.flockNumber ?? "—"}`, hallName])}
+    <div class="portal-week-plan__head">
+      <span class="portal-week-plan__title">
+        <i class="fas fa-door-open" aria-hidden="true"></i>
+        ${escapeHtml(hallName)}
+      </span>
+      <span class="portal-week-plan__hint">
+        جوجه‌ریزی: ${escapeHtml(jalaliDate(selected.placement.placement_date))}
+        · حداکثر ${faNumber(maxWeeks)} هفته
+      </span>
     </div>
-    <div class="portal-week-plan__groups">${blocks}</div>
+    ${alarm}
+    <ul class="portal-week-list">${selected.plan
+      .map((week) => weekCard(week, selected.placement, canWrite && !group.isEnded))
+      .join("")}</ul>
   </div>`;
 };
+

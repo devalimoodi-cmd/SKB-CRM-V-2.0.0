@@ -876,6 +876,9 @@ export const portalViewsMixin = {
       dictionaries: {},
     };
     this.extra.soon = { loaded: true, loading: false };
+    // ✅ ۱۴.۲۰ — حالت پیمایش «مدیریت هفتگی»: کاشی گله ← کاشی سالن ← هفته‌ها
+    //  flockKey خالی = سطح گله‌ها؛ placementId صفر = سطح سالن‌های همان گله.
+    this.weekDrill = { flockKey: "", placementId: 0 };
     // ✅ ۱۳.۱۹ — «پایان دوره» و «گزارش نهایی دوره»
     this.extra.completion = {
       loaded: false,
@@ -999,6 +1002,37 @@ export const portalViewsMixin = {
       weeksList.addEventListener("click", (event) => {
         const target = event.target;
         if (!target || !target.closest) return null;
+
+        // ✅ ۱۴.۲۰ — پیمایش کاشی: گله → سالن → هفته‌ها + برگشت
+        const flockTile = target.closest("[data-week-drill-flock]");
+        if (flockTile) {
+          this.weekDrill = {
+            flockKey: String(flockTile.getAttribute("data-week-drill-flock") || "").trim(),
+            placementId: 0,
+          };
+          return this.renderSection("weeks");
+        }
+
+        const hallTile = target.closest("[data-week-drill-hall]");
+        if (hallTile) {
+          const id = Number(hallTile.getAttribute("data-week-drill-hall"));
+          if (!Number.isInteger(id) || id <= 0) return null;
+          this.weekDrill = {
+            flockKey: (this.weekDrill && this.weekDrill.flockKey) || "",
+            placementId: id,
+          };
+          return this.renderSection("weeks");
+        }
+
+        if (target.closest("[data-week-drill-back]")) {
+          const drill = this.weekDrill || { flockKey: "", placementId: 0 };
+          // یک پله بالا: از هفته‌ها به سالن‌ها، از سالن‌ها به گله‌ها
+          this.weekDrill =
+            Number(drill.placementId) > 0
+              ? { flockKey: drill.flockKey || "", placementId: 0 }
+              : { flockKey: "", placementId: 0 };
+          return this.renderSection("weeks");
+        }
 
         const hallChip = target.closest("[data-week-hall]");
         if (hallChip) return this.selectWeekHall(hallChip);

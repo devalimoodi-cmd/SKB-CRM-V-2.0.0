@@ -729,6 +729,8 @@ class PortalService {
               typeof this.unitsCanWrite === "function"
                 ? this.unitsCanWrite()
                 : false,
+            // ✅ ۱۴.۲۰ — حالت پیمایش کاشی: گله ← سالن ← هفته‌ها
+            drill: this.weekDrill || {},
           },
         );
       }

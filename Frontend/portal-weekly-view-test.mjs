@@ -67,38 +67,73 @@ const twoHallData = {
   maxWeeks: 10,
 };
 
-const twoHallHtml = renderWeekPlan(twoHallData, { canWrite: true });
+// ✅ ۱۴.۲۰ — سه سطح کاشی: گله‌ها → سالن‌ها → هفته‌ها
+const level1 = renderWeekPlan(twoHallData, { canWrite: true });
+const level2 = renderWeekPlan(twoHallData, {
+  canWrite: true,
+  drill: { flockKey: "g:1", placementId: 0 },
+});
+const level3 = renderWeekPlan(twoHallData, {
+  canWrite: true,
+  drill: { flockKey: "g:1", placementId: 11 },
+});
+// بقیهٔ بررسی‌ها روی سطح هفته‌ها اجرا می‌شوند
+const twoHallHtml = level3;
 const oneHallHtml = renderWeekPlan(
   {
     ...twoHallData,
     placements: [twoHallData.placements[0]],
     halls: [twoHallData.halls[0]],
   },
-  { canWrite: true },
+  { canWrite: true, drill: { flockKey: "g:1", placementId: 11 } },
 );
 
 // ============================================================
-// ۱) ساختار: یک سطح آکاردئون + چیپ سالن
+// ۱) پیمایش کاشی: گله → سالن → هفته‌ها + برگشت
 // ============================================================
 check(
-  "۱۴.۱۰ · فقط یک سطح آکاردئون (گله) و بدون آکاردئون تو در توی سالن",
-  /portal-acc--l1/.test(twoHallHtml) &&
-    !/portal-acc--l2/.test(twoHallHtml) &&
-    !/data-acc-id="week-hall-/.test(twoHallHtml) &&
-    /data-week-hall-panel="11"/.test(twoHallHtml) &&
-    /data-week-hall-panel="12"/.test(twoHallHtml),
+  "۱۴.۲۰ · سطح ۱: کاشی گله‌ها (بدون انتخاب‌گر/آکاردئون قدیمی)",
+  /data-week-level="flocks"/.test(level1) &&
+    /data-week-drill-flock="g:1"/.test(level1) &&
+    /portal-tile portal-tile--flock/.test(level1) &&
+    !/data-week-flock-filter/.test(level1) &&
+    !/portal-week-group/.test(level1),
 );
 
 check(
-  "۱۴.۱۰ · چیپ سالن فقط با بیش از یک سالن؛ پنل اول باز و بقیه hidden",
-  (twoHallHtml.match(/data-week-hall="/g) || []).length === 2 &&
-    /class="portal-week-hall__chip is-active"[\s\S]{0,120}data-week-hall="11"[\s\S]{0,120}aria-pressed="true"/.test(
-      twoHallHtml,
-    ) &&
-    /data-week-hall="12"[\s\S]{0,80}aria-pressed="false"/.test(twoHallHtml) &&
-    /data-week-hall-panel="11">/.test(twoHallHtml) &&
-    /data-week-hall-panel="12" hidden>/.test(twoHallHtml) &&
-    !/data-week-hall="/.test(oneHallHtml),
+  "۱۴.۲۰ · سطح ۲: کاشی سالن‌های همان گله + دکمهٔ برگشت",
+  /data-week-level="halls"/.test(level2) &&
+    /data-week-drill-hall="11"/.test(level2) &&
+    /data-week-drill-hall="12"/.test(level2) &&
+    /portal-tile portal-tile--hall/.test(level2) &&
+    /data-week-drill-back/.test(level2) &&
+    /سالن A/.test(level2) &&
+    !/data-week-card="/.test(level2),
+);
+
+check(
+  "۱۴.۲۰ · سطح ۳: هفته‌های سالن انتخاب‌شده + برگشت + مسیر",
+  /data-week-level="weeks"/.test(level3) &&
+    /data-week-card="/.test(level3) &&
+    /data-week-drill-back/.test(level3) &&
+    /portal-week-plan__crumbs/.test(level3) &&
+    /سالن A/.test(level3) &&
+    !/data-week-drill-hall="/.test(level3),
+);
+
+check(
+  "۱۴.۲۰ · CSS کاشی‌ها: شبکه، هدف لمسی و حالت فوکوس",
+  (() => {
+    const TILES = read("Frontend/src/features/portal/portal.tiles.css");
+    return (
+      /\.portal-tile-grid\s*\{/.test(TILES) &&
+      /\.portal-tile\s*\{/.test(TILES) &&
+      /min-height:\s*44px/.test(TILES) &&
+      /:focus-visible/.test(TILES) &&
+      /\.portal-tile__back\s*\{/.test(TILES) &&
+      /portal\.tiles\.css/.test(read("Frontend/src/pages/portal.html"))
+    );
+  })(),
 );
 
 // ============================================================

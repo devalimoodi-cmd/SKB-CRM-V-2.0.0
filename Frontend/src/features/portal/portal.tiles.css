@@ -1,0 +1,148 @@
+/* ============================================================
+   ✅ ۱۴.۲۰/۱۴.۲۱ — سیستم «کاشی» پورتال (گله ← سالن ← هفته‌ها)
+   • هدف لمسی ۴۴px، فوکوس واضح، سازگار با دارک/لایت
+   • فقط نمایش؛ هیچ رفتاری در CSS نیست (پیمایش در portal.views.js)
+   ============================================================ */
+.portal-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.portal-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 14px;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: var(--bg-surface, #fff);
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.portal-tile:hover {
+  border-color: var(--primary, #2c7a6e);
+  box-shadow: 0 6px 16px rgba(44, 122, 110, 0.14);
+}
+
+.portal-tile:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(44, 122, 110, 0.25);
+}
+
+.portal-tile--muted {
+  opacity: 0.72;
+}
+
+.portal-tile__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(44, 122, 110, 0.12);
+  color: var(--primary, #2c7a6e);
+}
+
+.portal-tile__title {
+  font-weight: 700;
+  color: var(--text-body, #0f172a);
+}
+
+.portal-tile__meta {
+  font-size: 0.75rem;
+  color: var(--text-gray, #64748b);
+}
+
+.portal-tile__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.portal-tile__note {
+  font-size: 0.72rem;
+  color: var(--text-gray, #64748b);
+}
+
+.portal-tile__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary, #2c7a6e);
+}
+
+/* دکمهٔ برگشت ایکون‌دار + مسیر پیمایش */
+.portal-tile__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font: inherit;
+  color: var(--primary, #2c7a6e);
+  cursor: pointer;
+  background: var(--bg-surface-2, #f8fafc);
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 999px;
+}
+
+.portal-tile__back:hover {
+  border-color: var(--primary, #2c7a6e);
+}
+
+.portal-week-plan__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  color: var(--text-gray, #64748b);
+}
+
+.portal-week-plan__crumb.is-current {
+  font-weight: 700;
+  color: var(--text-body, #0f172a);
+}
+
+.portal-week-plan__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.portal-week-plan__title {
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .portal-tile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-tile {
+    transition: none;
+  }
+}

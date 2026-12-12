@@ -1836,39 +1836,10 @@ div.portal-farm__item-row {
 
 /* ============================================================
    موج ۱۴.۲ — مدیریت هفتگی خودکار، چندسالنه، پایان دوره
+   ✅ ۱۴.۲۰ — «toolbar/filter/week-group» حذف شدند (پیمایش کاشی جای
+   انتخاب‌گر و آکاردئون را گرفت؛ کاشی‌ها در portal.tiles.css هستند).
    ============================================================ */
-.portal-week-plan__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  background: var(--bg-surface-2, #f8fafc);
-  border: 1px solid var(--border, #e2e8f0);
-  border-radius: 12px;
-}
-.portal-week-plan__filter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  /* ✅ موبایل ۳۲۰–۳۶۰px: بدون wrap، برچسب + سلکتِ min-width:190px
-     از عرض کارت بیرون می‌زد و متن قطع می‌شد. */
-  flex-wrap: wrap;
-  font-size: 0.78rem;
-  color: var(--text-muted, #475569);
-}
-.portal-week-plan__filter select {
-  min-width: 190px;
-  padding: 7px 10px;
-  border: 1px solid var(--border, #e2e8f0);
-  border-radius: 9px;
-  font-family: inherit;
-  background: var(--bg-surface, #fff);
-}
 .portal-week-plan__hint { font-size: 0.72rem; color: var(--text-muted, #94a3b8); }
-.portal-week-group { margin-bottom: 10px; }
 .portal-week-list { list-style: none; display: grid; gap: 7px; margin: 0; padding: 0; }
 .portal-week-badge {
   padding: 2px 8px;
