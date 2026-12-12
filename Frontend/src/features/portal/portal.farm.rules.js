@@ -160,7 +160,9 @@ export const FARM_PANEL_DEFAULT_TYPE = {
   halls: "hall_create",
   placements: "placement_create",
   weeks: "weekly_create",
-  flocks: "weekly_create",
+  // ✅ ۱۴.۱۸ — بخش «گله‌ها» دیگر ثبت هفتگی ندارد؛ پیش‌فرضش «ویرایش گله» است
+  //  (ثبت هفته فقط از پنل «مدیریت هفتگی/weeks» انجام می‌شود).
+  flocks: "flock_update",
   completion: "completion_submit",
 };
 

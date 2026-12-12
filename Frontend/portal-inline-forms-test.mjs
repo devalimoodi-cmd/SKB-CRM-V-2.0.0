@@ -118,6 +118,15 @@ check(
 );
 
 check(
+  "۱۴.۱۸ · ثبت هفتگی از بخش «جوجه‌ریزی» برداشته شده (فقط در پنل هفتگی)",
+  // دکمهٔ بخش گله‌ها دیگر «ثبت اطلاعات هفتگی» نیست و پیش‌فرضش weekly نیست
+  !/<span>ثبت اطلاعات هفتگی<\/span>/.test(HTML) &&
+    rules.FARM_PANEL_DEFAULT_TYPE.flocks !== "weekly_create" &&
+    /id="portalWeeksStatus"/.test(HTML) &&
+    /data-inline-open="weeks"/.test(HTML),
+);
+
+check(
   "۱۳.۲۳ · شناسه‌های داخلی فرم ۱۳.۱۱/۱۳.۱۶ دست‌نخورده‌اند",
   /id="portalFarmStatus"/.test(HTML) &&
     /id="portalFarmBody"/.test(HTML) &&
@@ -174,7 +183,8 @@ check(
     rules.farmDefaultTypeOfPanel("halls") === "hall_create" &&
     rules.farmDefaultTypeOfPanel("placements") === "placement_create" &&
     rules.farmDefaultTypeOfPanel("weeks") === "weekly_create" &&
-    rules.farmDefaultTypeOfPanel("flocks") === "weekly_create" &&
+    // ✅ ۱۴.۱۸ — بخش «گله‌ها» دیگر ثبت هفتگی ندارد (پیش‌فرض = ویرایش گله)
+    rules.farmDefaultTypeOfPanel("flocks") === "flock_update" &&
     rules.farmDefaultTypeOfPanel("completion") === "completion_submit" &&
     rules.farmDefaultTypeOfPanel("hack") === rules.FARM_DEFAULT_TYPE,
 );
